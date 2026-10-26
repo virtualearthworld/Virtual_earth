@@ -93,7 +93,15 @@ jobs:
         working-directory: gausify-orbit
         run: |
           pnpm web:wasm
-          node --input-type=module -e "import {readFileSync,writeFileSync} from 'node:fs'; const p='web/vite.config.ts'; let s=readFileSync(p,'utf8'); s=s.replace('export default defineConfig({','export default defineConfig({\\n  base: \\"/Virtual_earth/immersive-engine/\\",'); writeFileSync(p,s);"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("web/vite.config.ts")
+          s = p.read_text()
+          needle = "export default defineConfig({"
+          assert needle in s, "Vite config format changed"
+          s = s.replace(needle, needle + '\n  base: "/Virtual_earth/immersive-engine/",', 1)
+          p.write_text(s)
+          PY
           pnpm web:build
 
       - name: Install built engine under Virtual Earth
