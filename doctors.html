@@ -1,1 +1,77 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Virtual Earth — Doctors</title><style>body{margin:0;padding:30px;background:#08111f;color:#eef5ff;font-family:system-ui,sans-serif}a{color:#69d7b0}.panel{max-width:760px;margin:30px auto;padding:24px;border:1px solid #2b4059;border-radius:16px;background:#101e31}p{color:#a8bad1;line-height:1.6}</style></head><body><a href="health-community.html">← Health &amp; Community Centre</a><section class="panel"><h1>🩺 Doctors</h1><p>This folder is ready. Doctor listings and services will be added later.</p></section></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Earth — Doctors & Prescriptions</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101e31;--panel2:#172a42;--text:#eef5ff;--muted:#a8bad1;--accent:#69d7b0;--line:#2b4059}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173251 0,#08111f 58%);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px max(16px,calc((100vw - 1050px)/2));border-bottom:1px solid #ffffff18}
+a{color:var(--accent)}.link{display:inline-block;text-decoration:none;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:10px}
+main{max-width:1050px;margin:auto;padding:34px 16px 60px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.4rem);margin:9px 0 12px}p{color:var(--muted);line-height:1.6}
+.wallet{border:1px solid var(--accent);border-radius:13px;padding:12px 16px;background:#0b1929;white-space:nowrap}.wallet strong{color:var(--accent);font-size:1.3rem}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.notice{padding:13px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);margin:18px 0}
+.critical{border-color:#b97836;background:#3b2817;color:#ffe1b8}.layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:18px;margin-top:20px}
+.list-panel,.detail-panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,var(--panel2),var(--panel));padding:18px}
+.list-panel h2,.detail-panel h2{margin:0 0 12px;font-size:1.2rem}
+.item-list{display:flex;flex-direction:column;gap:8px}
+.item{width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b1929;color:var(--text);font:inherit;cursor:pointer}
+.item:hover,.item:focus,.item.active{border-color:var(--accent);outline:none;background:#14302d}
+.item span{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
+.item .status{color:#ffcf8a}
+.detail-icon{font-size:2.5rem}.detail-name{font-size:1.65rem;font-weight:850;margin:5px 0}
+.amount-row{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}.amount-box{flex:1;min-width:130px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1929}.amount-box strong{display:block;font-size:1.25rem;color:var(--accent);margin-top:4px}
+label{display:block;color:var(--muted);font-size:.9rem;margin:14px 0 7px}select{width:100%;max-width:240px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0b1929;color:var(--text);font:inherit}
+button.primary{border:0;border-radius:11px;padding:13px 18px;background:var(--accent);color:#072219;font:inherit;font-weight:850;cursor:pointer;margin-top:16px}button.primary:disabled{opacity:.45;cursor:not-allowed}
+.result{min-height:26px;margin-top:14px;color:var(--accent)}.fineprint{font-size:.83rem;border-top:1px solid var(--line);padding-top:16px;margin-top:26px}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.item-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.item-list{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div><strong>🌐 Virtual <span style="color:var(--accent)">Earth</span></strong></div><nav><a class="link" href="health-community.html">← Health &amp; Community</a> <a class="link" href="index.html">Home</a></nav></header>
+<main>
+<div class="topline"><div><div class="eyebrow">Daily Life · Health &amp; Community</div><h1>🩺 Doctors</h1><p>Choose a tracker item on the left to view its virtual prescription and coin cost.</p></div><div class="wallet">🪙 My Wallet<br><strong id="coinBalance">0</strong> coins</div></div>
+<div id="criticalNotice" class="notice">Checking your character's nutrition and hydration tracker…</div>
+<div class="layout">
+<aside class="list-panel"><h2>Prescription categories</h2><div class="item-list" id="prescriptionList"></div></aside>
+<section class="detail-panel" aria-live="polite"><div class="eyebrow">Selected prescription</div><div id="detailIcon" class="detail-icon">🍎</div><div id="detailName" class="detail-name">Calories</div><p id="detailDescription">Virtual calorie replenishment for your character tracker.</p>
+<div class="amount-row"><div class="amount-box">Prescription amount<strong id="prescriptionAmount">500 kcal</strong></div><div class="amount-box">Cost<strong id="prescriptionCost">1 coin</strong></div></div>
+<label for="packCount">Number of packs</label><select id="packCount"><option value="1">1 pack</option><option value="2">2 packs</option><option value="5">5 packs</option><option value="10">10 packs</option></select>
+<button type="button" id="getPrescription" class="primary">Get Prescriptions</button><div id="result" class="result" role="status"></div>
+</section></div>
+<p class="fineprint">These are virtual game replenishment items, not real medicines, diagnoses, or medical prescriptions. Prices and amounts are game values. The tracker is a simulation and cannot measure a real nutrient deficiency or dehydration. If you have real symptoms or concerns, contact a doctor or registered dietitian; seek urgent care for severe symptoms.</p>
+</main>
+<script>
+const walletKey="virtualEarthChallengeProgressV1",shoppingKey="virtualEarthDailyShoppingV1";
+const items=[
+{id:"calories",name:"Calories",icon:"🍎",unit:"kcal",pack:500,description:"Adds 500 kcal of virtual energy to your character. The character energy limit is 11,000 kcal.",kind:"calorie"},
+{id:"a",name:"Vitamin A",icon:"🥕",unit:"mcg",pack:500,description:"Adds 500 mcg of virtual Vitamin A reserve.",index:0},
+{id:"b6",name:"Vitamin B6",icon:"🌾",unit:"mg",pack:0.65,description:"Adds 0.65 mg of virtual Vitamin B6 reserve.",index:1},
+{id:"c",name:"Vitamin C",icon:"🍊",unit:"mg",pack:45,description:"Adds 45 mg of virtual Vitamin C reserve.",index:2},
+{id:"d",name:"Vitamin D",icon:"☀️",unit:"mcg",pack:7.5,description:"Adds 7.5 mcg of virtual Vitamin D reserve.",index:3},
+{id:"protein",name:"Protein",icon:"🥚",unit:"g",pack:25,description:"Adds 25 g of virtual protein reserve.",index:4},
+{id:"carbs",name:"Carbohydrates",icon:"🍞",unit:"g",pack:65,description:"Adds 65 g of virtual carbohydrate reserve.",index:5},
+{id:"water",name:"Water",icon:"💧",unit:"ml",pack:500,description:"Adds 500 ml of virtual water reserve.",index:6}
+];
+let selectedId="calories";
+function readWallet(){try{const w=JSON.parse(localStorage.getItem(walletKey))||{};return{...w,coins:Math.max(0,Number(w.coins)||0),transactions:Array.isArray(w.transactions)?w.transactions:[],completed:Array.isArray(w.completed)?w.completed:[]}}catch(e){return{coins:0,transactions:[],completed:[]}}}
+function readShopping(){try{return JSON.parse(localStorage.getItem(shoppingKey))||{}}catch(e){return{}}}
+function saveWallet(w){localStorage.setItem(walletKey,JSON.stringify(w))}
+function boostMinutes(data,updated,now){const expiry=Number(data.strengthBoostUntil)||0;return Math.max(0,Math.min((now-updated)/60000,(expiry-updated)/60000))}
+function effectiveDrain(rate,elapsed,boosted){return rate*(elapsed-boosted*.2)}
+function applyElapsed(data,now){const oldEnergy=Number.isFinite(Number(data.energyCurrent))?Number(data.energyCurrent):Math.max(0,Number(data.calories)||0);let energyAt=Number(data.energyUpdatedAt)||now;if(energyAt>now)energyAt=now;const energyElapsed=Math.max(0,(now-energyAt)/60000),energyBoost=boostMinutes(data,energyAt,now);data.energyCurrent=Math.max(0,oldEnergy-effectiveDrain(5,energyElapsed,energyBoost));data.energyUpdatedAt=now;
+let nutrientAt=Number(data.nutrientUpdatedAt)||now;if(nutrientAt>now)nutrientAt=now;const elapsed=Math.max(0,(now-nutrientAt)/60000),boosted=boostMinutes(data,nutrientAt,now),rates=[900,1.3,90,15,50,130,2000].map(v=>v/1440);
+let reserve=Array.isArray(data.nutrientReserve)&&data.nutrientReserve.length===7?data.nutrientReserve.slice():null;if(!reserve){const day=new Date(now),key=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0"),prior=Array.isArray(data.nutrientReserve)?data.nutrientReserve.slice(0,6):(Array.isArray(data.nutritionByDate?.[key])?data.nutritionByDate[key].slice(0,6):[0,0,0,0,0,0]);reserve=[...prior,0]}
+data.nutrientReserve=rates.map((rate,i)=>Math.max(0,(Number(reserve[i])||0)-effectiveDrain(rate,elapsed,boosted)));data.nutrientUpdatedAt=now;return data}
+function currentValues(){const data=applyElapsed(readShopping(),Date.now());localStorage.setItem(shoppingKey,JSON.stringify(data));return data}
+function currentAmount(item,data){return item.kind==="calorie"?Math.max(0,Number(data.energyCurrent)||0):Math.max(0,Number(data.nutrientReserve?.[item.index])||0)}
+function format(n){return Number(n.toFixed(n<1?3:1)).toLocaleString()}
+function render(){const data=currentValues(),wallet=readWallet();document.getElementById("coinBalance").textContent=wallet.coins;const list=document.getElementById("prescriptionList");list.innerHTML=items.map(item=>{const value=currentAmount(item,data),critical=value<=0.000001||(item.kind==="calorie"&&value<500);return '<button type="button" class="item '+(item.id===selectedId?"active":"")+'" data-id="'+item.id+'">'+item.icon+' '+item.name+'<span>'+format(value)+' '+item.unit+' available</span>'+(critical?'<span class="status">Critical / low</span>':'')+'</button>'}).join("");list.querySelectorAll("[data-id]").forEach(button=>button.addEventListener("click",()=>{selectedId=button.dataset.id;renderDetail()}));const critical=items.filter(item=>{const value=currentAmount(item,data);return value<=0.000001||(item.kind==="calorie"&&value<500)});const notice=document.getElementById("criticalNotice");notice.className="notice"+(critical.length?" critical":"");notice.textContent=critical.length?"Tracker alert: "+critical.map(x=>x.name).join(", ")+(critical.some(x=>x.kind==="calorie")?" is below the calorie threshold.":" reached zero.")+" The virtual prescriptions below only change game values. For real health concerns, contact a healthcare professional.":"No tracked item is currently at its critical trigger. This is only a game tracker.";renderDetail()}
+function renderDetail(){const item=items.find(x=>x.id===selectedId)||items[0],count=Number(document.getElementById("packCount").value)||1;document.getElementById("detailIcon").textContent=item.icon;document.getElementById("detailName").textContent=item.name;document.getElementById("detailDescription").textContent=item.description;document.getElementById("prescriptionAmount").textContent=format(item.pack*count)+" "+item.unit;document.getElementById("prescriptionCost").textContent=count+" "+(count===1?"coin":"coins");document.getElementById("result").textContent="";document.querySelectorAll(".item").forEach(b=>b.classList.toggle("active",b.dataset.id===item.id))}
+function getPrescription(){const item=items.find(x=>x.id===selectedId);if(!item)return;const count=Number(document.getElementById("packCount").value)||1,cost=count,wallet=readWallet();if(wallet.coins<cost){document.getElementById("result").textContent="Not enough coins. You need "+cost+" coins; your balance is "+wallet.coins+".";return}
+const now=Date.now(),data=applyElapsed(readShopping(),now),amount=item.pack*count;wallet.coins-=cost;wallet.transactions.unshift({id:"doctor-prescription-"+now,title:"Virtual prescription: "+item.name+" ("+format(amount)+" "+item.unit+")",amount:-cost,date:new Date(now).toISOString(),balanceAfter:wallet.coins});saveWallet(wallet);
+if(item.kind==="calorie"){const before=Math.max(0,Number(data.energyCurrent)||0);data.energyCurrent=Math.min(11000,before+amount);data.calories=(Number(data.calories)||0)+Math.max(0,data.energyCurrent-before);data.energyUpdatedAt=now}else{const reserve=Array.isArray(data.nutrientReserve)?data.nutrientReserve:[0,0,0,0,0,0,0];reserve[item.index]=Math.min([1800,2.6,180,30,100,260,4000][item.index],(Number(reserve[item.index])||0)+amount);data.nutrientReserve=reserve;data.nutrientUpdatedAt=now}
+localStorage.setItem(shoppingKey,JSON.stringify(data));document.getElementById("result").textContent="Virtual prescription added: "+format(amount)+" "+item.unit+". "+cost+" "+(cost===1?"coin":"coins")+" spent.";render()}
+document.getElementById("packCount").addEventListener("change",renderDetail);document.getElementById("getPrescription").addEventListener("click",getPrescription);window.addEventListener("storage",e=>{if(e.key===walletKey||e.key===shoppingKey)render()});render();
+</script></body></html>
