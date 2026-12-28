@@ -40,7 +40,7 @@ function ownedHomes(data){return Array.isArray(data.ownedHomes)?data.ownedHomes:
 function applyHomeGeneration(data,now=Date.now()){
  const homes=ownedHomes(data),last=Math.min(now,Number(data.homeGenerationUpdatedAt)||now),minutes=Math.max(0,(now-last)/60000);
  const nutrientLast=Math.min(now,Number(data.nutrientUpdatedAt)||now),nutrientMinutes=Math.max(0,(now-nutrientLast)/60000);
- const targets=[900,1.3,90,15,50,130,2000],reserve=Array.isArray(data.nutrientReserve)&&data.nutrientReserve.length===7?data.nutrientReserve.slice():[0,0,0,0,0,0,0];
+ const targets=[900,1.3,90,15,50,130,2000],reserve=Array.isArray(data.nutrientReserve)?data.nutrientReserve.slice(0,7):[];while(reserve.length<7)reserve.push(0);
  const boosted=Math.max(0,Math.min(nutrientMinutes,((Number(data.strengthBoostUntil)||0)-nutrientLast)/60000));
  data.nutrientReserve=targets.map((v,i)=>Math.max(0,(Number(reserve[i])||0)-(v/1440)*(nutrientMinutes-boosted*.2)));
  data.nutrientUpdatedAt=now;
