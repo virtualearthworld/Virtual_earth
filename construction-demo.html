@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Earth — Demo House Challenge</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#13263c;--line:#34506d;--text:#eef5ff;--muted:#adc0d5;--accent:#77e2c1;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3b58,#08111f 68%);color:var(--text);font:16px/1.5 system-ui,sans-serif;padding:22px 14px 48px}.wrap{max-width:1000px;margin:auto}a{color:var(--accent)}h1{font-size:clamp(2rem,5vw,3rem);margin:12px 0 5px}.muted{color:var(--muted)}.panel{background:#102238;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}.house{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.room{min-height:155px;border:2px solid #49627c;border-radius:14px;background:linear-gradient(145deg,#29445c,#172b40);padding:14px;position:relative;display:flex;flex-direction:column;justify-content:space-between}.room.current{border-color:var(--accent);box-shadow:0 0 0 2px #77e2c133}.room h2{margin:0;font-size:1.1rem}.room small{color:var(--muted)}.avatar{font-size:2rem}.room-action,button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#08251e;border-radius:10px;padding:9px 12px;font-weight:750;cursor:pointer}.room-action{align-self:flex-start}.room-action:disabled{opacity:.5;cursor:default}.status{color:var(--accent);min-height:1.5em}.task{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.dropzone{min-height:150px;border:2px dashed var(--gold);border-radius:14px;display:grid;place-items:center;text-align:center;padding:14px;background:#0b1b2b}.dropzone.over{background:#29445c;border-color:var(--accent)}.pieces{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.piece{background:#e7f0f7;color:#102238;border-radius:12px;padding:12px 15px;font-weight:800;cursor:grab;user-select:none;touch-action:none}.piece[aria-grabbed=true]{opacity:.5}.complete{color:var(--accent);font-weight:800}.hidden{display:none}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.secondary{background:#1a3048;color:var(--text);border-color:var(--line)}@media(max-width:650px){.house,.task{grid-template-columns:1fr}.room{min-height:125px}}
+</style></head>
+<body><main class="wrap">
+<a href="games.html">← Back to Games &amp; Challenges</a>
+<p class="muted" style="margin-bottom:0">VIRTUAL EARTH · INTERACTIVE BUSINESS PREVIEW</p>
+<h1>🏠 Demo House: Find &amp; Fix</h1>
+<p class="muted">Move your character from room to room. Find one small building task, then drag the correct item into place. This is a simple prototype—not a full construction simulator.</p>
+<section class="panel">
+<h2 style="margin-top:0">Demo house floor plan</h2>
+<p class="muted">Choose a room to move your character there.</p>
+<div class="house" id="house">
+<div class="room current" data-room="Living room"><div><h2>Living room</h2><small>Starting point</small></div><div class="avatar" aria-label="Your character">🧑‍🔧</div><button class="room-action" data-go="Living room">You are here</button></div>
+<div class="room" data-room="Kitchen"><div><h2>Kitchen</h2><small>Nothing to fix here yet</small></div><div class="avatar" hidden>🧑‍🔧</div><button class="room-action" data-go="Kitchen">Walk here</button></div>
+<div class="room" data-room="Washroom"><div><h2>Washroom</h2><small id="washroomHint">A task is waiting here</small></div><div class="avatar" hidden>🧑‍🔧</div><button class="room-action" data-go="Washroom">Walk here</button></div>
+<div class="room" data-room="Bedroom"><div><h2>Bedroom</h2><small>Nothing to fix here yet</small></div><div class="avatar" hidden>🧑‍🔧</div><button class="room-action" data-go="Bedroom">Walk here</button></div>
+</div>
+<p class="status" id="moveStatus" aria-live="polite">Your character is in the living room.</p>
+</section>
+<section class="panel hidden" id="taskPanel">
+<p class="muted" style="margin:0">WASHROOM · TASK 01</p><h2 style="margin:4px 0 8px">Place the missing shower fitting</h2>
+<p>One shower fitting is missing. Drag the correct shower handle into the empty outline to complete this small repair.</p>
+<div class="task">
+<div><strong>Washroom wall</strong><div class="dropzone" id="target" role="button" tabindex="0" aria-label="Drop the shower handle here"><span id="targetText">⬚<br>Empty fitting position<br><small>Drop the matching handle here</small></span></div></div>
+<div><strong>Available item</strong><div class="pieces"><div class="piece" id="handle" draggable="true" role="button" tabindex="0" aria-label="Shower handle, drag to empty fitting">🚿 Shower handle</div><div class="piece" draggable="true" data-wrong="true" role="button" tabindex="0">🪞 Mirror</div></div><p class="muted" style="font-size:.88rem">Tip: drag the shower handle into the outlined space. On touch screens, tap an item and then tap the outline.</p></div>
+</div>
+<p class="status" id="taskStatus" aria-live="polite">The repair is waiting for the correct item.</p>
+</section>
+<section class="panel hidden" id="finishPanel"><h2 class="complete">✓ Task completed!</h2><p>You found the washroom, identified the missing fitting and placed the correct item. The demo house task is now solved.</p><button class="secondary" id="reset">Restart demo</button></section>
+</main>
+<script>
+const rooms=[...document.querySelectorAll('.room')];let current='Living room';let solved=false;
+function move(room){current=room;rooms.forEach(el=>{const here=el.dataset.room===room;el.classList.toggle('current',here);el.querySelector('.avatar').hidden=!here;const b=el.querySelector('button');b.textContent=here?'You are here':'Walk here';});document.getElementById('moveStatus').textContent='Your character is now in the '+room.toLowerCase()+'.';document.getElementById('taskPanel').classList.toggle('hidden',room!=='Washroom'||solved);if(room==='Washroom'&&!solved)document.getElementById('taskStatus').textContent='You found the issue. Choose the correct fitting and place it in the outline.';}
+rooms.forEach(el=>el.querySelector('button').addEventListener('click',()=>move(el.dataset.room)));
+const target=document.getElementById('target'),handle=document.getElementById('handle');
+function place(type){if(current!=='Washroom'){document.getElementById('taskStatus').textContent='Move into the washroom first.';return;}if(type==='wrong'){document.getElementById('taskStatus').textContent='That item does not match the missing shower fitting. Try the shower handle.';return;}solved=true;document.getElementById('targetText').textContent='✓ Shower handle installed';target.style.borderStyle='solid';target.style.borderColor='var(--accent)';document.getElementById('taskStatus').textContent='Correct match! The washroom repair is complete.';document.getElementById('washroomHint').textContent='Task completed';document.getElementById('taskPanel').classList.add('hidden');document.getElementById('finishPanel').classList.remove('hidden');}
+document.querySelectorAll('.piece').forEach(p=>{p.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.dataset.wrong?'wrong':'handle');});p.addEventListener('click',()=>{document.querySelectorAll('.piece').forEach(x=>x.style.outline='');p.style.outline='3px solid var(--gold)';target.dataset.selected=p.dataset.wrong?'wrong':'handle';document.getElementById('taskStatus').textContent='Item selected. Tap the outlined fitting position to place it.';});});
+target.addEventListener('dragover',e=>{e.preventDefault();target.classList.add('over')});target.addEventListener('dragleave',()=>target.classList.remove('over'));target.addEventListener('drop',e=>{e.preventDefault();target.classList.remove('over');place(e.dataTransfer.getData('text/plain'))});target.addEventListener('click',()=>{if(target.dataset.selected){const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
+target.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&target.dataset.selected){e.preventDefault();const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
+document.getElementById('reset').addEventListener('click',()=>{solved=false;document.getElementById('finishPanel').classList.add('hidden');target.style.borderStyle='dashed';target.style.borderColor='var(--gold)';document.getElementById('targetText').innerHTML='⬚<br>Empty fitting position<br><small>Drop the matching handle here</small>';document.getElementById('washroomHint').textContent='A task is waiting here';move('Living room')});
+</script></body></html>
