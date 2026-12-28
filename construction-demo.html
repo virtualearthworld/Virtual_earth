@@ -35,7 +35,7 @@
 </div>
 <p class="status" id="taskStatus" aria-live="polite">The repair is waiting for the correct item.</p>
 </section>
-<section class="panel hidden" id="finishPanel"><h2 class="complete">✓ Task completed!</h2><p>You found the washroom, identified the missing fitting and placed the correct item. The demo house task is now solved.</p><button class="secondary" id="reset">Restart demo</button></section>
+<section class="panel hidden" id="finishPanel"><h2 class="complete">✓ Task completed!</h2><p>You found the washroom, identified the missing fitting and placed the correct item. The demo house task is now solved.</p><p id="coinRewardStatus" class="status" aria-live="polite">🪙 Reward: +5 coins</p><button class="secondary" id="reset">Restart demo</button></section>
 </main>
 <script>
 const rooms=[...document.querySelectorAll('.room')];let current='Living room';let solved=false;
@@ -52,7 +52,24 @@ document.querySelectorAll('[data-step]').forEach(button=>button.addEventListener
 document.addEventListener('keydown',event=>{if(event.altKey||event.ctrlKey||event.metaKey||/INPUT|TEXTAREA|SELECT/.test(event.target.tagName))return;const keys={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};const direction=keys[event.key];if(direction){event.preventDefault();step(direction);}});
 window.addEventListener('load',()=>placeWalker(current,false));window.addEventListener('resize',()=>placeWalker(current,false));
 const target=document.getElementById('target'),handle=document.getElementById('handle');
-function place(type){if(current!=='Washroom'){document.getElementById('taskStatus').textContent='Move into the washroom first.';return;}if(type==='wrong'){document.getElementById('taskStatus').textContent='That item does not match the missing shower fitting. Try the shower handle.';return;}solved=true;document.getElementById('targetText').textContent='✓ Shower handle installed';target.style.borderStyle='solid';target.style.borderColor='var(--accent)';document.getElementById('taskStatus').textContent='Correct match! The washroom repair is complete.';document.getElementById('washroomHint').textContent='Task completed';document.getElementById('taskPanel').classList.add('hidden');document.getElementById('finishPanel').classList.remove('hidden');}
+function awardConstructionCoins(){
+ const key='virtualEarthChallengeProgressV1',rewardId='construction-demo-washroom-repair';
+ let progress={coins:0,completed:[],transactions:[]};
+ try{progress=JSON.parse(localStorage.getItem(key))||progress;}catch(e){}
+ if(!Array.isArray(progress.completed))progress.completed=[];
+ if(!Array.isArray(progress.transactions))progress.transactions=[];
+ const status=document.getElementById('coinRewardStatus');
+ if(progress.completed.includes(rewardId)){
+  status.textContent='✓ You have already received the 5-coin reward for this task.';
+  return;
+ }
+ progress.completed.push(rewardId);
+ progress.coins=(Number(progress.coins)||0)+5;
+ progress.transactions.unshift({id:rewardId,title:'Construction Demo House — Washroom repair',amount:5,date:new Date().toISOString(),balanceAfter:progress.coins});
+ localStorage.setItem(key,JSON.stringify(progress));
+ status.textContent='🪙 +5 coins earned! Your Virtual Earth balance is now '+progress.coins+' coins.';
+}
+function place(type){if(current!=='Washroom'){document.getElementById('taskStatus').textContent='Move into the washroom first.';return;}if(type==='wrong'){document.getElementById('taskStatus').textContent='That item does not match the missing shower fitting. Try the shower handle.';return;}solved=true;awardConstructionCoins();document.getElementById('targetText').textContent='✓ Shower handle installed';target.style.borderStyle='solid';target.style.borderColor='var(--accent)';document.getElementById('taskStatus').textContent='Correct match! The washroom repair is complete.';document.getElementById('washroomHint').textContent='Task completed';document.getElementById('taskPanel').classList.add('hidden');document.getElementById('finishPanel').classList.remove('hidden');}
 document.querySelectorAll('.piece').forEach(p=>{p.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.dataset.wrong?'wrong':'handle');});p.addEventListener('click',()=>{document.querySelectorAll('.piece').forEach(x=>x.style.outline='');p.style.outline='3px solid var(--gold)';target.dataset.selected=p.dataset.wrong?'wrong':'handle';document.getElementById('taskStatus').textContent='Item selected. Tap the outlined fitting position to place it.';});});
 target.addEventListener('dragover',e=>{e.preventDefault();target.classList.add('over')});target.addEventListener('dragleave',()=>target.classList.remove('over'));target.addEventListener('drop',e=>{e.preventDefault();target.classList.remove('over');place(e.dataTransfer.getData('text/plain'))});target.addEventListener('click',()=>{if(target.dataset.selected){const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
 target.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&target.dataset.selected){e.preventDefault();const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
