@@ -332,26 +332,35 @@ function veRoleEnergyClass(prefix){
 }
 function veWorkCost(prefix){
  const construction=["generalContractor","carpenter","electrician","plumber","hvac","drywall","roofer","painter"];
- if(construction.includes(prefix))return{calories:8,water:4,stamina:8};
- if(prefix==="mining")return{calories:6,water:3,stamina:6};
+ if(construction.includes(prefix))return{calories:8,water:4,stamina:8,nutrients:[.9,.0013,.09,.015,.05,.13]};
+ if(prefix==="mining")return{calories:6,water:3,stamina:6,nutrients:[.6,.00087,.06,.01,.033,.087]};
  const type=veRoleEnergyClass(prefix);
- return type==="physical"?{calories:4,water:2,stamina:4}:type==="desk"?{calories:1,water:.5,stamina:1}:{calories:2.5,water:1.25,stamina:2.5};
+ return type==="physical"?{calories:4,water:2,stamina:4,nutrients:[.45,.00065,.045,.0075,.025,.065]}:type==="desk"?{calories:1,water:.5,stamina:1,nutrients:[.09,.00013,.009,.0015,.005,.013]}:{calories:2.5,water:1.25,stamina:2.5,nutrients:[.225,.000325,.0225,.00375,.0125,.0325]};
+}
+function veConsumptionPreviewHTML(prefix,taps,label){
+ const c=veWorkCost(prefix),n=Math.max(1,Number(taps)||1),tot=c.nutrients.map(x=>x*n),kit=VE_CONSTRUCTION_KITS[prefix]||[],fuel=["taxi","delivery","truck"].includes(prefix)?(prefix==="taxi"?.25:prefix==="delivery"?.12:.2):0,toolWear=kit.length?.35*n:0;
+ const fmt=(v,d=2)=>Number(v).toFixed(d).replace(/\\.?0+$/,"");
+ const nutrientNames=["Vitamin A (mcg)","Vitamin B6 (mg)","Vitamin C (mg)","Vitamin D (mcg)","Protein (g)","Carbs (g)"];
+ const rows=[["Calories",fmt(c.calories)+" kcal/action",fmt(c.calories*n)+" kcal total"],["Water",fmt(c.water)+" ml/action",fmt(c.water*n)+" ml total"],["Work stamina",fmt(c.stamina)+" /action",fmt(c.stamina*n)+" total"]];
+ nutrientNames.forEach((name,i)=>rows.push([name,fmt(c.nutrients[i],i===1||i===3?4:2)+"/action",fmt(tot[i],i===1||i===3?4:2)+" total"]));
+ if(fuel)rows.push(["Personal vehicle fuel",fmt(fuel)+" L/action",fmt(fuel*n)+" L total (employer fleet: 0 personal fuel)"]);
+ if(kit.length)rows.push(["Tool condition",kit.length+" tools · −0.35% each action",kit.length+" tools · −"+fmt(toolWear)+"% condition each"]);
+ return '<div class="ve-consumption-preview" style="grid-column:1/-1;width:100%;box-sizing:border-box;border:1px solid #54718a;border-radius:14px;padding:13px;background:#0d2032;color:#eaf4ff;margin:0 0 12px"><strong style="color:#8ce7c9">RESOURCE CONSUMPTION · '+n+' TAPS TO COMPLETE '+(label||"THIS STAGE").toUpperCase()+'</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;margin-top:10px">'+rows.map(x=>'<div style="background:#183249;border-radius:9px;padding:8px"><small style="color:#bdd1e2">'+x[0]+'</small><div style="font-weight:750">'+x[1]+'</div><small style="color:#8ce7c9">'+x[2]+'</small></div>').join("")+'</div><small style="display:block;color:#bdd1e2;margin-top:9px">Estimated task-stage use. Nutrient values are fictional game units based on your My Character reserves.</small></div>';
 }
 function veConsumeWork(prefix){
- const v=veSyncWorkVitals(),cost=veWorkCost(prefix);
- if(v.energy<cost.calories||v.water<cost.water||v.stamina<cost.stamina){
-  const needed=[];
-  if(v.energy<cost.calories)needed.push("calories");
-  if(v.water<cost.water)needed.push("water");
-  if(v.stamina<cost.stamina)needed.push("stamina");
-  veRenderWorkVitals("⏸ Work paused: not enough "+needed.join(", ")+". Recover stamina over time and replenish calories or water in Daily Life.");
-  return false;
- }
+ const v=veSyncWorkVitals(),cost=veWorkCost(prefix),reserve=v.data.nutrientReserve||[],nutrientNames=["vitamin A","vitamin B6","vitamin C","vitamin D","protein","carbohydrates"];
+ const missing=[];
+ if(v.energy<cost.calories)missing.push("calories");
+ if(v.water<cost.water)missing.push("water");
+ if(v.stamina<cost.stamina)missing.push("stamina");
+ cost.nutrients.forEach((amount,i)=>{if((Number(reserve[i])||0)<amount)missing.push(nutrientNames[i])});
+ if(missing.length){veRenderWorkVitals("⏸ Work paused: not enough "+missing.join(", ")+". Replenish resources in Daily Life and recover stamina.");return false;}
  v.data.energyCurrent=Math.max(0,v.energy-cost.calories);v.data.energyUpdatedAt=Date.now();
+ cost.nutrients.forEach((amount,i)=>{v.data.nutrientReserve[i]=Math.max(0,(Number(v.data.nutrientReserve[i])||0)-amount)});
  v.data.nutrientReserve[6]=Math.max(0,v.water-cost.water);v.data.nutrientUpdatedAt=Date.now();
  v.data.workStamina=Math.max(0,v.stamina-cost.stamina);v.data.workStaminaUpdatedAt=Date.now();
  localStorage.setItem(VE_WORK_KEY,JSON.stringify(v.data));
- veRenderWorkVitals("Work action completed: −"+cost.calories+" kcal, −"+cost.water+" ml water and −"+cost.stamina+" stamina.");
+ veRenderWorkVitals("Work action completed: −"+cost.calories+" kcal, −"+cost.water+" ml water, −"+cost.stamina+" stamina and small nutrient amounts.");
  return true;
 }
 const VE_VEHICLE_KEY="virtualEarthVehicleGarageV1";
@@ -603,6 +612,7 @@ function showElectricianWork(){
  worker.innerHTML='<div style="font-size:3.4rem;animation:miningBob .7s ease-in-out infinite alternate">👷</div><div style="font-size:2.3rem;margin:8px 0;animation:miningPulse .45s ease-in-out infinite alternate">'+stage.action+'</div><strong>Electrician at work</strong><small style="color:#bdd1e2">Simulated training circuit</small>';
  const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
  control.innerHTML='<div style="font-weight:850;color:#77e2c1">WORK PROGRESS</div><div id="electricianTapCount" style="font-size:2rem;font-weight:900">0 / '+requiredTaps+'</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="electricianTapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="electricianTapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · '+stage.action+'</button><small style="color:#bdd1e2">'+requiredTaps+' taps to complete this stage</small>';
+ list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML("electrician",requiredTaps,stage.title));
  work.append(worker,control);list.appendChild(work);
  document.getElementById("electricianFeedback").textContent="Tap "+requiredTaps+" times to finish this stage.";
  document.getElementById("electricianTapButton").addEventListener("click",()=>{if(electricianTaps>=requiredTaps)return;electricianTaps++;document.getElementById("electricianTapCount").textContent=electricianTaps+" / "+requiredTaps;document.getElementById("electricianTapBar").style.width=(electricianTaps/requiredTaps*100)+"%";document.getElementById("electricianSceneCaption").textContent=stage.caption+" · "+electricianTaps+" of "+requiredTaps+" work actions";document.getElementById("electricianFeedback").textContent=electricianTaps===requiredTaps?"✓ Stage complete! The next stage is unlocked.":"Good work! "+(requiredTaps-electricianTaps)+" more taps to finish this stage.";if(electricianTaps===requiredTaps){electricianDone[electricianStage]=true;document.getElementById("electricianTapButton").disabled=true;document.getElementById("electricianTapButton").textContent="✓ STAGE COMPLETED";document.getElementById("electricianProgress").textContent=electricianDone.filter(Boolean).length+" / 5 STAGES";if(electricianDone.every(Boolean)){list.innerHTML="";showElectricianStage()}else{const next=document.createElement("button");next.type="button";next.className="visual-piece";next.textContent="Choose next stage →";next.addEventListener("click",showElectricianStage);list.appendChild(next)}}});
@@ -959,7 +969,7 @@ function renderTradeRPG(prefix){
  const state=tradeState[prefix];state.stage=0;state.taps=0;state.done=[false,false,false,false,false];state.claimed=false;puzzleSolved=false;
  ["professionPuzzle","carpentryRpg","miningRpg","electricianRpg","plumbingLab","plumberRpg","hvacRpg","deliveryRpg","truckRpg","mechanicRpg","warehouseRpg","chefRpg","serverRpg","baristaRpg","hotelRpg","retailRpg","cashierRpg","storeManagerRpg","nurseRpg","medicalOfficeRpg","pharmacyRpg","pswRpg","teacherRpg","tutorRpg","daycareRpg","softwareRpg","itSupportRpg","webDesignerRpg","cybersecurityRpg","accountantRpg","bookkeeperRpg","adminAssistantRpg","insuranceBrokerRpg","lawyerRpg","architectRpg","civilEngineerRpg","realEstateAgentRpg","hairStylistRpg","barberRpg","estheticianRpg","houseCleanerRpg","handypersonRpg","landscaperRpg","farmWorkerRpg","greenhouseRpg","machineOperatorRpg","welderRpg","qualityInspectorRpg","photographerRpg","videoEditorRpg","marketingCoordinatorRpg","personalTrainerRpg","fitnessInstructorRpg","travelAgentRpg","eventPlannerRpg","solarInstallerRpg","utilityTechnicianRpg","childcareWorkerRpg","petCareRpg","customerSupportRpg"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  tradeEl(prefix,"Rpg").classList.remove("hidden");
- tradeEl(prefix,"Feedback").textContent="Choose the first stage. Each stage takes 10 taps to complete.";
+ tradeEl(prefix,"Feedback").textContent="Choose the first stage. Tap requirements and resource costs are shown for each stage.";
  showTradeStages(prefix);
 }
 function showTradeStages(prefix){
@@ -967,7 +977,7 @@ function showTradeStages(prefix){
  list.innerHTML="";
  tradeEl(prefix,"Progress").textContent=state.done.filter(Boolean).length+" / 5 STAGES";
  tradeEl(prefix,"StageTitle").textContent="Choose your next "+(({plumber:"plumbing",hvac:"HVAC",delivery:"delivery",truck:"freight",mechanic:"vehicle service",warehouse:"warehouse",chef:"kitchen",server:"table service",barista:"café",hotel:"hotel front-desk",retail:"retail customer-service",cashier:"checkout",storeManager:"store operations",nurse:"nursing care",medicalOffice:"clinic administration",pharmacy:"pharmacy support",psw:"personal support",teacher:"teaching",tutor:"tutoring",daycare:"early learning",software:"software development",itSupport:"IT support",webDesigner:"web design",cybersecurity:"security operations",accountant:"accounting",bookkeeper:"bookkeeping",adminAssistant:"office administration",insuranceBroker:"insurance client service",lawyer:"legal services",architect:"architectural design",civilEngineer:"civil engineering",realEstateAgent:"real estate",hairStylist:"hair styling",barber:"barbering",esthetician:"esthetic services",houseCleaner:"residential cleaning",handyperson:"home maintenance",landscaper:"landscaping",drywall:"drywall",roofer:"roofing",painter:"painting"})[prefix]||prefix)+" work stage";
- tradeEl(prefix,"StagePrompt").textContent="Complete each stage in order. Select an unlocked stage and tap the work button "+requiredTaps+" times.";
+ tradeEl(prefix,"StagePrompt").textContent="Complete each stage in order. Select an unlocked stage and tap the work button "+requiredTaps+" times. Resource use is shown before you begin.";
  tradeEl(prefix,"Story").textContent=({plumber:"This is a fictional plumbing training simulation using a dry model board, not instructions for real plumbing work.",hvac:"This is a fictional HVAC training simulation. It does not include live electrical work or refrigerant handling.",delivery:"Fictional package-delivery simulation. Follow the in-game route and record the recipient hand-off.",truck:"Fictional freight simulation using a model vehicle and load checklist. Not real driver training.",mechanic:"Fictional vehicle-service simulation. No real vehicle repair instructions are provided.",warehouse:"Fictional warehouse inventory and dispatch simulation.",chef:"Fictional kitchen simulation using menu cards and model food items.",server:"Fictional restaurant service simulation with virtual guest orders.",barista:"Fictional café simulation using virtual drink orders.",hotel:"Fictional hotel front-desk and guest check-in simulation.",retail:"Fictional retail customer-service and checkout simulation.",drywall:"Fictional drywall training simulation using a model wall and finishing samples.",roofer:"Fictional roofing simulation using a ground-level model; no roof access is involved.",painter:"Fictional painting simulation using a sample wall and virtual tools.",cybersecurity:"Fictional cybersecurity alert triage using sample logs; no live systems or exploit activity.",accountant:"Fictional accounting workflow using sample financial records; not professional accounting advice.",bookkeeper:"Fictional bookkeeping and ledger workflow using sample transactions.",adminAssistant:"Fictional office administration and scheduling simulation.",insuranceBroker:"Fictional insurance client-service workflow; not insurance or financial advice.",lawyer:"Fictional legal office workflow using sample files; not legal advice or legal training.",architect:"Fictional architectural concept and drawing-review simulation; not construction-ready design.",civilEngineer:"Fictional civil engineering document-review simulation; not engineering guidance for real projects.",realEstateAgent:"Fictional property listing and client-service simulation.",hairStylist:"Fictional salon service simulation using virtual tools.",barber:"Fictional barbering service simulation using virtual tools.",esthetician:"Fictional esthetic service workflow; not diagnosis or treatment advice.",houseCleaner:"Fictional home cleaning simulation; follow product labels and never mix chemicals.",handyperson:"Fictional minor maintenance workflow; regulated or specialist work must be referred to qualified trades.",landscaper:"Fictional landscape installation and garden maintenance simulation."})[prefix]||("Fictional "+prefix+" simulation.");
  stages.forEach((stage,i)=>{
   const btn=document.createElement("button");btn.type="button";btn.className="visual-piece";btn.disabled=(i>0&&!state.done[i-1])||state.done[i];btn.style.opacity=btn.disabled?".48":"1";
@@ -999,6 +1009,7 @@ function showTradeWork(prefix){
  worker.innerHTML='<div style="font-size:3.4rem;animation:miningBob .7s ease-in-out infinite alternate">👷</div><div style="font-size:2.3rem;margin:8px 0;animation:miningPulse .45s ease-in-out infinite alternate">'+stage.action+'</div><strong>'+(({plumber:"Plumber",hvac:"HVAC technician",delivery:"Delivery driver",truck:"Truck driver",mechanic:"Auto mechanic",drywall:"Drywall installer",roofer:"Roofer",painter:"Painter",cashier:"Cashier",storeManager:"Store manager",nurse:"Registered nurse",medicalOffice:"Medical office assistant",pharmacy:"Pharmacy assistant",psw:"Personal support worker",teacher:"Teacher",tutor:"Tutor",daycare:"Daycare educator",software:"Software developer",itSupport:"IT support technician",webDesigner:"Web designer",farmWorker:"Farm worker",greenhouse:"Greenhouse technician",machineOperator:"Machine operator",welder:"Welder",qualityInspector:"Quality inspector",photographer:"Photographer",videoEditor:"Video editor",marketingCoordinator:"Marketing coordinator",personalTrainer:"Personal trainer",fitnessInstructor:"Fitness instructor",travelAgent:"Travel agent",eventPlanner:"Event planner",solarInstaller:"Solar installer",utilityTechnician:"Utility technician",childcareWorker:"Childcare worker",petCare:"Pet care assistant",customerSupport:"Customer support representative"})[prefix]||prefix)+' at work</strong><small style="color:#bdd1e2">Simulated training worksite</small>';
  const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
  control.innerHTML=`<div style="font-weight:850;color:#77e2c1">WORK PROGRESS</div><div id="${prefix}TapCount" style="font-size:2rem;font-weight:900">0 / ${requiredTaps}</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="${prefix}TapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="${prefix}TapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · ${stage.action}</button><small style="color:#bdd1e2">${requiredTaps} taps to complete this stage</small>`;
+ list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML(prefix,requiredTaps,stage.title));
  work.append(worker,control);list.appendChild(work);
  tradeEl(prefix,"Feedback").textContent="Tap "+requiredTaps+" times to finish this stage.";
  document.getElementById(prefix+"TapButton").addEventListener("click",()=>{
@@ -1098,6 +1109,7 @@ const worker=document.createElement("div");worker.style.cssText="border:1px soli
 worker.innerHTML='<div style="font-size:3.4rem;animation:miningBob .7s ease-in-out infinite alternate">👷</div><div style="font-size:2.3rem;margin:8px 0;animation:miningPulse .45s ease-in-out infinite alternate">'+stage.action+'</div><strong>Miner at work</strong><small style="color:#bdd1e2">'+resource.product+'</small>';
 const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
 control.innerHTML='<div style="font-weight:850;color:#77e2c1">MINING PROGRESS</div><div id="miningTapCount" style="font-size:2rem;font-weight:900">0 / '+miningTapTarget()+'</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="miningTapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="miningTapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · '+stage.action+'</button><small style="color:#bdd1e2">'+miningTapTarget()+' taps to complete this stage</small>';
+list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML("mining",miningTapTarget(),stage.title));
 work.append(worker,control);list.appendChild(work);
 document.getElementById("miningFeedback").textContent="Tap "+miningTapTarget()+" times to finish this stage. Each tap advances the mining operation.";
 document.getElementById("miningTapButton").addEventListener("click",()=>{if(miningTaps>=miningTapTarget())return;miningTaps++;const target=miningTapTarget();document.getElementById("miningTapCount").textContent=miningTaps+" / "+target;document.getElementById("miningTapBar").style.width=(miningTaps/target*100)+"%";document.getElementById("miningSceneCaption").textContent=stage.caption+" · "+miningTaps+" of "+target+" work actions";document.getElementById("miningFeedback").textContent=miningTaps===target?"✓ Stage complete! Select the next unlocked stage.":"Good work! "+(target-miningTaps)+" more taps to finish this stage.";if(miningTaps===target){miningDone[miningStage]=true;document.getElementById("miningTapButton").disabled=true;document.getElementById("miningTapButton").textContent="✓ STAGE COMPLETED";document.getElementById("miningProgress").textContent=miningDone.filter(Boolean).length+" / 5 STAGES";if(miningDone.every(Boolean)){list.innerHTML="";showMiningStage()}else{const next=miningStage+1;document.getElementById("miningFeedback").textContent="Stage complete. Stage "+(next+1)+" is now unlocked.";const back=document.createElement("button");back.type="button";back.className="visual-piece";back.textContent="Choose next stage →";back.addEventListener("click",showMiningStage);list.appendChild(back)}}});
@@ -1154,6 +1166,7 @@ const worker=document.createElement("div");worker.style.cssText="border:1px soli
 worker.innerHTML='<div style="font-size:3.4rem;animation:carpentryWorkerBob .8s ease-in-out infinite alternate">👷</div><div style="font-size:2.2rem;margin:8px 0;animation:carpentryToolMove .55s ease-in-out infinite alternate">'+stage.scene+'</div><strong>Worker in action</strong><small style="color:#bdd1e2">The workshop animation follows your taps</small>';
 const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
 control.innerHTML='<div style="font-weight:850;color:#77e2c1">WORK PROGRESS</div><div id="carpentryTapCount" style="font-size:2rem;font-weight:900">0 / 10</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="carpentryTapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="carpentryTapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · '+stage.action+'</button><small style="color:#bdd1e2">10 taps to complete this stage</small>';
+list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML("carpenter",10,stage.title));
 work.append(worker,control);list.appendChild(work);
 document.getElementById("carpentryFeedback").textContent="Tap the button 10 times. Each tap moves the worker's task forward.";
 document.getElementById("carpentryTapButton").addEventListener("click",()=>{
@@ -1193,6 +1206,8 @@ let professionTapStage=0,professionTapCount=0,professionTapDone=[false,false,fal
 function renderProfessionTapStage(){
  const cfg=professionPuzzleData[professionTapRole],stage=professionTapStage,labels=cfg.slice(2,5),list=document.getElementById("professionTapStages"),requiredTaps=veConstructionStageTapCount();
  list.innerHTML="";
+ const previewPrefix=professionTapRole==="General Contractor"?"generalContractor":professionTapRole==="Carpenter"?"carpenter":"moderate";
+ if(!professionTapDone[stage])list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML(previewPrefix,requiredTaps,labels[stage]));
  labels.forEach((label,i)=>{
   const card=document.createElement("div");card.className="visual-station"+(professionTapDone[i]?" filled":i===stage?" active":" locked");
   card.innerHTML='<span class="station-number">STAGE '+(i+1)+(professionTapDone[i]?' ✓':i===stage?' · ACTIVE':' · LOCKED')+'</span><span class="station-icon">'+(professionTapDone[i]?'✅':i===stage?'⚒️':'🔒')+'</span><span class="station-label">'+label+'</span>';
@@ -1465,7 +1480,7 @@ function taxiUpdate(dt){
 let taxiFuelClock=0;
 function taxiLoop(now){
   if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;taxiUpdate(dt);
-  if(Math.abs(Number(taxiState.speed)||0)>1){taxiFuelClock+=dt;if(taxiFuelClock>=5){if(!veVehicleUse("taxi",.25,true)){taxiRunning=false;taxiFuelClock=0;return}taxiFuelClock-=5}}else taxiFuelClock=0;
+  taxiFuelClock=0;
   taxiDraw();if(taxiSolved||!taxiRunning){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
 }
 function startTaxiGame(){if(taxiRunning)return;taxiRunning=true;taxiFuelClock=0;taxiLast=performance.now();taxiFrame=requestAnimationFrame(taxiLoop)}
