@@ -561,7 +561,7 @@ function showTradeWork(prefix){
  const state=tradeState[prefix],stage=tradeStageData[prefix][state.stage];state.taps=0;
  tradeEl(prefix,"StageTitle").textContent="Stage "+(state.stage+1)+" · "+stage.title;
  tradeEl(prefix,"StagePrompt").textContent="Tap the work button 10 times to complete this simulated stage.";
- tradeEl(prefix,"Mentor").textContent=prefix==="plumber"?"🦺 Plumbing Supervisor · Training work order":"🦺 HVAC Supervisor · Training work order";
+ tradeEl(prefix,"Mentor").textContent="🦺 "+({plumber:"Plumbing",hvac:"HVAC",drywall:"Drywall",roofer:"Roofing",painter:"Painting"})[prefix]+" Supervisor · Training work order";
  tradeEl(prefix,"Story").textContent=stage.description;
  tradeEl(prefix,"SceneTitle").textContent=stage.title;tradeEl(prefix,"SceneIcon").textContent=stage.scene;tradeEl(prefix,"ToolIcon").textContent=stage.action;tradeEl(prefix,"SceneCaption").textContent=stage.caption;
  const list=tradeEl(prefix,"Choices");list.innerHTML="";
@@ -588,7 +588,8 @@ function showTradeWork(prefix){
 }
 function claimTradeReward(prefix,button){
  const state=tradeState[prefix],role=({plumber:"Plumber",hvac:"HVAC Technician",drywall:"Drywall Installer",roofer:"Roofer",painter:"Painter"})[prefix];
- if((prefix==="plumber"&&selected!==3)||(prefix==="hvac"&&selected!==4)||!state.done.every(Boolean)){tradeEl(prefix,"Feedback").textContent="Complete all five stages before claiming your reward.";return;}
+ const expectedIndex=({plumber:3,hvac:4,drywall:5,roofer:6,painter:7})[prefix];
+ if(selected!==expectedIndex||!state.done.every(Boolean)){tradeEl(prefix,"Feedback").textContent="Complete all five stages before claiming your reward.";return;}
  if(state.claimed){tradeEl(prefix,"Feedback").textContent="This reward has already been claimed. Reset the task to start another shift.";return;}
  const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
  const defaultEmployer=({plumber:"Virtual Earth Plumbing Services",hvac:"Virtual Earth HVAC Services",drywall:"Virtual Earth Drywall Services",roofer:"Virtual Earth Roofing Services",painter:"Virtual Earth Painting Services"})[prefix];
