@@ -1384,7 +1384,7 @@ function taxiDraw(){
 
 function taxiUpdate(dt){
   const t=taxiState;if(!t||taxiSolved)return;
-  t.elapsed+=dt;t.lightTimer+=dt;if(t.lightTimer>7){t.lightTimer=0;t.light=1-t.light}
+  t.elapsed+=dt;t.lightTimer+=dt;if(Math.abs(t.speed)>8){t.workCostTimer=(t.workCostTimer||0)+dt;if(t.workCostTimer>=5){t.workCostTimer-=5;if(!veConsumeWork("taxi")){t.speed=0;taxiKeys={};taxiRunning=false;$("taxiMission").textContent="Trip paused because your character needs calories, water or stamina. Visit Daily Life to replenish, then restart the taxi shift.";return}}}if(t.lightTimer>7){t.lightTimer=0;t.light=1-t.light}
   const left=taxiKeys.ArrowLeft||taxiKeys.KeyA,right=taxiKeys.ArrowRight||taxiKeys.KeyD;
   const gas=taxiKeys.gas||taxiKeys.ArrowUp||taxiKeys.KeyW,brake=taxiKeys.brake||taxiKeys.ArrowDown||taxiKeys.KeyS;
   const keyboardSteer=(left?-1:0)+(right?1:0),steerInput=keyboardSteer||t.steering||0;
@@ -1424,7 +1424,7 @@ function taxiUpdate(dt){
 }
 function taxiLoop(now){
   if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;
-  taxiUpdate(dt);taxiDraw();if(taxiSolved){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
+  taxiUpdate(dt);taxiDraw();if(taxiSolved||!taxiRunning){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
 }
 function startTaxiGame(){if(taxiRunning)return;taxiRunning=true;taxiLast=performance.now();taxiFrame=requestAnimationFrame(taxiLoop)}
 function stopTaxiGame(){taxiRunning=false;if(taxiFrame)cancelAnimationFrame(taxiFrame);taxiFrame=0;taxiKeys={}}
