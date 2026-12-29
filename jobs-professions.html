@@ -330,6 +330,9 @@ function veRoleEnergyClass(prefix){
  return"moderate";
 }
 function veWorkCost(prefix){
+ const construction=["generalContractor","carpenter","electrician","plumber","hvac","drywall","roofer","painter"];
+ if(construction.includes(prefix))return{calories:8,water:4,stamina:8};
+ if(prefix==="mining")return{calories:6,water:3,stamina:6};
  const type=veRoleEnergyClass(prefix);
  return type==="physical"?{calories:4,water:2,stamina:4}:type==="desk"?{calories:1,water:.5,stamina:1}:{calories:2.5,water:1.25,stamina:2.5};
 }
@@ -382,7 +385,7 @@ function veInstallWorkEnergyGate(){
   else if(id==="electricianTapButton")prefix="electrician";
   else if(id.endsWith("TapButton"))prefix=id.slice(0,-9);
   else return;
-  const constructionPrefix=Object.prototype.hasOwnProperty.call(VE_CONSTRUCTION_KITS,prefix);if(constructionPrefix&&!veConstructionToolsReady(prefix)){veRenderWorkVitals("⏸ Construction work paused: buy and maintain the complete "+prefix+" tool kit in Construction Tool Shop.");event.preventDefault();event.stopImmediatePropagation();return}const vehicleRequired=["taxi","delivery","truck"].includes(prefix);if(vehicleRequired&&!veVehicleUse(prefix,prefix==="taxi"?.12:.04,false)){event.preventDefault();event.stopImmediatePropagation();return}if(!veConsumeWork(prefix)){event.preventDefault();event.stopImmediatePropagation();return}if(vehicleRequired)veVehicleUse(prefix,prefix==="taxi"?.12:.04,true);if(constructionPrefix)veWearConstructionTools(prefix);
+  const constructionPrefix=Object.prototype.hasOwnProperty.call(VE_CONSTRUCTION_KITS,prefix);if(constructionPrefix&&!veConstructionToolsReady(prefix)){veRenderWorkVitals("⏸ Construction work paused: buy and maintain the complete "+prefix+" tool kit in Construction Tool Shop.");event.preventDefault();event.stopImmediatePropagation();return}const vehicleRequired=["taxi","delivery","truck"].includes(prefix);if(vehicleRequired&&!veVehicleUse(prefix,prefix==="taxi"?.25:prefix==="delivery"?.12:.2,false)){event.preventDefault();event.stopImmediatePropagation();return}if(!veConsumeWork(prefix)){event.preventDefault();event.stopImmediatePropagation();return}if(vehicleRequired)veVehicleUse(prefix,prefix==="taxi"?.12:.04,true);if(constructionPrefix)veWearConstructionTools(prefix);
  },true);
  veRenderWorkVitals();
  window.addEventListener("storage",event=>{if(event.key===VE_WORK_KEY)veRenderWorkVitals()});
@@ -1458,11 +1461,13 @@ function taxiUpdate(dt){
   const mins=Math.floor(t.elapsed/60),secs=Math.floor(t.elapsed%60);$("taxiTime").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
   $("taxiSpeed").textContent=Math.round(Math.abs(t.speed)*.42)+" km/h";$("taxiSafety").textContent=Math.round(t.safety)+"%";$("taxiRating").textContent=(Math.max(1,5-(100-t.safety)*.04)).toFixed(1)+" ★";
 }
+let taxiFuelClock=0;
 function taxiLoop(now){
-  if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;
+  if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;taxiFuelClock+=dt;
+  if(taxiFuelClock>=5){if(!veVehicleUse("taxi",.25,true)){taxiRunning=false;taxiFuelClock=0;return}taxiFuelClock-=5;}
   taxiUpdate(dt);taxiDraw();if(taxiSolved||!taxiRunning){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
 }
-function startTaxiGame(){if(taxiRunning)return;taxiRunning=true;taxiLast=performance.now();taxiFrame=requestAnimationFrame(taxiLoop)}
+function startTaxiGame(){if(taxiRunning)return;taxiRunning=true;taxiFuelClock=0;taxiLast=performance.now();taxiFrame=requestAnimationFrame(taxiLoop)}
 function stopTaxiGame(){taxiRunning=false;if(taxiFrame)cancelAnimationFrame(taxiFrame);taxiFrame=0;taxiKeys={}}
 function resetTaxiLab(){stopTaxiGame();taxiResetState();taxiDraw();startTaxiGame()}
 document.querySelectorAll("[data-taxi-key]").forEach(btn=>{
