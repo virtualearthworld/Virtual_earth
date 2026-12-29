@@ -411,9 +411,9 @@ const electricianStages=[
  {title:"Assemble the practice circuit",action:"🧰",scene:"⚡",description:"Complete the fictional circuit-board assembly task by matching the labelled training components. No live wiring is involved.",caption:"Practice circuit assembled on the isolated training board"},
  {title:"Run the final safety check",action:"✅",scene:"🧪",description:"Review the simulated inspection results, record the outcome and close the training work order before any energizing step.",caption:"Final simulated checks recorded and work order closed"}
 ];
-let electricianStage=0,electricianTaps=0,electricianDone=[false,false,false,false,false];
+let electricianStage=0,electricianTaps=0,electricianDone=[false,false,false,false,false],electricianRewardClaimed=false;
 function renderElectricianRPG(){
- puzzleSolved=false;professionTapActive=false;electricianStage=0;electricianTaps=0;electricianDone=[false,false,false,false,false];
+ puzzleSolved=false;professionTapActive=false;electricianStage=0;electricianTaps=0;electricianDone=[false,false,false,false,false];electricianRewardClaimed=false;
  document.getElementById("professionPuzzle").classList.add("hidden");document.getElementById("carpentryRpg").classList.add("hidden");document.getElementById("miningRpg").classList.add("hidden");document.getElementById("electricianRpg").classList.remove("hidden");
  document.getElementById("electricianFeedback").textContent="Choose the first stage. Each stage takes 10 taps to complete.";
  showElectricianStage();
@@ -424,8 +424,37 @@ function showElectricianStage(){
  document.getElementById("electricianCircuitLabel").textContent=electricianDone[1]?"TRAINING BOARD INSPECTED":"POWER ISOLATED · TRAINING ONLY";
  electricianStages.forEach((stage,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="visual-piece";btn.disabled=(i>0&&!electricianDone[i-1])||electricianDone[i];btn.style.opacity=btn.disabled?".48":"1";btn.innerHTML='<span class="piece-art" style="font-size:2rem">'+(electricianDone[i]?"✅":stage.action)+'</span><strong>'+(i+1)+". "+stage.title+'</strong><small>'+(electricianDone[i]?"COMPLETED":btn.disabled?"LOCKED":"SELECT STAGE")+'</small>';btn.addEventListener("click",()=>{electricianStage=i;showElectricianWork()});list.appendChild(btn)});
  if(electricianDone.every(Boolean)){
-  puzzleSolved=true;document.getElementById("electricianStageTitle").textContent="🎉 Five electrician stages completed";document.getElementById("electricianStagePrompt").textContent="The simulated work order is complete. Claim your Virtual Earth coin reward below.";document.getElementById("electricianMentor").textContent="🦺 Electrical Supervisor: Excellent work. Training order signed off.";document.getElementById("electricianStory").textContent="All five training stages are complete. Your simulated work order is ready for sign-off.";document.getElementById("electricianSceneCaption").textContent="Training circuit inspected and work order closed.";document.getElementById("electricianFeedback").textContent="✓ All five stages complete. Your reward is unlocked.";document.getElementById("completePanel").classList.remove("hidden");document.getElementById("finishText").textContent="Electrician: all five training stages completed. Claim your Virtual Earth coins.";document.getElementById("complete").textContent="🪙 Claim Virtual Earth Coins";
+  puzzleSolved=true;
+  document.getElementById("electricianStageTitle").textContent="🎉 Five electrician stages completed";
+  document.getElementById("electricianStagePrompt").textContent="One final step remains: press below to claim your Virtual Earth coin reward.";
+  document.getElementById("electricianMentor").textContent="🦺 Electrical Supervisor: Excellent work. Training order signed off.";
+  document.getElementById("electricianStory").textContent="All five training stages are complete. Your simulated work order is ready for sign-off.";
+  document.getElementById("electricianSceneCaption").textContent="Training circuit inspected and work order closed.";
+  document.getElementById("electricianFeedback").textContent="✓ All five stages complete. Press the final claim button below.";
+  const finish=document.createElement("button");
+  finish.type="button";finish.className="visual-piece";
+  finish.style.cssText="grid-column:1/-1;border:2px solid #77e2c1;background:linear-gradient(145deg,#16483f,#102d32);min-height:90px";
+  finish.innerHTML='<span class="piece-art" style="font-size:2rem">🏁</span><strong>6. Complete the task & claim coins</strong><small>FINAL STEP · PRESS TO CLAIM YOUR REWARD</small>';
+  finish.addEventListener("click",()=>claimElectricianReward(finish));
+  list.appendChild(finish);
  }
+}
+function claimElectricianReward(button){
+ if(selected!==2||!electricianDone.every(Boolean)){document.getElementById("electricianFeedback").textContent="Complete all five electrician stages before claiming your reward.";return;}
+ if(electricianRewardClaimed){document.getElementById("electricianFeedback").textContent="This electrician task reward has already been claimed. Use Reset task to start a new shift.";return;}
+ const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
+ const employer=mode==="host"?"Virtual Earth Host":(document.getElementById("ownerName").value.trim()||"Virtual Earth Electrical Services");
+ if(mode==="private"&&!document.getElementById("ownerName").value.trim())document.getElementById("ownerName").value=employer;
+ const reward=mode==="host"?1:2,date=new Date().toISOString(),id="job-task-2-electrician-"+Date.now();
+ p.completed.push(id);creditCoins(p,reward);
+ const record={id,role:"Electrician",industry:"Construction & Property",employer,mode,coins:reward,date};
+ p.jobTaskRecords.unshift(record);
+ p.transactions.unshift({type:"job-task",description:"Electrician training task for "+employer,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});
+ save(p);electricianRewardClaimed=true;
+ if(button){button.disabled=true;button.innerHTML='<span class="piece-art" style="font-size:2rem">✅</span><strong>Reward claimed successfully</strong><small>+'+reward+' VIRTUAL EARTH COIN'+(reward===1?"":"S")+'</small>';}
+ document.getElementById("electricianFeedback").textContent="✓ Electrician task completed! +"+reward+" Virtual Earth coin"+(reward===1?"":"s")+" added to your main wallet.";
+ document.getElementById("taskStatus").textContent="Electrician completed. +"+reward+" Virtual Earth coin"+(reward===1?"":"s")+" added to your wallet.";
+ document.getElementById("resetTask").hidden=false;refresh();
 }
 function showElectricianWork(){
  const stage=electricianStages[electricianStage];electricianTaps=0;
