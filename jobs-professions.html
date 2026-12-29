@@ -487,9 +487,9 @@ function taxiDraw(){
     [18,210,88,42],[212,210,165,42],[482,210,165,42],[752,210,130,42],
     [18,365,88,48],[212,365,165,48],[482,365,165,48],[752,365,130,48],
     [18,482,88,28],[212,482,165,28],[482,482,165,28],[752,482,130,28]];
-  parks.forEach((p,i)=>{c.fillStyle=i%4===0?"#6b9666":"#628c61";c.fillRect(...p)});
+  parks.forEach((p,i)=>{c.fillStyle=taxiAerialReady?(i%4===0?"#6b966688":"#628c6188"):(i%4===0?"#6b9666":"#628c61");c.fillRect(...p)});
   // Sidewalk aprons around each block.
-  c.fillStyle="#b8b8a8";
+  c.fillStyle=taxiAerialReady?"rgba(184,184,168,.58)":"#b8b8a8";
   [[0,0,900,112],[0,202,900,65],[0,357,900,65],[0,512,900,8],
    [0,0,112,520],[202,0,190,520],[472,0,190,520],[742,0,158,520]].forEach(r=>c.fillRect(...r));
   // Road asphalt: three horizontal and three vertical streets with wide junctions.
@@ -551,7 +551,8 @@ function taxiDraw(){
   c.fillStyle="#fff0b3";c.fillRect(-5,-5,11,10);c.fillStyle="#203341";c.font="bold 7px system-ui";c.textAlign="center";c.fillText("TAXI",.5,2);
   c.restore();
   // Compact map legend.
-  c.fillStyle="#081827df";c.fillRect(765,18,118,40);c.fillStyle="#eaf7ff";c.font="bold 12px system-ui";c.textAlign="center";c.fillText("CITY DISTRICT",824,34);c.font="10px system-ui";c.fillText("STAY ON ROAD",824,48);
+  c.fillStyle="#081827df";c.fillRect(765,18,118,40);c.fillStyle="#eaf7ff";c.font="bold 12px system-ui";c.textAlign="center";c.fillText("AERIAL CITY MAP",824,34);c.font="10px system-ui";c.fillText("STAY ON ROAD",824,48);
+  if(taxiAerialReady){c.fillStyle="#071827d9";c.fillRect(12,486,190,22);c.fillStyle="#eaf7ff";c.font="10px system-ui";c.textAlign="left";c.fillText("Imagery © Esri and contributors",20,501)}
 }
 
 function taxiUpdate(dt){
