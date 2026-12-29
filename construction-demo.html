@@ -70,4 +70,11 @@ document.querySelectorAll('.piece').forEach(p=>{p.addEventListener('dragstart',e
 target.addEventListener('dragover',e=>{e.preventDefault();target.classList.add('over')});target.addEventListener('dragleave',()=>target.classList.remove('over'));target.addEventListener('drop',e=>{e.preventDefault();target.classList.remove('over');place(e.dataTransfer.getData('text/plain'))});target.addEventListener('click',()=>{if(target.dataset.selected){const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
 target.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&target.dataset.selected){e.preventDefault();const v=target.dataset.selected;delete target.dataset.selected;place(v)}});
 document.getElementById('reset').addEventListener('click',()=>{solved=false;document.getElementById('finishPanel').classList.add('hidden');target.style.borderStyle='dashed';target.style.borderColor='var(--gold)';document.getElementById('targetText').innerHTML='⬚<br>Empty fitting position<br><small>Drop the matching handle here</small>';document.getElementById('washroomHint').textContent='A task is waiting here';move('Living room')});
-</script></body></html>
+</script><script>
+(function(){
+ let owned=false;
+ try{const p=JSON.parse(localStorage.getItem('virtualEarthChallengeProgressV1')||'{}');owned=Array.isArray(p.ownedBusinesses)&&p.ownedBusinesses.includes("core:Construction Demo House");}catch(e){}
+ if(!owned){document.body.innerHTML='<main style="max-width:760px;margin:12vh auto;padding:28px;font:16px/1.6 system-ui;color:#eef5ff;background:#102238;border:1px solid #34506d;border-radius:18px"><h1>Business not opened yet</h1><p>To enter Construction Demo House, return to Business &amp; Commerce and pay its one-time Virtual Earth coin opening fee.</p><a style="color:#77e2c1" href="category.html?category=work&amp;subcategory=business">Return to Business &amp; Commerce →</a></main>';}
+})();
+</script>
+</body></html>
