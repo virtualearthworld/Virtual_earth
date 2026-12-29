@@ -12,7 +12,7 @@ let picked=false,correct=false,arrived=false,done=false;const car=document.getEl
 function prepareTaxiTrip(){
  const dailyKey="virtualEarthDailyShoppingV1",garageKey="virtualEarthVehicleGarageV1";let d={},g={vehicles:[],activeId:null};
  try{d=JSON.parse(localStorage.getItem(dailyKey)||"{}");g=JSON.parse(localStorage.getItem(garageKey)||'{"vehicles":[]}')}catch(e){}
- const energy=Number.isFinite(Number(d.energyCurrent))?Math.max(0,Number(d.energyCurrent)):Math.max(0,Number(d.calories)||0),reserve=Array.isArray(d.nutrientReserve)?d.nutrientReserve.slice():[],water=Math.max(0,Number(reserve[6])||0),stamina=Math.max(0,Number(d.workStamina)||0);
+ const energy=Number.isFinite(Number(d.energyCurrent))?Math.max(0,Number(d.energyCurrent)):Math.max(0,Number(d.calories)||0),reserve=Array.isArray(d.nutrientReserve)?d.nutrientReserve.slice():[],water=Math.max(0,Number(reserve[6])||0),stamina=Number.isFinite(Number(d.workStamina))?Math.max(0,Number(d.workStamina)):1000;
  if(energy<2.5||water<1.25||stamina<2.5){driveStatus.textContent="Taxi shift paused: replenish calories and water in Daily Life and recover work stamina before driving.";return false}
  const v=(Array.isArray(g.vehicles)?g.vehicles:[]).find(x=>x.id===g.activeId&&["taxi","compact"].includes(x.type));
  if(v){if((Number(v.fuel)||0)<4){driveStatus.textContent="Taxi is out of fuel. Open Vehicle Garage to refuel it before starting this trip.";return false}if((Number(v.wear)||0)>=100){driveStatus.textContent="Taxi needs servicing. Open Vehicle Garage before starting this trip.";return false}v.fuel=Math.max(0,(Number(v.fuel)||0)-4);v.wear=Math.min(100,(Number(v.wear)||0)+2.2);localStorage.setItem(garageKey,JSON.stringify(g))}
