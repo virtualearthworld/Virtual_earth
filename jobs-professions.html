@@ -411,11 +411,11 @@ const miningStages=[
 {title:"Sort and process material",action:"⚙️",scene:"🏭",description:"Separate the useful mineral-bearing material from waste rock. Iron ore is prepared for a steelworks; steel itself is manufactured from processed iron.",caption:"Material sorted and prepared for processing"},
 {title:"Weigh and dispatch shipment",action:"🚚",scene:"📦",description:"Weigh the finished mineral product, record the shipment and send it to the customer or processing plant.",caption:"Mineral shipment weighed and dispatched"}
 ];
-let miningStage=0,miningTaps=0,miningDone=[false,false,false,false,false],miningResource="Copper";
+let miningStage=0,miningTaps=0,miningDone=[false,false,false,false,false],miningResource="Copper",miningRewardClaimed=false;
 const miningResourceData={"Steel":{icon:"⚙️",product:"Steel produced from processed iron ore",taps:10},"Copper":{icon:"🟠",product:"Copper concentrate",taps:20},"Silver":{icon:"🥈",product:"Silver concentrate",taps:30},"Gold":{icon:"🥇",product:"Gold concentrate",taps:50}};
 function miningTapTarget(){return miningResourceData[miningResource].taps||10;}
 function renderMiningRPG(){
-puzzleSolved=false;miningStage=0;miningTaps=0;miningDone=[false,false,false,false,false];miningResource=document.getElementById("miningResourceSelect").value||"Copper";
+puzzleSolved=false;miningStage=0;miningTaps=0;miningDone=[false,false,false,false,false];miningRewardClaimed=false;miningResource=document.getElementById("miningResourceSelect").value||"Copper";
 document.getElementById("professionPuzzle").classList.add("hidden");document.getElementById("carpentryRpg").classList.add("hidden");document.getElementById("miningRpg").classList.remove("hidden");
 document.getElementById("miningResourceSelect").disabled=false;
 document.getElementById("miningResourceSelect").onchange=()=>{miningResource=document.getElementById("miningResourceSelect").value;document.getElementById("miningResourceLabel").textContent="RESOURCE: "+miningResource.toUpperCase();document.getElementById("miningOreIcon").textContent=miningResourceData[miningResource].icon;document.getElementById("miningStory").textContent="Your contract is for "+miningResourceData[miningResource].product+". Complete the five stages with " + miningTapTarget() + " taps per stage.";};
@@ -423,13 +423,30 @@ document.getElementById("miningResourceSelect").onchange();
 document.getElementById("miningFeedback").textContent="Choose the first stage. Each stage takes " + miningTapTarget() + " taps for this mineral.";
 showMiningStage();
 }
+function claimMiningReward(button){
+ if(selected!==62||!miningDone.every(Boolean)){document.getElementById("miningFeedback").textContent="Complete all five mining stages before claiming your reward.";return;}
+ if(miningRewardClaimed){document.getElementById("miningFeedback").textContent="This mining task reward has already been claimed. Use Reset task to start a new shift.";return;}
+ const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
+ const employer=mode==="host"?"Virtual Earth Host":(document.getElementById("ownerName").value.trim()||"Virtual Earth Mining Corporation");
+ if(mode==="private"&&!document.getElementById("ownerName").value.trim())document.getElementById("ownerName").value=employer;
+ const reward=mode==="host"?1:2,date=new Date().toISOString(),id="job-task-62-mining-"+Date.now();
+ p.completed.push(id);creditCoins(p,reward);
+ const record={id,role:"Mining Operator",industry:"Mining & Natural Resources",employer,mode,coins:reward,date,resource:miningResource};
+ p.jobTaskRecords.unshift(record);
+ p.transactions.unshift({type:"job-task",description:"Mining Operator · "+miningResourceData[miningResource].product+" for "+employer,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});
+ save(p);miningRewardClaimed=true;
+ if(button){button.disabled=true;button.innerHTML='<span class="piece-art" style="font-size:2rem">✅</span><strong>Reward claimed successfully</strong><small>+'+reward+' VIRTUAL EARTH COIN'+(reward===1?"":"S")+'</small>';}
+ document.getElementById("miningFeedback").textContent="✓ Mining task completed! +"+reward+" Virtual Earth coin"+(reward===1?"":"s")+" added to your main wallet.";
+ document.getElementById("taskStatus").textContent="Mining Operator completed. +"+reward+" Virtual Earth coin"+(reward===1?"":"s")+" added to your wallet.";
+ document.getElementById("resetTask").hidden=false;refresh();
+}
 function showMiningStage(){
 const list=document.getElementById("miningChoices");list.innerHTML="";
 document.getElementById("miningProgress").textContent=miningDone.filter(Boolean).length+" / 5 STAGES";
 document.getElementById("miningStageTitle").textContent="Choose a mining work stage";
 document.getElementById("miningStagePrompt").textContent="Complete each stage in order. Finish the required taps to unlock the next stage.";
 miningStages.forEach((stage,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="visual-piece";btn.disabled=(i>0&&!miningDone[i-1])||miningDone[i];btn.style.opacity=btn.disabled?".48":"1";btn.innerHTML='<span class="piece-art" style="font-size:2rem">'+(miningDone[i]?"✅":stage.action)+'</span><strong>'+(i+1)+". "+stage.title+'</strong><small>'+(miningDone[i]?"COMPLETED":btn.disabled?"LOCKED":"SELECT STAGE")+'</small>';btn.addEventListener("click",()=>{miningStage=i;showMiningWork()});list.appendChild(btn)});
-if(miningDone.every(Boolean)){puzzleSolved=true;document.getElementById("miningStageTitle").textContent="🎉 Five mining stages completed";document.getElementById("miningStagePrompt").textContent="One final stage remains: complete the task to claim your Virtual Earth coin reward.";document.getElementById("miningMentor").textContent="🦺 Site Supervisor: Excellent work. Your shipment is ready.";document.getElementById("miningStory").textContent="All five production stages are complete. Select the final task stage below.";document.getElementById("miningSceneCaption").textContent=miningResourceData[miningResource].product+" successfully dispatched.";const finish=document.createElement("button");finish.type="button";finish.className="visual-piece";finish.style.cssText="grid-column:1/-1;border:2px solid #77e2c1;background:linear-gradient(145deg,#16483f,#102d32);min-height:90px";finish.innerHTML='<span class="piece-art" style="font-size:2rem">🏁</span><strong>6. Complete the task & claim coins</strong><small>FINAL STAGE · PRESS TO OPEN YOUR REWARD</small>';finish.addEventListener("click",()=>{document.getElementById("finishText").textContent="Mining Operator shift completed: site inspection, mineral location, extraction, sorting and shipment of "+miningResourceData[miningResource].product+". Select Complete task below to add your reward to the main wallet.";const panel=document.getElementById("completePanel");panel.classList.remove("hidden");document.getElementById("complete").disabled=false;panel.scrollIntoView({behavior:"smooth",block:"center"});});list.appendChild(finish)}
+if(miningDone.every(Boolean)){puzzleSolved=true;document.getElementById("miningStageTitle").textContent="🎉 Five mining stages completed";document.getElementById("miningStagePrompt").textContent="One final stage remains: complete the task to claim your Virtual Earth coin reward.";document.getElementById("miningMentor").textContent="🦺 Site Supervisor: Excellent work. Your shipment is ready.";document.getElementById("miningStory").textContent="All five production stages are complete. Select the final task stage below.";document.getElementById("miningSceneCaption").textContent=miningResourceData[miningResource].product+" successfully dispatched.";const finish=document.createElement("button");finish.type="button";finish.className="visual-piece";finish.style.cssText="grid-column:1/-1;border:2px solid #77e2c1;background:linear-gradient(145deg,#16483f,#102d32);min-height:90px";finish.innerHTML='<span class="piece-art" style="font-size:2rem">🏁</span><strong>6. Complete the task & claim coins</strong><small>FINAL STAGE · PRESS TO OPEN YOUR REWARD</small>';finish.addEventListener("click",()=>claimMiningReward(finish));list.appendChild(finish)}
 }
 function showMiningWork(){
 const stage=miningStages[miningStage],resource=miningResourceData[miningResource];miningTaps=0;
