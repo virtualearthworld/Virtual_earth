@@ -435,42 +435,96 @@ $("completePanel").classList.remove("hidden");
 let taxiSolved=false,taxiRunning=false,taxiFrame=0,taxiLast=0,taxiKeys={},taxiState=null;
 const taxiCanvas=$("taxiCanvas"),taxiCtx=taxiCanvas.getContext("2d");
 function taxiResetState(){
-  taxiState={x:450,y:455,angle:-Math.PI/2,speed:0,phase:0,elapsed:0,safety:100,collisions:0,offroad:0,traffic:[{x:155,y:150,v:48,d:1},{x:610,y:300,v:-42,d:-1},{x:810,y:450,v:38,d:1},{x:450,y:185,v:34,d:1}],light:0,lightTimer:0,lastTick:0};
+  taxiState={x:450,y:455,angle:-Math.PI/2,speed:0,phase:0,elapsed:0,safety:100,collisions:0,offroad:0,traffic:[{x:255,y:157,v:48,d:1,color:"#d66b57"},{x:610,y:312,v:-42,d:-1,color:"#6798b8"},{x:810,y:462,v:38,d:1,color:"#bd7954"},{x:450,y:157,v:34,d:1,color:"#8e83b8"}],light:0,lightTimer:0,lastTick:0};
   taxiSolved=false;taxiKeys={};$("taxiPhase").textContent="FREE DRIVE";$("taxiSpeed").textContent="0 km/h";$("taxiRating").textContent="5.0 ★";$("taxiTime").textContent="00:00";$("taxiSafety").textContent="100%";
   $("taxiObjective").innerHTML="<b>PICKUP REQUEST</b><br>Drive to the blue passenger marker. Follow the streets and avoid traffic.";
   $("taxiMission").innerHTML="<strong>Mission 1:</strong> Pick up the waiting passenger at the blue marker.";
   $("taxiLab").classList.remove("hidden");$("completePanel").classList.add("hidden");
 }
-function taxiRoad(x,y){
-  return ((y>105&&y<210)||(y>265&&y<360)||(y>415&&y<510)||(x>105&&x<210)||(x>385&&x<480)||(x>655&&x<750));
+function taxiRoad(x,y,margin=18){
+  const h=[157,312,462].some(cy=>y>=cy-45+margin&&y<=cy+45-margin);
+  const v=[157,432,702].some(cx=>x>=cx-45+margin&&x<=cx+45-margin);
+  return h||v;
 }
 function taxiDraw(){
   const c=taxiCtx;c.clearRect(0,0,900,520);
-  c.fillStyle="#537a58";c.fillRect(0,0,900,520);
-  // city blocks and parks
-  const blocks=[[18,18,75,75],[230,18,140,75],[500,18,130,75],[775,18,105,75],[18,225,75,25],[230,225,140,25],[500,225,130,25],[775,225,105,25],[18,375,75,25],[230,375,140,25],[500,375,130,25],[775,375,105,25],[18,475,75,35],[230,475,140,35],[500,475,130,35],[775,475,105,35]];
-  blocks.forEach((b,i)=>{c.fillStyle=i%3===0?"#648a61":"#436b50";c.fillRect(...b);});
-  // roads
-  c.fillStyle="#34434a";[[0,105,900,105],[0,265,900,95],[0,415,900,95],[105,0,105,520],[385,0,95,520],[655,0,95,520]].forEach(a=>c.fillRect(...a));
-  c.strokeStyle="#d4c99a";c.lineWidth=3;c.setLineDash([18,17]);
+  // Grass, city blocks and pedestrian spaces.
+  c.fillStyle="#527b58";c.fillRect(0,0,900,520);
+  for(let y=12;y<520;y+=28)for(let x=12;x<900;x+=28){
+    c.fillStyle=((x+y)%3)?"#5b855e":"#4e7655";c.fillRect(x,y,2,2);
+  }
+  // Parks, plazas and building plots sit between the streets.
+  const parks=[[18,18,88,88],[212,18,165,88],[482,18,165,88],[752,18,130,88],
+    [18,210,88,42],[212,210,165,42],[482,210,165,42],[752,210,130,42],
+    [18,365,88,48],[212,365,165,48],[482,365,165,48],[752,365,130,48],
+    [18,482,88,28],[212,482,165,28],[482,482,165,28],[752,482,130,28]];
+  parks.forEach((p,i)=>{c.fillStyle=i%4===0?"#6b9666":"#628c61";c.fillRect(...p)});
+  // Sidewalk aprons around each block.
+  c.fillStyle="#b8b8a8";
+  [[0,0,900,112],[0,202,900,65],[0,357,900,65],[0,512,900,8],
+   [0,0,112,520],[202,0,190,520],[472,0,190,520],[742,0,158,520]].forEach(r=>c.fillRect(...r));
+  // Road asphalt: three horizontal and three vertical streets with wide junctions.
+  c.fillStyle="#303d47";
+  [112,267,417].forEach(y=>c.fillRect(0,y,900,90));
+  [112,387,657].forEach(x=>c.fillRect(x,0,90,520));
+  // Kerb edges and road shoulders.
+  c.strokeStyle="#e0ddc9";c.lineWidth=3;
+  [112,202,267,357,417,507].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
+  [112,202,387,477,657,747].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
+  // Dashed lane dividers and double-yellow centre markings.
+  c.strokeStyle="#e8d18a";c.lineWidth=3;c.setLineDash([20,16]);
   [157,312,462].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
-  [157,432,702].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});c.setLineDash([]);
-  // buildings, windows and trees
-  const buildings=[[28,25,52,65],[250,25,100,62],[520,25,90,62],[790,25,72,62],[28,275,52,70],[250,275,100,70],[520,275,90,70],[790,275,72,70],[28,425,52,75],[250,425,100,75],[520,425,90,75],[790,425,72,75]];
-  buildings.forEach((b,i)=>{c.fillStyle=["#9aabb0","#b5a48d","#899ca8","#c0b69a"][i%4];c.fillRect(...b);c.fillStyle="#41596a";for(let wx=b[0]+10;wx<b[0]+b[2]-6;wx+=22)for(let wy=b[1]+12;wy<b[1]+b[3]-6;wy+=22)c.fillRect(wx,wy,9,9);});
-  // destination and passenger markers
+  [157,432,702].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
+  c.setLineDash([]);
+  c.strokeStyle="#f2c64f";c.lineWidth=2;
+  [155,159,310,314,460,464].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
+  [155,159,430,434,700,704].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
+  // Crosswalks at intersections.
+  [157,432,702].forEach(x=>[157,312,462].forEach(y=>{
+    c.fillStyle="#dce2df";for(let k=-3;k<=3;k++){c.fillRect(x+k*9-3,y-43,6,13);c.fillRect(x+k*9-3,y+30,6,13)}
+    c.fillStyle="#dce2df";for(let k=-3;k<=3;k++){c.fillRect(x-43,y+k*9-3,13,6);c.fillRect(x+30,y+k*9-3,13,6)}
+  }));
+  // City buildings with roofs, shadows, windows, doors and signs.
+  const buildings=[
+    [22,20,78,78,"#a7b7bf","MARKET"],[218,20,153,78,"#c1ad91","CAFE"],[488,20,153,78,"#91a9b4","HOTEL"],[758,20,116,78,"#b5b5a0","BANK"],
+    [22,214,78,36,"#a7b7bf",""],[218,214,153,36,"#c1ad91",""],[488,214,153,36,"#91a9b4",""],[758,214,116,36,"#b5b5a0",""],
+    [22,370,78,38,"#a7b7bf",""],[218,370,153,38,"#c1ad91",""],[488,370,153,38,"#91a9b4",""],[758,370,116,38,"#b5b5a0",""],
+    [22,484,78,26,"#a7b7bf",""],[218,484,153,26,"#c1ad91",""],[488,484,153,26,"#91a9b4",""],[758,484,116,26,"#b5b5a0",""]
+  ];
+  buildings.forEach((b,i)=>{
+    c.fillStyle="#20343b55";c.fillRect(b[0]+5,b[1]+6,b[2],b[3]);
+    c.fillStyle=b[4];c.fillRect(...b.slice(0,4));
+    c.fillStyle="#71828a";c.fillRect(b[0]+4,b[1]+4,b[2]-8,7);
+    c.fillStyle="#405b6b";
+    for(let wx=b[0]+12;wx<b[0]+b[2]-10;wx+=25)for(let wy=b[1]+17;wy<b[1]+b[3]-8;wy+=22)c.fillRect(wx,wy,11,10);
+    if(b[5]){c.fillStyle="#f3d27b";c.fillRect(b[0]+8,b[1]+b[3]-19,Math.min(72,b[2]-16),14);c.fillStyle="#253b47";c.font="bold 9px system-ui";c.textAlign="center";c.fillText(b[5],b[0]+b[2]/2,b[1]+b[3]-9)}
+  });
+  // Trees and street furniture on sidewalks only.
+  [[118,48],[192,230],[388,235],[638,235],[788,390],[118,390],[638,48],[788,230],[388,390]].forEach(([x,y])=>{
+    c.fillStyle="#72583c";c.fillRect(x-3,y+5,6,13);c.fillStyle="#2e6948";c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.fill();c.fillStyle="#4f8a59";c.beginPath();c.arc(x-4,y-4,7,0,Math.PI*2);c.fill();
+  });
+  // Mission marker is located on an actual street junction.
   const pickup=taxiState.phase===0,mark=pickup?{x:157,y:312}:{x:702,y:157};
-  c.beginPath();c.fillStyle=pickup?"#55c8ff":"#ffd27a";c.arc(mark.x,mark.y,23+Math.sin(taxiState.elapsed*4)*3,0,Math.PI*2);c.fill();c.beginPath();c.fillStyle="#102238";c.arc(mark.x,mark.y,14,0,Math.PI*2);c.fill();
+  c.beginPath();c.fillStyle=pickup?"#55c8ff":"#ffd27a";c.arc(mark.x,mark.y,24+Math.sin(taxiState.elapsed*4)*3,0,Math.PI*2);c.fill();
+  c.beginPath();c.fillStyle="#102238";c.arc(mark.x,mark.y,15,0,Math.PI*2);c.fill();
   c.fillStyle="#fff";c.font="bold 17px system-ui";c.textAlign="center";c.fillText(pickup?"P":"★",mark.x,mark.y+6);
-  // traffic lights at central junction
-  const red=taxiState.light===0;c.fillStyle="#101c25";c.fillRect(474,250,25,45);c.fillStyle=red?"#ff6159":"#394b50";c.beginPath();c.arc(486,260,7,0,Math.PI*2);c.fill();c.fillStyle=red?"#3b4b4a":"#67e69d";c.beginPath();c.arc(486,282,7,0,Math.PI*2);c.fill();
-  // moving traffic
-  taxiState.traffic.forEach(t=>{c.save();c.translate(t.x,t.y);c.rotate(t.d===1?0:Math.PI);c.fillStyle="#d66b57";c.fillRect(-18,-9,36,18);c.fillStyle="#bde4ef";c.fillRect(-8,-7,13,14);c.fillStyle="#f7d27d";c.fillRect(13,-7,4,4);c.restore()});
-  // player taxi
-  c.save();c.translate(taxiState.x,taxiState.y);c.rotate(taxiState.angle);c.fillStyle="#101c25";c.fillRect(-19,-12,38,24);c.fillStyle="#f4c84f";c.fillRect(-16,-10,32,20);c.fillStyle="#263f50";c.fillRect(-6,-8,13,16);c.fillStyle="#fff2b3";c.fillRect(13,-7,4,5);c.fillRect(13,3,4,5);c.fillStyle="#e9f4ff";c.fillRect(-17,-8,4,5);c.fillRect(-17,3,4,5);c.restore();
-  // mini compass and road/offroad hint
-  c.fillStyle="#081827cc";c.fillRect(765,18,118,34);c.fillStyle="#eaf7ff";c.font="bold 13px system-ui";c.textAlign="center";c.fillText("CITY DISTRICT",824,40);
+  // Signal head at the centre intersection.
+  c.fillStyle="#101c25";c.fillRect(477,266,24,49);
+  c.fillStyle=taxiState.light===0?"#ff6159":"#394b50";c.beginPath();c.arc(489,278,7,0,Math.PI*2);c.fill();
+  c.fillStyle=taxiState.light===1?"#67e69d":"#3b4b4a";c.beginPath();c.arc(489,302,7,0,Math.PI*2);c.fill();
+  // Moving traffic follows marked lanes.
+  taxiState.traffic.forEach(t=>{c.save();c.translate(t.x,t.y);c.rotate(t.d===1?0:Math.PI);c.fillStyle="#111e27";c.fillRect(-20,-12,40,24);c.fillStyle=t.color||"#d66b57";c.fillRect(-18,-10,36,20);c.fillStyle="#bde4ef";c.fillRect(-7,-8,14,16);c.fillStyle="#fff0b2";c.fillRect(15,-7,3,5);c.fillRect(15,3,3,5);c.restore()});
+  // Taxi, drawn with windows, roof sign, bumpers and lights.
+  c.save();c.translate(taxiState.x,taxiState.y);c.rotate(taxiState.angle);
+  c.fillStyle="#111820";c.fillRect(-21,-13,42,26);c.fillStyle="#f4c84f";c.fillRect(-18,-11,36,22);
+  c.fillStyle="#263f50";c.fillRect(-7,-9,15,18);c.fillStyle="#d8eef6";c.fillRect(-5,-8,11,16);
+  c.fillStyle="#fff2b3";c.fillRect(16,-8,4,5);c.fillRect(16,3,4,5);c.fillStyle="#e9f4ff";c.fillRect(-19,-8,3,5);c.fillRect(-19,3,3,5);
+  c.fillStyle="#fff0b3";c.fillRect(-5,-5,11,10);c.fillStyle="#203341";c.font="bold 7px system-ui";c.textAlign="center";c.fillText("TAXI",.5,2);
+  c.restore();
+  // Compact map legend.
+  c.fillStyle="#081827df";c.fillRect(765,18,118,40);c.fillStyle="#eaf7ff";c.font="bold 12px system-ui";c.textAlign="center";c.fillText("CITY DISTRICT",824,34);c.font="10px system-ui";c.fillText("STAY ON ROAD",824,48);
 }
+
 function taxiUpdate(dt){
   const t=taxiState;if(!t||taxiSolved)return;
   t.elapsed+=dt;t.lightTimer+=dt;if(t.lightTimer>7){t.lightTimer=0;t.light=1-t.light}
@@ -479,9 +533,11 @@ function taxiUpdate(dt){
   if(brake)t.speed=Math.max(-35,t.speed-180*dt);
   if(Math.abs(t.speed)>3){const steer=(left?-1:0)+(right?1:0);t.angle+=steer*2.0*dt*Math.min(1,Math.abs(t.speed)/45)*(t.speed<0?-1:1)}
   const nx=t.x+Math.cos(t.angle)*t.speed*dt,ny=t.y+Math.sin(t.angle)*t.speed*dt;
-  if(nx<18||nx>882||ny<18||ny>502){t.speed*=-.22;t.safety=Math.max(0,t.safety-2)}
-  else{t.x=nx;t.y=ny}
-  if(!taxiRoad(t.x,t.y)){t.speed*=Math.pow(.94,dt*60);t.offroad+=dt;if(t.offroad>1.5){t.safety=Math.max(0,t.safety-.25);t.offroad=0}}else t.offroad=0;
+  // Hard road-edge collision: the taxi cannot cross kerbs or enter building plots.
+  if(nx<0||nx>900||ny<0||ny>520||!taxiRoad(nx,ny,19)){
+    t.speed=0;t.safety=Math.max(0,t.safety-.12);t.offroad+=dt;
+    if(t.offroad>.8){$("taxiObjective").innerHTML="<b>ROAD EDGE</b><br>Steer back into the marked road. Buildings and sidewalks are blocked.";t.offroad=0}
+  }else{t.x=nx;t.y=ny;t.offroad=0}
   t.traffic.forEach(v=>{v.x+=v.v*dt;if(v.x<20)v.x=880;if(v.x>880)v.x=20;if(Math.hypot(v.x-t.x,v.y-t.y)<29){t.speed*= -.28;t.safety=Math.max(0,t.safety-8);t.collisions++;v.x+=v.v>0?65:-65}});
   // Stop at red light if crossing the central intersection without braking.
   if(t.light===0&&Math.abs(t.x-432)<45&&Math.abs(t.y-312)<42&&Math.abs(t.speed)>48){t.speed*=.25;t.safety=Math.max(0,t.safety-4)}
