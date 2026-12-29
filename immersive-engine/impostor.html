@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Gausify Orbit · Impostor</title>
+    <style>html,body{color:#ddd;background:#1a1b1d;height:100%;margin:0;font:13px system-ui,sans-serif;overflow:hidden}canvas{touch-action:none;width:100vw;height:100vh;display:block}#bar{pointer-events:none;flex-wrap:wrap;align-items:center;gap:12px;display:flex;position:fixed;top:12px;left:12px;right:12px}#bar>*{pointer-events:auto}.btn{color:#eee;cursor:pointer;background:#2d2f33;border:1px solid #3a3d42;border-radius:6px;padding:6px 10px}#status{color:#aaa;font-family:ui-monospace,monospace}label.lock{align-items:center;gap:6px;display:flex}</style>
+    <script type="module" crossorigin src="/Virtual_earth/immersive-engine/assets/impostor-R6Slbz5W.js"></script>
+    <link rel="modulepreload" crossorigin href="/Virtual_earth/immersive-engine/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/Virtual_earth/immersive-engine/assets/zip-ZJJwhkAp.js">
+    <link rel="modulepreload" crossorigin href="/Virtual_earth/immersive-engine/assets/rolldown-runtime-Dd_uD5pT.js">
+    <link rel="modulepreload" crossorigin href="/Virtual_earth/immersive-engine/assets/package-CtQrHa0C.js">
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <div id="bar">
+      <label class="btn"><span id="open-label"></span><input id="file" type="file" accept=".ovz,.ovi" hidden /></label>
+      <label class="lock"><input id="lock" type="checkbox" /><span id="lock-label"></span></label>
+      <button id="vr" class="btn" hidden>VR</button>
+      <button id="ar" class="btn" hidden>AR</button>
+      <span id="status"></span>
+    </div>
+  </body>
+</html>

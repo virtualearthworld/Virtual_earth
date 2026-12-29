@@ -1,4 +1,4 @@
-const SW_BUILD = {"version":"37f59875e7807106","files":["apple-touch-icon.png","assets/_virtual_ort-wasm-gz-BhquGp25.js","assets/brush_js_bg-C0Fc6mt4.wasm","assets/colmap-CQnDY3fs.wasm","assets/export.worker-BF_TJ3kE.js","assets/features.worker-C1z_zx7l.js","assets/job-DX6pcWB2.js","assets/main-CE9MviQq.css","assets/main-SXk0WpG1.js","assets/mesh.worker-BTfApEMn.js","assets/ort-wasm-simd-threaded.asyncify.wasm-BvgFI620.gz","assets/ort.webgpu.bundle.min--wWZ190J.js","assets/preload-helper-D0s_syeU.js","assets/qrcode-DtWdxa9d.js","assets/rolldown-runtime-W7wSyTde.js","assets/sam2-params-D9ZfiKWE.bin","assets/sfm.worker-2usCkjvf.js","assets/share-B5erJcjQ.css","assets/share-D8Ob2FzX.js","assets/webp-BEcI0VC5.wasm","assets/worker-Bvx7evEi.js","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","index.html","manifest.webmanifest","share.html"]};
+const SW_BUILD = {"version":"12b4582cb78db83f","files":["apple-touch-icon.png","assets/_virtual_ort-wasm-gz-BhquGp25.js","assets/brush_js_bg-BxPdKJy3.wasm","assets/colmap-CQnDY3fs.wasm","assets/export.worker-BF_TJ3kE.js","assets/features.worker-C1z_zx7l.js","assets/impostor-R6Slbz5W.js","assets/job-BXUOHR59.js","assets/main-Bpnm_2kr.js","assets/main-CE9MviQq.css","assets/mesh.worker-BTfApEMn.js","assets/modulepreload-polyfill-P2Xu9kJm.js","assets/ort-wasm-simd-threaded.asyncify.wasm-BvgFI620.gz","assets/ort.webgpu.bundle.min-CQShAHSa.js","assets/package-CtQrHa0C.js","assets/preload-helper-Bn8LGACM.js","assets/qrcode-DtWdxa9d.js","assets/rolldown-runtime-Dd_uD5pT.js","assets/sam2-params-D9ZfiKWE.bin","assets/sfm.worker-2usCkjvf.js","assets/share-B5erJcjQ.css","assets/share-BQhvnPCB.js","assets/webp-BEcI0VC5.wasm","assets/worker-Bvx7evEi.js","assets/zip-ZJJwhkAp.js","favicon.ico","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png","impostor.html","index.html","manifest.webmanifest","share.html"]};
 
 // Web service worker: makes the whole app available offline.
 //
@@ -101,6 +101,8 @@ self.addEventListener("fetch", (event) => {
   // Share links and their API belong to the Worker (worker/index.ts): never
   // from the cache, and a navigation to /s/<id> must not open the app.
   if (url.pathname.startsWith("/s/") || url.pathname.startsWith("/api/")) return;
+  // The impostor file viewer is a page of its own, not the app.
+  if (url.pathname === "/impostor" || url.pathname === "/impostor.html") return;
 
   // Navigations (including with a ?query, like ?dataset=…) open the app from the cache.
   if (request.mode === "navigate" && url.href.startsWith(self.registration.scope)) {
