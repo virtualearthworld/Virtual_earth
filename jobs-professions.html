@@ -342,6 +342,7 @@ function veInstallWorkEnergyGate(){
   const button=event.target.closest("button");if(!button)return;
   const id=button.id||"";let prefix="";
   if(id==="miningTapButton")prefix="mining";
+  else if(id==="professionTapButton")prefix=professionTapRole==="General Contractor"?"generalContractor":"moderate";
   else if(id==="carpentryTapButton")prefix="carpenter";
   else if(id==="electricianTapButton")prefix="electrician";
   else if(id.endsWith("TapButton"))prefix=id.slice(0,-9);
