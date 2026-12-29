@@ -118,24 +118,19 @@
 @media(max-width:600px){.taxi-hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.taxi-controls{justify-content:center}.taxi-steering,.taxi-pedals{flex:1;justify-content:center}.taxi-control{min-width:50px;min-height:52px}.taxi-objective{font-size:.72rem;max-width:85%}}
 
 
-/* Realistic aerial map and vehicle-style controls */
-.taxi-canvas-wrap{background:#1a2c2c}
-#taxiCanvas{background:#526a50}
-.taxi-drive-panel{padding:12px 14px 2px;background:#0a1b2a;border-top:1px solid #35536b}
-.taxi-gear-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.taxi-control-label{font-size:.68rem;font-weight:950;letter-spacing:1px;color:#a9c2d5}
-.taxi-gears{display:flex;gap:7px}
-.taxi-gear{min-height:38px;min-width:78px;border:1px solid #58758a;border-radius:9px;background:#172f43;color:#eaf6ff;font-weight:900;cursor:pointer}
-.taxi-gear.active{background:#245b50;border-color:#77e2c1;color:#eafff6;box-shadow:0 0 0 1px #77e2c155}
-.taxi-controls{align-items:stretch}
-.taxi-steering-area{flex:1;min-width:210px;max-width:470px}
-.taxi-wheel-track{padding:7px 12px 3px;border:1px solid #35536b;border-radius:12px;background:#10263a}
-#taxiSteering{width:100%;accent-color:#77e2c1;cursor:grab;touch-action:pan-y}
-#taxiSteering:active{cursor:grabbing}
-.taxi-wheel-caption{display:flex;justify-content:space-between;color:#9eb8ca;font-size:.62rem;font-weight:850;letter-spacing:.6px}
-.taxi-pedals .taxi-control{min-width:105px;min-height:65px;letter-spacing:.5px}
-@media(max-width:600px){.taxi-gear-row{align-items:flex-start;flex-direction:column;gap:6px}.taxi-gears{width:100%}.taxi-gear{flex:1;min-width:0}.taxi-controls{gap:10px}.taxi-steering-area{min-width:100%}.taxi-pedals{width:100%}.taxi-pedals .taxi-control{flex:1}}
-
+/* Clean arcade-driving controls and polished city-map presentation */
+.taxi-canvas-wrap{background:#152b32;padding:10px 12px 12px}
+#taxiCanvas{border:2px solid #54727a;border-radius:14px;box-shadow:0 8px 24px #0005;background:#61775c}
+.taxi-controls{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;flex-wrap:wrap;background:#0a1b2a}
+.taxi-steering,.taxi-pedals,.taxi-gear-inline{display:flex;gap:8px;align-items:center}
+.taxi-control{min-width:58px;min-height:54px;border:1px solid #62849b;border-radius:13px;background:linear-gradient(180deg,#28516a,#18364b);color:#effaff;font-size:1rem;font-weight:950;box-shadow:0 3px 0 #071522;touch-action:none;user-select:none}
+.taxi-control:active,.taxi-control.active{transform:translateY(2px);box-shadow:0 1px 0 #071522;background:#246b67}
+.taxi-control.gas{min-width:112px;background:linear-gradient(180deg,#237c61,#14513f);border-color:#77e2c1}
+.taxi-control.brake{min-width:90px;background:linear-gradient(180deg,#874c43,#57312d);border-color:#e89b82}
+.taxi-gear{min-height:42px;min-width:95px;border:1px solid #58758a;border-radius:10px;background:#172f43;color:#eaf6ff;font-weight:900;cursor:pointer}
+.taxi-gear.active{background:#245b50;border-color:#77e2c1;color:#eafff6}
+.taxi-help{padding:0 15px 14px;color:#b7cddd;font-size:.78rem}
+@media(max-width:600px){.taxi-controls{justify-content:center}.taxi-steering,.taxi-gear-inline,.taxi-pedals{flex:1;justify-content:center}.taxi-control{min-width:52px;min-height:55px}.taxi-control.gas,.taxi-control.brake{flex:1;min-width:0}.taxi-gear{flex:1;min-width:0}}
 </style></head><body><main class="wrap">
 <a href="category.html?category=work">← Back to Work &amp; Earn</a><div class="wallet">🪙 <strong id="balance">0</strong> coins</div><div style="clear:both"></div>
 <p class="muted">VIRTUAL EARTH · JOBS &amp; PROFESSIONS</p><h1>Find a job. Choose who you work for.</h1><p class="muted">Explore professions across the economy, select a role, and complete a practical two-step work challenge just like the Business &amp; Commerce simulations.</p>
@@ -154,14 +149,12 @@
     <canvas id="taxiCanvas" width="900" height="520" tabindex="0" aria-label="Top-down city driving game. Use arrow keys or WASD to drive."></canvas>
     <div class="taxi-overlay"><div class="taxi-objective" id="taxiObjective"><b>YOUR SHIFT</b><br>Drive to the blue passenger marker. Follow the streets and avoid traffic.</div></div>
   </div>
-  <div class="taxi-drive-panel">
-    <div class="taxi-gear-row"><span class="taxi-control-label">TRANSMISSION</span><div class="taxi-gears"><button class="taxi-gear active" data-taxi-gear="D">D · DRIVE</button><button class="taxi-gear" data-taxi-gear="R">R · REVERSE</button><button class="taxi-gear" data-taxi-gear="P">P · PARK</button></div></div>
-    <div class="taxi-controls">
-      <div class="taxi-steering-area"><span class="taxi-control-label">STEERING</span><div class="taxi-wheel-track"><input id="taxiSteering" type="range" min="-100" max="100" value="0" aria-label="Drag to steer left or right"><div class="taxi-wheel-caption"><span>◀ LEFT</span><span>CENTER</span><span>RIGHT ▶</span></div></div></div>
-      <div class="taxi-pedals"><button class="taxi-control brake" data-taxi-key="brake">BRAKE</button><button class="taxi-control gas" data-taxi-key="gas">ACCELERATE</button></div>
-    </div>
+  <div class="taxi-controls">
+    <div class="taxi-steering"><button class="taxi-control" data-taxi-key="ArrowLeft" aria-label="Steer left">◀</button><button class="taxi-control" data-taxi-key="ArrowRight" aria-label="Steer right">▶</button></div>
+    <div class="taxi-gear-inline"><button class="taxi-gear active" data-taxi-gear="D">D · FORWARD</button><button class="taxi-gear" data-taxi-gear="R">R · REVERSE</button><button class="taxi-gear" data-taxi-gear="P">P · PARK</button></div>
+    <div class="taxi-pedals"><button class="taxi-control brake" data-taxi-key="brake">BRAKE</button><button class="taxi-control gas" data-taxi-key="gas">ACCELERATE</button></div>
   </div>
-  <div class="taxi-help">Drag the steering slider left or right. Hold ACCELERATE to move in Drive or Reverse gear. BRAKE slows the taxi; select P to park. Keyboard: W/↑, S/↓, A/←, D/→.</div>
+  <div class="taxi-help">Hold ◀ / ▶ to steer. Hold ACCELERATE to move forward or reverse depending on the selected gear. BRAKE slows the taxi. Keyboard: W / ↑, S / ↓, A / ←, D / →.</div>
   <div class="taxi-mission" id="taxiMission"><strong>Mission 1:</strong> Pick up the waiting passenger at the blue marker.</div>
 </div>
 
@@ -458,7 +451,7 @@ let taxiSolved=false,taxiRunning=false,taxiFrame=0,taxiLast=0,taxiKeys={},taxiSt
 const taxiCanvas=$("taxiCanvas"),taxiCtx=taxiCanvas.getContext("2d");
 function taxiResetState(){
   taxiState={x:450,y:455,angle:-Math.PI/2,speed:0,gear:"D",steering:0,phase:0,elapsed:0,safety:100,collisions:0,offroad:0,traffic:[{x:255,y:157,v:48,d:1,color:"#d66b57"},{x:610,y:312,v:-42,d:-1,color:"#6798b8"},{x:810,y:462,v:38,d:1,color:"#bd7954"},{x:450,y:157,v:34,d:1,color:"#8e83b8"}],light:0,lightTimer:0,lastTick:0};
-  taxiSolved=false;taxiKeys={};if($("taxiSteering"))$("taxiSteering").value="0";document.querySelectorAll("[data-taxi-gear]").forEach(x=>x.classList.toggle("active",x.dataset.taxiGear==="D"));$("taxiPhase").textContent="FREE DRIVE";$("taxiSpeed").textContent="0 km/h";$("taxiRating").textContent="5.0 ★";$("taxiTime").textContent="00:00";$("taxiSafety").textContent="100%";
+  taxiSolved=false;taxiKeys={};document.querySelectorAll("[data-taxi-gear]").forEach(x=>x.classList.toggle("active",x.dataset.taxiGear==="D"));$("taxiPhase").textContent="FREE DRIVE";$("taxiSpeed").textContent="0 km/h";$("taxiRating").textContent="5.0 ★";$("taxiTime").textContent="00:00";$("taxiSafety").textContent="100%";
   $("taxiObjective").innerHTML="<b>PICKUP REQUEST</b><br>Drive to the blue passenger marker. Follow the streets and avoid traffic.";
   $("taxiMission").innerHTML="<strong>Mission 1:</strong> Pick up the waiting passenger at the blue marker.";
   $("taxiLab").classList.remove("hidden");$("completePanel").classList.add("hidden");
@@ -468,20 +461,13 @@ function taxiRoad(x,y,margin=18){
   const v=[157,432,702].some(cx=>x>=cx-45+margin&&x<=cx+45-margin);
   return h||v;
 }
-const taxiAerial=new Image();
-taxiAerial.crossOrigin="anonymous";
-taxiAerial.src="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-79.7660,43.7285,-79.7580,43.7332&bboxSR=4326&size=900,520&imageSR=4326&format=jpg&f=image";
 let taxiAerialReady=false;
-taxiAerial.onload=()=>{taxiAerialReady=true;if(taxiState)taxiDraw()};
-taxiAerial.onerror=()=>{taxiAerialReady=false};
 function taxiDraw(){
   const c=taxiCtx;c.clearRect(0,0,900,520);
-  // Grass, city blocks and pedestrian spaces.
-  if(taxiAerialReady){c.drawImage(taxiAerial,0,0,900,520);c.fillStyle="#35583b33";c.fillRect(0,0,900,520)}
-  else{c.fillStyle="#527b58";c.fillRect(0,0,900,520)}
-  for(let y=12;y<520;y+=28)for(let x=12;x<900;x+=28){
-    c.fillStyle=((x+y)%3)?"#5b855e":"#4e7655";c.fillRect(x,y,2,2);
-  }
+  // Deep green city ground with subtle park and terrain texture.
+  const ground=c.createLinearGradient(0,0,900,520);ground.addColorStop(0,"#78936a");ground.addColorStop(.55,"#647f5d");ground.addColorStop(1,"#526f55");
+  c.fillStyle=ground;c.fillRect(0,0,900,520);
+  for(let i=0;i<170;i++){const x=(i*137)%900,y=(i*83)%520;c.fillStyle=i%3?"#ffffff0a":"#1b3d2510";c.beginPath();c.arc(x,y,5+(i%4)*2,0,Math.PI*2);c.fill()}
   // Parks, plazas and building plots sit between the streets.
   const parks=[[18,18,88,88],[212,18,165,88],[482,18,165,88],[752,18,130,88],
     [18,210,88,42],[212,210,165,42],[482,210,165,42],[752,210,130,42],
@@ -493,21 +479,24 @@ function taxiDraw(){
   [[0,0,900,112],[0,202,900,65],[0,357,900,65],[0,512,900,8],
    [0,0,112,520],[202,0,190,520],[472,0,190,520],[742,0,158,520]].forEach(r=>c.fillRect(...r));
   // Road asphalt: three horizontal and three vertical streets with wide junctions.
-  c.fillStyle="#303d47";
+  c.fillStyle="#303b43";
   [112,267,417].forEach(y=>c.fillRect(0,y,900,90));
   [112,387,657].forEach(x=>c.fillRect(x,0,90,520));
+  // Fine asphalt grain and subtle wheel-worn bands.
+  for(let i=0;i<360;i++){const x=(i*191)%900,y=(i*97)%520;if(taxiRoad(x,y,0)){c.fillStyle=i%2?"#ffffff09":"#07131a12";c.fillRect(x,y,2+(i%3),1+(i%2))}}
+  c.fillStyle="#25323a";[112,267,417].forEach(y=>{c.fillRect(0,y+3,900,2);c.fillRect(0,y+85,900,2)});[112,387,657].forEach(x=>{c.fillRect(x+3,0,2,520);c.fillRect(x+85,0,2,520)});
   // Kerb edges and road shoulders.
   c.strokeStyle="#e0ddc9";c.lineWidth=3;
   [112,202,267,357,417,507].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
   [112,202,387,477,657,747].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
-  // Dashed lane dividers and double-yellow centre markings.
-  c.strokeStyle="#e8d18a";c.lineWidth=3;c.setLineDash([20,16]);
+  // Clear dashed white lane dividers.
+  c.strokeStyle="#e8e7d9";c.lineWidth=3;c.setLineDash([18,18]);
   [157,312,462].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
   [157,432,702].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
   c.setLineDash([]);
-  c.strokeStyle="#f2c64f";c.lineWidth=2;
-  [155,159,310,314,460,464].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
-  [155,159,430,434,700,704].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
+  c.strokeStyle="#e7c96f";c.lineWidth=2;c.setLineDash([]);
+  [312,462].forEach(y=>{c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke()});
+  [432,702].forEach(x=>{c.beginPath();c.moveTo(x,0);c.lineTo(x,520);c.stroke()});
   // Crosswalks at intersections.
   [157,432,702].forEach(x=>[157,312,462].forEach(y=>{
     c.fillStyle="#dce2df";for(let k=-3;k<=3;k++){c.fillRect(x+k*9-3,y-43,6,13);c.fillRect(x+k*9-3,y+30,6,13)}
@@ -521,11 +510,13 @@ function taxiDraw(){
     [22,484,78,26,"#a7b7bf",""],[218,484,153,26,"#c1ad91",""],[488,484,153,26,"#91a9b4",""],[758,484,116,26,"#b5b5a0",""]
   ];
   buildings.forEach((b,i)=>{
-    c.fillStyle="#20343b55";c.fillRect(b[0]+5,b[1]+6,b[2],b[3]);
+    c.fillStyle="#172b2c66";c.fillRect(b[0]+6,b[1]+7,b[2],b[3]);
+    c.fillStyle="#d4d0c1";c.fillRect(b[0]-3,b[1]-3,b[2]+6,b[3]+6);
     c.fillStyle=b[4];c.fillRect(...b.slice(0,4));
-    c.fillStyle="#71828a";c.fillRect(b[0]+4,b[1]+4,b[2]-8,7);
+    c.fillStyle="#ffffff24";c.fillRect(b[0]+4,b[1]+4,b[2]-8,5);
+    c.fillStyle="#52636a";c.fillRect(b[0]+b[2]*.38,b[1]+b[3]*.35,b[2]*.24,Math.max(5,b[3]*.3));
     c.fillStyle="#405b6b";
-    for(let wx=b[0]+12;wx<b[0]+b[2]-10;wx+=25)for(let wy=b[1]+17;wy<b[1]+b[3]-8;wy+=22)c.fillRect(wx,wy,11,10);
+    for(let wx=b[0]+12;wx<b[0]+b[2]-10;wx+=25)for(let wy=b[1]+17;wy<b[1]+b[3]-8;wy+=22)c.fillStyle="#314e5b";c.fillRect(wx,wy,12,10);c.fillStyle="#a9c8d0";c.fillRect(wx+2,wy+2,8,2);c.fillStyle="#314e5b";
     if(b[5]){c.fillStyle="#f3d27b";c.fillRect(b[0]+8,b[1]+b[3]-19,Math.min(72,b[2]-16),14);c.fillStyle="#253b47";c.font="bold 9px system-ui";c.textAlign="center";c.fillText(b[5],b[0]+b[2]/2,b[1]+b[3]-9)}
   });
   // Trees and street furniture on sidewalks only.
@@ -551,8 +542,8 @@ function taxiDraw(){
   c.fillStyle="#fff0b3";c.fillRect(-5,-5,11,10);c.fillStyle="#203341";c.font="bold 7px system-ui";c.textAlign="center";c.fillText("TAXI",.5,2);
   c.restore();
   // Compact map legend.
-  c.fillStyle="#081827df";c.fillRect(765,18,118,40);c.fillStyle="#eaf7ff";c.font="bold 12px system-ui";c.textAlign="center";c.fillText("AERIAL CITY MAP",824,34);c.font="10px system-ui";c.fillText("STAY ON ROAD",824,48);
-  if(taxiAerialReady){c.fillStyle="#071827d9";c.fillRect(12,486,190,22);c.fillStyle="#eaf7ff";c.font="10px system-ui";c.textAlign="left";c.fillText("Imagery © Esri and contributors",20,501)}
+  c.fillStyle="#071827df";c.fillRect(770,16,112,46);c.fillStyle="#eaf7ff";c.font="bold 11px system-ui";c.textAlign="center";c.fillText("CITY DISTRICT",826,34);c.font="10px system-ui";c.fillStyle="#a9c7d8";c.fillText("N ↑  ·  DRIVE SAFE",826,49);
+  c.fillStyle="#071827bb";c.fillRect(12,486,150,22);c.fillStyle="#f1f5e8";c.font="10px system-ui";c.textAlign="left";c.fillText("CITY STREETS  ·  2D VIEW",20,501)
 }
 
 function taxiUpdate(dt){
