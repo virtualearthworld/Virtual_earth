@@ -466,8 +466,25 @@ carpentryDone[carpentryStage]=true;
 document.getElementById("carpentryTapButton").disabled=true;
 document.getElementById("carpentryTapButton").textContent="✓ STAGE COMPLETED";
 document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
-const next=document.createElement("button");next.type="button";next.className="primary";next.textContent=carpentryDone.every(Boolean)?"Finish customer order →":"Choose next stage →";
+if(carpentryDone.every(Boolean)){
+list.innerHTML="";
+document.getElementById("carpentryStageTitle").textContent="🎉 Customer order completed!";
+document.getElementById("carpentryStagePrompt").textContent="All five stages are finished. Your stool has been built, packaged and delivered.";
+document.getElementById("carpentryMentor").textContent="👷 Master Alex: Fantastic work, apprentice!";
+document.getElementById("carpentryStory").textContent="The customer is happy with the finished stool. Your first carpentry order is complete.";
+document.getElementById("carpentrySceneCaption").textContent="Customer order delivered successfully!";
+document.getElementById("carpentryFeedback").textContent="Your job is ready to finish. Collect your Virtual Earth coins now.";
+const finish=document.createElement("button");finish.type="button";finish.className="primary";finish.style.cssText="width:100%;font-size:1.08rem;padding:16px;margin-top:8px";finish.textContent="✓ FINISH JOB & EARN COINS";
+finish.addEventListener("click",()=>{
+document.getElementById("complete").click();
+const status=document.getElementById("taskStatus");
+if(status&&status.textContent)document.getElementById("carpentryFeedback").textContent=status.textContent;
+});
+list.appendChild(finish);
+}else{
+const next=document.createElement("button");next.type="button";next.className="primary";next.textContent="Choose next stage →";
 next.addEventListener("click",showCarpentryStage);list.appendChild(next);
+}
 }
 });
 }
