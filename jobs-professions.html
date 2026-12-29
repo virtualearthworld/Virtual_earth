@@ -414,7 +414,7 @@ const miningStages=[
 let miningStage=0,miningTaps=0,miningDone=[false,false,false,false,false],miningResource="Copper";
 const miningResourceData={"Copper":{icon:"🟠",product:"Copper concentrate"},"Gold":{icon:"🥇",product:"Gold concentrate"},"Silver":{icon:"🥈",product:"Silver concentrate"},"Iron Ore":{icon:"⛓️",product:"Iron ore for steel production"}};
 function renderMiningRPG(){
-miningStage=0;miningTaps=0;miningDone=[false,false,false,false,false];miningResource=document.getElementById("miningResourceSelect").value||"Copper";
+puzzleSolved=false;miningStage=0;miningTaps=0;miningDone=[false,false,false,false,false];miningResource=document.getElementById("miningResourceSelect").value||"Copper";
 document.getElementById("professionPuzzle").classList.add("hidden");document.getElementById("carpentryRpg").classList.add("hidden");document.getElementById("miningRpg").classList.remove("hidden");
 document.getElementById("miningResourceSelect").disabled=false;
 document.getElementById("miningResourceSelect").onchange=()=>{miningResource=document.getElementById("miningResourceSelect").value;document.getElementById("miningResourceLabel").textContent="RESOURCE: "+miningResource.toUpperCase();document.getElementById("miningOreIcon").textContent=miningResourceData[miningResource].icon;document.getElementById("miningStory").textContent="Your contract is for "+miningResourceData[miningResource].product+". Complete the five stages with 10 taps each.";};
