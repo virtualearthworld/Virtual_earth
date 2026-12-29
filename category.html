@@ -59,33 +59,33 @@ const businessCategories=[
 ];
 item.items.push(...businessCategories);
 }const businessOpeningFees={
-"Construction & Property":1500000,
-"Restaurants, Food & Hospitality":250000,
-"Transportation & Automotive":100000,
-"Retail & Shopping":75000,
-"Agriculture & Farming":250000,
-"Manufacturing & Industrial":1000000,
-"Banking, Finance & Insurance":750000,
-"Healthcare & Medical":500000,
-"Beauty, Personal Care & Wellness":50000,
-"Education & Training":100000,
-"Technology & Digital Businesses":75000,
-"Media, Marketing & Entertainment":50000,
-"Professional & Consulting Services":100000,
-"Cleaning, Maintenance & Home Services":25000,
-"Travel, Tourism & Recreation":150000,
-"Sports & Fitness":75000,
-"Energy, Utilities & Natural Resources":500000,
-"Mining Business":5000000,
-"Events, Weddings & Creative Services":50000,
-"Personal, Family & Community Services":25000,
-"Wholesale, Distribution & Trading":500000,
-"Other Specialized Businesses":50000
+"Construction & Property":10000,
+"Restaurants, Food & Hospitality":20000,
+"Transportation & Automotive":20000,
+"Retail & Shopping":20000,
+"Agriculture & Farming":20000,
+"Manufacturing & Industrial":20000,
+"Banking, Finance & Insurance":20000,
+"Healthcare & Medical":20000,
+"Beauty, Personal Care & Wellness":20000,
+"Education & Training":20000,
+"Technology & Digital Businesses":20000,
+"Media, Marketing & Entertainment":20000,
+"Professional & Consulting Services":20000,
+"Cleaning, Maintenance & Home Services":20000,
+"Travel, Tourism & Recreation":20000,
+"Sports & Fitness":20000,
+"Energy, Utilities & Natural Resources":20000,
+"Mining Business":20000,
+"Events, Weddings & Creative Services":20000,
+"Personal, Family & Community Services":20000,
+"Wholesale, Distribution & Trading":20000,
+"Other Specialized Businesses":20000
 };
 const coreBusinessFees={
-"Construction Demo House":250000,
-"Restaurant Business":100000,
-"Transportation & Taxi Business":25000
+"Construction Demo House":10000,
+"Restaurant Business":20000,
+"Transportation & Taxi Business":20000
 };
 function readBusinessWallet(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,bankCoins:0,transactions:[]}}catch{return{coins:0,bankCoins:0,transactions:[]}}}
 function businessIsOwned(p,id){return Array.isArray(p.ownedBusinesses)&&p.ownedBusinesses.includes(id)}
