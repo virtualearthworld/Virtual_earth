@@ -131,7 +131,7 @@
 .taxi-gear.active{background:#245b50;border-color:#77e2c1;color:#eafff6}
 .taxi-help{padding:0 15px 14px;color:#b7cddd;font-size:.78rem}
 @media(max-width:600px){.taxi-controls{justify-content:center}.taxi-steering,.taxi-gear-inline,.taxi-pedals{flex:1;justify-content:center}.taxi-control{min-width:52px;min-height:55px}.taxi-control.gas,.taxi-control.brake{flex:1;min-width:0}.taxi-gear{flex:1;min-width:0}}
-</style></head><body><main class="wrap">
+@keyframes carpentryWorkerBob{from{transform:translateY(0)}to{transform:translateY(-7px)}}@keyframes carpentryToolMove{from{transform:rotate(-12deg) translateY(0)}to{transform:rotate(12deg) translateY(-5px)}}@media(max-width:560px){#carpentryChoices>div{grid-template-columns:1fr!important}}</style></head><body><main class="wrap">
 <a href="category.html?category=work">← Back to Work &amp; Earn</a><div class="wallet">🪙 <strong id="balance">0</strong> pocket coins <span style="color:var(--muted)">· Bank: <strong id="bankBalance">0</strong></span></div><div style="clear:both"></div>
 <p class="muted">VIRTUAL EARTH · JOBS &amp; PROFESSIONS</p><h1>Find a job. Choose who you work for.</h1><p class="muted">Explore professions across the economy, select a role, and complete a practical two-step work challenge just like the Business &amp; Commerce simulations.</p>
 <section class="panel"><h2>Choose your employment type</h2><div class="options"><button class="choice selected" id="hostMode">🏢 Work for the Host <strong>1 coin per completed task</strong></button><button class="choice" id="privateMode">🏠 Work for a Private Owner <strong>2 coins per completed task</strong></button></div><label id="ownerWrap" class="hidden">Private owner / employer name<input id="ownerName" class="field" placeholder="Enter the private owner's name"></label><p class="muted" id="modeNote">You are applying to work for the Virtual Earth host.</p></section>
@@ -402,21 +402,75 @@ const family=professionFamily(role),parts=professionArt[family]||professionArt.g
 return '<svg viewBox="0 0 600 190" aria-hidden="true"><g>'+parts[index]+'</g></svg>';
 }
 const carpentryStages=[
-{title:"Stage 1 · Understand the customer order",prompt:"The customer wants a small wooden stool. What should you do before choosing tools?",story:"Master Alex: First, understand what the customer needs. A clear plan helps avoid mistakes.",caption:"Customer order received · Small wooden stool",choices:[["📋","Read the measurements and design","Check the plan before starting.",true],["🪚","Start cutting random boards","Cutting before planning can waste material.",false],["🎨","Paint the wood first","Finishing comes much later.",false]]},
-{title:"Stage 2 · Measure the wood",prompt:"The plan calls for a 40 cm stool leg. What is the best next step?",story:"Master Alex: Good work! Now measure the board carefully and check the measurement twice.",caption:"Measuring tape aligned along the timber",choices:[["📏","Measure 40 cm from the board end","Use a tape measure and read the mark accurately.",true],["✂️","Guess the length by eye","Guessing can make the legs uneven.",false],["🖌️","Mark a paint colour","Colour is not the measurement.",false]]},
-{title:"Stage 3 · Mark the cut line",prompt:"You measured 40 cm. What should you do before the board is cut?",story:"Master Alex: Mark a clear line at the measured point. A square helps make a straight line.",caption:"A clear pencil line marks the measured cut",choices:[["✏️","Mark a straight cut line at 40 cm","Use a pencil and a square to mark the line.",true],["🪛","Drill a hole at a random spot","Holes are not needed for this step.",false],["🧽","Sand the entire board now","Prepare the cut line first.",false]]},
-{title:"Stage 4 · Prepare for a safe cut",prompt:"In this child-friendly simulation, what is the correct preparation before cutting?",story:"Master Alex: Safety comes first. In real workshops, powered cutting tools are for trained adults using proper guards and supervision. Here, choose the safe setup in our pretend workshop.",caption:"Timber secured on a stable workbench · Safety check",choices:[["🦺","Ask a trained adult, secure the timber and check protection","This is the safe simulated preparation.",true],["🤲","Hold the timber in your hand while cutting","Never do this. The workpiece must be secured.",false],["⚡","Remove the tool guard to cut faster","Never bypass safety guards.",false]]},
-{title:"Stage 5 · Assemble and finish",prompt:"The pieces are cut in the simulation. What comes next to complete the stool?",story:"Master Alex: Excellent! Now assemble the parts according to the plan, check that the stool is stable, and finish the edges.",caption:"The stool is assembled and ready for the customer",choices:[["🪑","Join the pieces, check stability and smooth the edges","Correct! Inspect the finished stool.",true],["🎨","Paint before joining the parts","Assemble and check the fit first.",false],["📦","Deliver loose pieces without checking","Always check the finished work.",false]]}
+{title:"Measure the timber",action:"📏",scene:"📐",description:"The carpenter measures the timber and marks the required lengths.",caption:"Tape measure moving along the timber"},
+{title:"Cut the timber",action:"🪚",scene:"✂️",description:"The carpenter cuts the prepared timber in this pretend workshop.",caption:"Prepared timber being cut to size"},
+{title:"Assemble the stool",action:"🔨",scene:"🪑",description:"The carpenter joins the stool legs and seat together.",caption:"The stool frame is coming together"},
+{title:"Package the stool",action:"📦",scene:"🎁",description:"The carpenter checks and carefully packages the finished stool.",caption:"Finished stool wrapped and boxed"},
+{title:"Deliver to the customer",action:"🚚",scene:"🏡",description:"The worker takes the completed stool to the waiting customer.",caption:"Customer receives the finished stool"}
 ];
-let carpentryStage=0;
+let carpentryStage=0,carpentryTaps=0,carpentryDone=[false,false,false,false,false];
 function renderCarpentryRPG(){
-carpentryStage=0;document.getElementById("professionPuzzle").classList.add("hidden");document.getElementById("carpentryRpg").classList.remove("hidden");document.getElementById("carpentryLevel").textContent="APPRENTICE · LEVEL 1";document.getElementById("carpentryFeedback").textContent="Choose the best action. Master Alex will explain each stage.";showCarpentryStage();
+carpentryStage=0;carpentryTaps=0;carpentryDone=[false,false,false,false,false];
+document.getElementById("professionPuzzle").classList.add("hidden");document.getElementById("carpentryRpg").classList.remove("hidden");
+document.getElementById("carpentryLevel").textContent="APPRENTICE · LEVEL 1";
+document.getElementById("carpentryFeedback").textContent="Choose the first stage to begin. Complete 10 taps to finish each stage.";
+showCarpentryStage();
 }
 function showCarpentryStage(){
-const s=carpentryStages[carpentryStage];document.getElementById("carpentryProgress").textContent=carpentryStage+" / 5 STAGES";document.getElementById("carpentryStageTitle").textContent=s.title;document.getElementById("carpentryStagePrompt").textContent=s.prompt;document.getElementById("carpentryMentor").textContent="👷 Master Alex · Workshop Mentor";document.getElementById("carpentryStory").textContent=s.story;document.getElementById("carpentrySceneCaption").textContent=s.caption;document.getElementById("carpentryChoices").innerHTML="";
-s.choices.forEach((choice,i)=>{const b=document.createElement("button");b.type="button";b.className="visual-piece";b.innerHTML='<span class="piece-art" style="font-size:2.2rem">'+choice[0]+'</span><strong>'+choice[1]+'</strong><small>'+choice[2]+'</small>';b.addEventListener("click",()=>{if(choice[3]){document.getElementById("carpentryFeedback").textContent="✓ Correct! "+choice[2];document.getElementById("carpentrySceneCaption").textContent=s.caption+" · Stage complete";[...document.getElementById("carpentryChoices").children].forEach(x=>x.disabled=true);const next=document.createElement("button");next.className="primary";next.type="button";next.textContent=carpentryStage===4?"Finish customer order →":"Next stage →";next.addEventListener("click",()=>{carpentryStage++;if(carpentryStage<5)showCarpentryStage();else{document.getElementById("carpentryProgress").textContent="5 / 5 STAGES";document.getElementById("carpentryStageTitle").textContent="🎉 Customer order completed!";document.getElementById("carpentryStagePrompt").textContent="You planned, measured, marked, prepared safely and assembled the stool in the simulation.";document.getElementById("carpentryStory").textContent="Master Alex: Great job, apprentice! The customer is happy with your work.";document.getElementById("carpentryChoices").innerHTML="";document.getElementById("carpentryFeedback").textContent="Mission complete! Your profession reward is ready.";document.getElementById("finishText").textContent="Carpentry apprentice mission: completed the five stages of a simulated stool build.";document.getElementById("completePanel").classList.remove("hidden");puzzleSolved=true;}});document.getElementById("carpentryChoices").appendChild(next);}else{document.getElementById("carpentryFeedback").textContent="Not quite. "+choice[2]+" Master Alex says: try another option.";}});document.getElementById("carpentryChoices").appendChild(b);});
+const list=document.getElementById("carpentryChoices");list.innerHTML="";
+document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
+document.getElementById("carpentryStageTitle").textContent="Choose a work stage";
+document.getElementById("carpentryStagePrompt").textContent="Select an available stage. Finish each one with 10 taps to unlock the next.";
+carpentryStages.forEach((stage,i)=>{
+const b=document.createElement("button");b.type="button";b.className="visual-piece";b.disabled=(i>0&&!carpentryDone[i-1])||carpentryDone[i];
+b.style.opacity=b.disabled?".48":"1";
+b.innerHTML='<span class="piece-art" style="font-size:2rem">'+(carpentryDone[i]?"✅":stage.action)+'</span><strong>'+(i+1)+". "+stage.title+'</strong><small>'+(carpentryDone[i]?"COMPLETED":b.disabled?"LOCKED":"SELECT STAGE")+'</small>';
+b.addEventListener("click",()=>{carpentryStage=i;carpentryTaps=0;showCarpentryWork();});
+list.appendChild(b);
+});
+if(carpentryDone.every(Boolean)){
+document.getElementById("carpentryStageTitle").textContent="🎉 Customer order completed!";
+document.getElementById("carpentryStagePrompt").textContent="The stool has been built, packaged and delivered.";
+document.getElementById("carpentryMentor").textContent="👷 Master Alex: Fantastic work, apprentice!";
+document.getElementById("carpentryStory").textContent="The customer is happy with the finished stool. Your first carpentry order is complete.";
+document.getElementById("carpentryFeedback").textContent="All five stages completed. Your profession reward is ready!";
+document.getElementById("carpentrySceneCaption").textContent="Customer order delivered successfully!";
+document.getElementById("finishText").textContent="Carpentry customer order: measured, cut, assembled, packaged and delivered the stool.";
+document.getElementById("completePanel").classList.remove("hidden");puzzleSolved=true;
 }
-
+}
+function showCarpentryWork(){
+const stage=carpentryStages[carpentryStage];carpentryTaps=0;
+document.getElementById("carpentryStageTitle").textContent="Stage "+(carpentryStage+1)+" · "+stage.title;
+document.getElementById("carpentryStagePrompt").textContent="Tap the work button 10 times. Watch the worker perform the task.";
+document.getElementById("carpentryMentor").textContent="👷 Master Alex · Workshop Mentor";
+document.getElementById("carpentryStory").textContent=stage.description;
+document.getElementById("carpentrySceneCaption").textContent=stage.caption;
+document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
+const list=document.getElementById("carpentryChoices");list.innerHTML="";
+const work=document.createElement("div");work.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;align-items:stretch";
+const worker=document.createElement("div");worker.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:linear-gradient(145deg,#23465c,#11273a);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;text-align:center";
+worker.innerHTML='<div style="font-size:3.4rem;animation:carpentryWorkerBob .8s ease-in-out infinite alternate">👷</div><div style="font-size:2.2rem;margin:8px 0;animation:carpentryToolMove .55s ease-in-out infinite alternate">'+stage.scene+'</div><strong>Worker in action</strong><small style="color:#bdd1e2">The workshop animation follows your taps</small>';
+const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
+control.innerHTML='<div style="font-weight:850;color:#77e2c1">WORK PROGRESS</div><div id="carpentryTapCount" style="font-size:2rem;font-weight:900">0 / 10</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="carpentryTapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="carpentryTapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · '+stage.action+'</button><small style="color:#bdd1e2">10 taps to complete this stage</small>';
+work.append(worker,control);list.appendChild(work);
+document.getElementById("carpentryFeedback").textContent="Tap the button 10 times. Each tap moves the worker's task forward.";
+document.getElementById("carpentryTapButton").addEventListener("click",()=>{
+if(carpentryTaps>=10)return;carpentryTaps++;
+document.getElementById("carpentryTapCount").textContent=carpentryTaps+" / 10";
+document.getElementById("carpentryTapBar").style.width=(carpentryTaps*10)+"%";
+document.getElementById("carpentrySceneCaption").textContent=stage.caption+" · "+carpentryTaps+" of 10 work actions";
+document.getElementById("carpentryFeedback").textContent=carpentryTaps===10?"✓ Stage complete! Choose the next unlocked stage.":"Good work! "+(10-carpentryTaps)+" more taps to finish this stage.";
+if(carpentryTaps===10){
+carpentryDone[carpentryStage]=true;
+document.getElementById("carpentryTapButton").disabled=true;
+document.getElementById("carpentryTapButton").textContent="✓ STAGE COMPLETED";
+document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
+const next=document.createElement("button");next.type="button";next.className="primary";next.textContent=carpentryDone.every(Boolean)?"Finish customer order →":"Choose next stage →";
+next.addEventListener("click",showCarpentryStage);list.appendChild(next);
+}
+});
+}
 function renderProfessionPuzzle(role){
 if(role==="Carpenter"){renderCarpentryRPG();return;}
 document.getElementById("carpentryRpg").classList.add("hidden");document.getElementById("professionPuzzle").classList.remove("hidden");
