@@ -642,6 +642,7 @@ function performProfessionTap(){
  }
 }
 function renderProfessionPuzzle(role){
+ if(role==="Electrician"){professionTapActive=false;renderElectricianRPG();return;}
  if(role==="Carpenter"){professionTapActive=false;renderCarpentryRPG();return;}
  if(role==="Mining Operator"){professionTapActive=false;renderMiningRPG();return;}
  professionTapActive=true;professionTapRole=role;professionTapStage=0;professionTapCount=0;professionTapDone=[false,false,false];puzzleSolved=false;
