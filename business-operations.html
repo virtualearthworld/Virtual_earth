@@ -38,7 +38,7 @@ function credit(w,n,title){n=Math.max(0,Math.floor(n));const total=w.coins+n;w.c
 function keyFor(id){return id.replace(/[^a-z0-9]+/gi,"-").toLowerCase()}
 function getBusiness(id){return operations().businesses[id]||{employees:[],lastPayrollAt:Date.now(),lastOperatingAt:Date.now(),activeProject:null,completedProjects:0}}
 function setBusiness(id,b){const o=operations();o.businesses[id]=b;saveOps(o)}
-function equipmentSpec(name){const heavy=["Mining Business","Manufacturing & Industrial","Construction & Property","Construction Demo House","Transportation & Automotive"];return heavy.includes(name)?{name:"Professional Equipment Package",price:18000,repair:2700,icon:"🛠️"}:{name:"Business Equipment Package",price:9000,repair:1350,icon:"🧰"}}
+function equipmentSpec(name){if(["Construction & Property","Construction Demo House"].includes(name))return{name:"Site Support Equipment Package",price:6000,repair:900,icon:"🏗️"};const heavy=["Mining Business","Manufacturing & Industrial","Transportation & Automotive"];return heavy.includes(name)?{name:"Professional Equipment Package",price:18000,repair:2700,icon:"🛠️"}:{name:"Business Equipment Package",price:9000,repair:1350,icon:"🧰"}}
 function equipmentCondition(eq){return Math.max(0,100-Math.max(0,Number(eq.wear)||0))}
 function businessIdName(id){if(id.startsWith("industry:"))return id.slice(9);if(id.startsWith("core:"))return id.slice(5);return id}
 function specFor(name){return specs[name]||{staff:[["Assistant",100,2],["Specialist",170,3],["Manager",240,4]],overhead:65,project:["Client Service Contract",1200,450,5,5]}}
