@@ -36,8 +36,11 @@ const scenarios={
 "Other Specialized Businesses":{icon:"🔧",worker:"🧑‍🔧",title:"Other Specialized Businesses",intro:"Complete a basic safety check before a specialist service visit.",from:"Service office",to:"Inspection site",station:"🦺",task:"A technician is going to inspect a worksite. Which item is important basic protective equipment?",options:["Safety helmet","Beach towel","Coffee cup"],correct:0,finish:"Take the safety helmet to the inspection site."}
 };
 const params=new URLSearchParams(location.search);const key=params.get("business");const s=scenarios[key];
+let businessOwned=false;try{const wallet=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||"{}");businessOwned=Array.isArray(wallet.ownedBusinesses)&&wallet.ownedBusinesses.includes("industry:"+key)}catch{}
+
 const $=id=>document.getElementById(id);let selected=-1,step=1;
 if(!s){$("title").textContent="Business simulation not found";$("intro").textContent="Return to Business & Commerce and choose a category."; $("choices").remove();$("continue").remove();}
+else if(!businessOwned){$("title").textContent="Business not opened yet";$("intro").textContent="Open this business from Business & Commerce by paying its one-time Virtual Earth coin opening fee. Your business task will be available after purchase.";$("choices").remove();$("continue").remove();$("status").textContent="Go back to Business & Commerce to open this business.";$("finish").classList.add("hidden");}
 else{
 document.title="Virtual Earth — "+s.title;$("title").textContent=s.icon+" "+s.title;$("intro").textContent=s.intro;$("sceneLabel").textContent=s.from;$("station").firstChild.textContent=s.station;$("stationLabel").textContent=s.to;$("worker").textContent=s.worker;$("taskText").textContent=s.task;
 s.options.forEach((v,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=v;b.addEventListener("click",()=>{selected=i;document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("continue").disabled=false;$("status").textContent=i===s.correct?"That looks right. Continue to the work area.":"Check the request carefully before moving on."});$("choices").appendChild(b)});
