@@ -332,6 +332,7 @@ function veNormalizeCoinStorage(){const raw=Math.max(0,Number(veProgress.coins)|
 function veCreditCoins(amount){const credit=Math.max(0,Number(amount)||0);veNormalizeCoinStorage();const room=Math.max(0,VE_WALLET_LIMIT-veProgress.coins);const toWallet=Math.min(room,credit);veProgress.coins+=toWallet;veProgress.bankCoins=(Number(veProgress.bankCoins)||0)+(credit-toWallet);return{wallet:toWallet,bank:credit-toWallet};}
 let veProgress=veReadProgress();
 veNormalizeCoinStorage();
+veSaveProgress();
 function veSaveProgress(){veNormalizeCoinStorage();localStorage.setItem(veProgressKey,JSON.stringify(veProgress));}
 function veAward(id,reward,statusText){
 if(veProgress.completed.includes(id)){if(statusText)document.getElementById("challengeStatus").textContent="You have already earned this reward.";return false}
