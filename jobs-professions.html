@@ -585,6 +585,80 @@ function renderProfessionTapStage(){
  tap.disabled=false;tap.textContent="TAP TO WORK · "+professionTapRole;
  document.getElementById("professionTapFeedback").textContent="Stage "+(stage+1)+" of 3 · "+(10-professionTapCount)+" taps remaining.";
 }
+let generalContractorStage=0,generalContractorTaps=0,generalContractorDone=[false,false,false,false,false];
+const generalContractorTasks=[
+ {title:"Review drawings and project scope",detail:"Check the renovation drawings, written scope, measurements and client selections before work starts.",icon:"📐",action:"Review project documents",visual:"📋"},
+ {title:"Plan the work and schedule trades",detail:"Sequence demolition, framing, plumbing, electrical, HVAC and finishing trades so work is coordinated.",icon:"🗓️",action:"Build the trade schedule",visual:"👷"},
+ {title:"Prepare the site and coordinate safety",detail:"Confirm access, material deliveries, site protection and that required safety arrangements are in place.",icon:"🦺",action:"Prepare the worksite",visual:"🚧"},
+ {title:"Inspect progress and workmanship",detail:"Walk the site, compare completed work with the scope, record deficiencies and coordinate corrections.",icon:"🔍",action:"Complete the site inspection",visual:"🛠️"},
+ {title:"Complete the final walkthrough and handover",detail:"Check finishing details, close outstanding items, document completion and hand the project back to the client.",icon:"🏠",action:"Finish client handover",visual:"✅"}
+];
+function renderGeneralContractorSimulation(){
+ generalContractorStage=0;generalContractorTaps=0;generalContractorDone=[false,false,false,false,false];
+ professionTapActive=true;professionTapRole="General Contractor";puzzleSolved=false;
+ const root=document.getElementById("professionPuzzle");root.classList.remove("hidden");
+ root.innerHTML='<div class="visual-job-scene"><div class="visual-scene-heading"><strong>GENERAL CONTRACTOR · RENOVATION PROJECT</strong><span id="gcStatus">PROJECT IN PROGRESS</span></div><h3 id="gcStageTitle">Stage 1 · Review drawings and project scope</h3><p id="gcStageDetail" class="muted"></p><div class="profession-artboard"><div class="artboard-top"><span>ACTIVE CONSTRUCTION WORKSITE</span><span id="gcTapCount">0 / 5 ACTIONS</span></div><div id="gcWorkScene" style="min-height:150px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;border-radius:16px;background:linear-gradient(145deg,#29475c,#11273a);margin:12px 0;padding:18px"><span id="gcWorkIcon" style="font-size:4rem">📐</span><strong id="gcWorkAction" style="font-size:1.1rem">Review project documents</strong></div><div style="height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="gcProgressBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="gcTapButton" type="button" class="primary" style="width:100%;margin-top:14px;font-size:1.1rem;padding:16px">TAP TO COMPLETE THIS ACTION</button><p id="gcFeedback" class="lab-feedback" aria-live="polite">Complete five actions in each stage to move the renovation project forward.</p></div><h3>Project stages</h3><div id="gcStageCards" class="visual-machine"></div><span class="lab-coin">🪙 Finish all five stages to unlock your job reward</span></div>';
+ document.getElementById("completePanel").classList.add("hidden");
+ document.getElementById("complete").disabled=false;
+ document.getElementById("complete").textContent="🪙 Claim Virtual Earth Coins";
+ document.getElementById("finishText").textContent="General Contractor renovation project";
+ document.getElementById("gcTapButton").addEventListener("click",performGeneralContractorAction);
+ renderGeneralContractorStage();
+}
+function renderGeneralContractorStage(){
+ const task=generalContractorTasks[generalContractorStage],cards=document.getElementById("gcStageCards");
+ cards.innerHTML="";
+ generalContractorTasks.forEach((item,i)=>{
+  const card=document.createElement("div");
+  card.className="visual-station"+(generalContractorDone[i]?" filled":i===generalContractorStage?" active":" locked");
+  card.innerHTML='<span class="station-number">STAGE '+(i+1)+(generalContractorDone[i]?' ✓':i===generalContractorStage?' · ACTIVE':' · LOCKED')+'</span><span class="station-icon">'+(generalContractorDone[i]?'✅':item.icon)+'</span><span class="station-label">'+item.title+'</span>';
+  cards.appendChild(card);
+ });
+ document.getElementById("gcStageTitle").textContent="Stage "+(generalContractorStage+1)+" · "+task.title;
+ document.getElementById("gcStageDetail").textContent=task.detail;
+ document.getElementById("gcWorkIcon").textContent=task.visual;
+ document.getElementById("gcWorkAction").textContent=task.action;
+ document.getElementById("gcTapCount").textContent=generalContractorTaps+" / 5 ACTIONS";
+ document.getElementById("gcProgressBar").style.width=(generalContractorTaps*20)+"%";
+ document.getElementById("gcStatus").textContent="STAGE "+(generalContractorStage+1)+" OF 5";
+ document.getElementById("gcTapButton").disabled=false;
+ document.getElementById("gcTapButton").textContent="TAP TO COMPLETE · "+task.action.toUpperCase();
+ document.getElementById("gcFeedback").textContent="Action "+(generalContractorTaps+1)+" of 5 · Tap the button to progress this stage.";
+}
+function performGeneralContractorAction(){
+ if(!professionTapActive||puzzleSolved)return;
+ generalContractorTaps++;
+ document.getElementById("gcTapCount").textContent=generalContractorTaps+" / 5 ACTIONS";
+ document.getElementById("gcProgressBar").style.width=(generalContractorTaps*20)+"%";
+ if(generalContractorTaps<5){
+  document.getElementById("gcFeedback").textContent="Project work updated · "+generalContractorTaps+" of 5 actions completed.";
+  return;
+ }
+ generalContractorDone[generalContractorStage]=true;
+ if(generalContractorDone.every(Boolean)){
+  puzzleSolved=true;
+  document.getElementById("gcStatus").textContent="PROJECT COMPLETE";
+  document.getElementById("gcStageTitle").textContent="🎉 Renovation project handed over";
+  document.getElementById("gcStageDetail").textContent="You reviewed the scope, coordinated trades, prepared the site, inspected the work and completed the client handover.";
+  document.getElementById("gcWorkIcon").textContent="🏡";
+  document.getElementById("gcWorkAction").textContent="PROJECT SUCCESSFULLY COMPLETED";
+  document.getElementById("gcTapCount").textContent="5 / 5 STAGES COMPLETE";
+  document.getElementById("gcProgressBar").style.width="100%";
+  document.getElementById("gcTapButton").disabled=true;
+  document.getElementById("gcTapButton").textContent="✓ ALL PROJECT STAGES COMPLETE";
+  document.getElementById("gcFeedback").textContent="Great work! Your General Contractor reward is now unlocked.";
+  document.getElementById("gcStageCards").innerHTML="";
+  generalContractorTasks.forEach((item,i)=>{const card=document.createElement("div");card.className="visual-station filled";card.innerHTML='<span class="station-number">STAGE '+(i+1)+' ✓</span><span class="station-icon">✅</span><span class="station-label">'+item.title+'</span>';document.getElementById("gcStageCards").appendChild(card)});
+  document.getElementById("completePanel").classList.remove("hidden");
+  document.getElementById("finishText").textContent="General Contractor: all five renovation project stages completed. Claim your Virtual Earth coins.";
+  document.getElementById("complete").textContent="🪙 Claim Virtual Earth Coins";
+ }else{
+  generalContractorStage++;generalContractorTaps=0;
+  renderGeneralContractorStage();
+  document.getElementById("gcFeedback").textContent="✓ Stage completed! The next project stage is now unlocked.";
+ }
+}
+
 function performProfessionTap(){
  if(!professionTapActive||professionTapDone.every(Boolean)||professionTapCount>=10)return;
  professionTapCount++;
@@ -602,6 +676,7 @@ function performProfessionTap(){
  }
 }
 function renderProfessionPuzzle(role){
+ if(role==="General Contractor"){renderGeneralContractorSimulation();return;}
  if(role==="Carpenter"){professionTapActive=false;renderCarpentryRPG();return;}
  if(role==="Mining Operator"){professionTapActive=false;renderMiningRPG();return;}
  professionTapActive=true;professionTapRole=role;professionTapStage=0;professionTapCount=0;professionTapDone=[false,false,false];puzzleSolved=false;
