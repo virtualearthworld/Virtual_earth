@@ -520,7 +520,10 @@ const tradeStageData={
 };
 const tradeState={
  plumber:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false},
- hvac:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false}
+ hvac:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false},
+ drywall:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false},
+ roofer:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false},
+ painter:{stage:0,taps:0,done:[false,false,false,false,false],claimed:false}
 };
 function tradeEl(prefix,name){return document.getElementById(prefix+name);}
 function renderTradeRPG(prefix){
