@@ -1464,9 +1464,9 @@ function taxiUpdate(dt){
 }
 let taxiFuelClock=0;
 function taxiLoop(now){
-  if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;taxiFuelClock+=dt;
-  if(taxiFuelClock>=5){if(!veVehicleUse("taxi",.25,true)){taxiRunning=false;taxiFuelClock=0;return}taxiFuelClock-=5;}
-  taxiUpdate(dt);taxiDraw();if(taxiSolved||!taxiRunning){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
+  if(!taxiRunning)return;const dt=Math.min(.04,(now-taxiLast)/1000||0);taxiLast=now;taxiUpdate(dt);
+  if(Math.abs(Number(taxiState.speed)||0)>1){taxiFuelClock+=dt;if(taxiFuelClock>=5){if(!veVehicleUse("taxi",.25,true)){taxiRunning=false;taxiFuelClock=0;return}taxiFuelClock-=5}}else taxiFuelClock=0;
+  taxiDraw();if(taxiSolved||!taxiRunning){taxiRunning=false;return}taxiFrame=requestAnimationFrame(taxiLoop);
 }
 function startTaxiGame(){if(taxiRunning)return;taxiRunning=true;taxiFuelClock=0;taxiLast=performance.now();taxiFrame=requestAnimationFrame(taxiLoop)}
 function stopTaxiGame(){taxiRunning=false;if(taxiFrame)cancelAnimationFrame(taxiFrame);taxiFrame=0;taxiKeys={}}
