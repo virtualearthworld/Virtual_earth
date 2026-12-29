@@ -585,94 +585,6 @@ function renderProfessionTapStage(){
  tap.disabled=false;tap.textContent="TAP TO WORK · "+professionTapRole;
  document.getElementById("professionTapFeedback").textContent="Stage "+(stage+1)+" of 3 · "+(10-professionTapCount)+" taps remaining.";
 }
-let generalContractorStage=0,generalContractorTaps=0,generalContractorDone=[];
-const generalContractorTasks=[
- {title:"Project planning and scope",icon:"📐",detail:"Review client requirements, drawings, measurements, budget and written scope.",action:"Confirm the project scope"},
- {title:"Permits and approvals",icon:"📄",detail:"Identify required permits, inspections, approvals and project documentation before work begins.",action:"Check approvals and documents"},
- {title:"Site setup and protection",icon:"🚧",detail:"Plan access, dust protection, waste handling, material storage and safe site arrangements.",action:"Prepare and protect the site"},
- {title:"Demolition and removal",icon:"🧹",detail:"Coordinate the approved removal work, disposal and site readiness for the next trade.",action:"Coordinate demolition and cleanup"},
- {title:"Concrete and foundation work",icon:"🧱",detail:"Coordinate concrete, foundation repairs and required inspection milestones.",action:"Coordinate concrete work"},
- {title:"Framing and structural work",icon:"🪚",detail:"Coordinate framing layout, structural details and required checks with qualified trades.",action:"Review framing progress"},
- {title:"Roofing and exterior envelope",icon:"🏠",detail:"Coordinate roof covering, flashing, exterior sealing and weather protection.",action:"Inspect exterior weather protection"},
- {title:"Windows and doors",icon:"🚪",detail:"Coordinate opening measurements, installation scheduling, fit and weather sealing.",action:"Check window and door installation"},
- {title:"Plumbing",icon:"🚰",detail:"Schedule licensed plumbing work, review fixture locations and coordinate required inspections.",action:"Coordinate plumbing rough-in"},
- {title:"Electrical",icon:"💡",detail:"Schedule licensed electrical work, confirm device locations and coordinate required inspections.",action:"Coordinate electrical rough-in"},
- {title:"HVAC and ventilation",icon:"🌡️",detail:"Coordinate heating, cooling, ventilation equipment, duct routes and service clearances.",action:"Coordinate HVAC installation"},
- {title:"Insulation and vapour control",icon:"🧤",detail:"Coordinate insulation and air/vapour-control details in accordance with approved plans and local requirements.",action:"Review insulation and air sealing"},
- {title:"Drywall and mudding",icon:"🧱",detail:"Coordinate board installation, joint tape, compound, drying and surface preparation.",action:"Inspect drywall finishing"},
- {title:"Tile and waterproofing",icon:"🛁",detail:"Coordinate wet-area preparation, waterproofing inspection, tile installation and finish details.",action:"Review wet-area finishing"},
- {title:"Flooring, cabinets and trim",icon:"🪵",detail:"Coordinate flooring, cabinetry, interior doors, baseboards and finish carpentry.",action:"Coordinate interior finishes"},
- {title:"Painting and final finishes",icon:"🖌️",detail:"Coordinate surface preparation, painting, caulking, hardware and final touch-ups.",action:"Inspect final finishes"},
- {title:"Final inspection, cleanup and handover",icon:"✅",detail:"Track deficiencies, confirm required sign-offs, arrange final cleanup and hand the project to the client.",action:"Complete project handover"}
-];
-function renderGeneralContractorSimulation(){
- generalContractorStage=0;generalContractorTaps=0;generalContractorDone=generalContractorTasks.map(()=>false);
- professionTapActive=true;professionTapRole="General Contractor";puzzleSolved=false;
- const root=document.getElementById("professionPuzzle");root.classList.remove("hidden");
- root.innerHTML='<div class="visual-job-scene"><div class="visual-scene-heading"><strong>GENERAL CONTRACTOR · FULL RENOVATION PROJECT</strong><span id="gcStatus">PROJECT IN PROGRESS</span></div><p class="muted">Work through every construction category in order. Each category has three actions. Tap the work button to complete each action and unlock the next category.</p><div class="profession-artboard"><div class="artboard-top"><span id="gcCategoryCounter">CATEGORY 1 OF '+generalContractorTasks.length+'</span><span id="gcTapCount">0 / 3 ACTIONS</span></div><h3 id="gcStageTitle"></h3><p id="gcStageDetail" class="muted"></p><div id="gcWorkScene" style="min-height:115px;display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;border-radius:16px;background:linear-gradient(145deg,#29475c,#11273a);margin:12px 0;padding:18px"><span id="gcWorkIcon" style="font-size:3.5rem">📐</span><strong id="gcWorkAction" style="font-size:1.1rem"></strong></div><div style="height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="gcProgressBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="gcTapButton" type="button" class="primary" style="width:100%;margin-top:14px;font-size:1.1rem;padding:16px">TAP TO COMPLETE ACTION</button><p id="gcFeedback" class="lab-feedback" aria-live="polite">Tap three times to complete the active category.</p></div><h3>All General Contractor work categories</h3><div id="gcStageCards" class="visual-machine"></div><span class="lab-coin">🪙 Complete all '+generalContractorTasks.length+' categories to unlock your coin reward</span></div>';
- document.getElementById("completePanel").classList.add("hidden");
- document.getElementById("complete").disabled=false;
- document.getElementById("complete").textContent="🪙 Claim Virtual Earth Coins";
- document.getElementById("finishText").textContent="General Contractor full renovation project";
- document.getElementById("gcTapButton").addEventListener("click",performGeneralContractorAction);
- renderGeneralContractorStage();
-}
-function renderGeneralContractorStage(){
- const cards=document.getElementById("gcStageCards");
- cards.innerHTML="";
- generalContractorTasks.forEach((item,i)=>{
-  const card=document.createElement("div");
-  card.className="visual-station"+(generalContractorDone[i]?" filled":i===generalContractorStage?" active":" locked");
-  card.innerHTML='<span class="station-number">CATEGORY '+(i+1)+(generalContractorDone[i]?' ✓':i===generalContractorStage?' · ACTIVE':' · LOCKED')+'</span><span class="station-icon">'+(generalContractorDone[i]?'✅':item.icon)+'</span><span class="station-label">'+item.title+'</span>';
-  cards.appendChild(card);
- });
- if(generalContractorDone.every(Boolean))return;
- const task=generalContractorTasks[generalContractorStage];
- document.getElementById("gcCategoryCounter").textContent="CATEGORY "+(generalContractorStage+1)+" OF "+generalContractorTasks.length;
- document.getElementById("gcStageTitle").textContent="Category "+(generalContractorStage+1)+" · "+task.title;
- document.getElementById("gcStageDetail").textContent=task.detail;
- document.getElementById("gcWorkIcon").textContent=task.icon;
- document.getElementById("gcWorkAction").textContent=task.action;
- document.getElementById("gcTapCount").textContent=generalContractorTaps+" / 3 ACTIONS";
- document.getElementById("gcProgressBar").style.width=(generalContractorTaps/3*100)+"%";
- document.getElementById("gcStatus").textContent="CATEGORY "+(generalContractorStage+1)+" ACTIVE";
- document.getElementById("gcTapButton").disabled=false;
- document.getElementById("gcTapButton").textContent="TAP TO WORK · "+task.action.toUpperCase();
- document.getElementById("gcFeedback").textContent="Action "+(generalContractorTaps+1)+" of 3 · Tap to progress this category.";
-}
-function performGeneralContractorAction(){
- if(!professionTapActive||puzzleSolved||generalContractorDone[generalContractorStage])return;
- generalContractorTaps++;
- document.getElementById("gcTapCount").textContent=generalContractorTaps+" / 3 ACTIONS";
- document.getElementById("gcProgressBar").style.width=(generalContractorTaps/3*100)+"%";
- if(generalContractorTaps<3){
-  document.getElementById("gcFeedback").textContent="Work updated · "+generalContractorTaps+" of 3 actions completed in this category.";
-  return;
- }
- generalContractorDone[generalContractorStage]=true;
- if(generalContractorDone.every(Boolean)){
-  puzzleSolved=true;
-  document.getElementById("gcStatus").textContent="PROJECT COMPLETE";
-  document.getElementById("gcCategoryCounter").textContent=generalContractorTasks.length+" / "+generalContractorTasks.length+" CATEGORIES COMPLETE";
-  document.getElementById("gcStageTitle").textContent="🎉 Full renovation project handed over";
-  document.getElementById("gcStageDetail").textContent="All construction categories have been completed and the project is ready for handover.";
-  document.getElementById("gcWorkIcon").textContent="🏡";
-  document.getElementById("gcWorkAction").textContent="PROJECT SUCCESSFULLY COMPLETED";
-  document.getElementById("gcTapCount").textContent=generalContractorTasks.length+" / "+generalContractorTasks.length+" CATEGORIES";
-  document.getElementById("gcProgressBar").style.width="100%";
-  document.getElementById("gcTapButton").disabled=true;
-  document.getElementById("gcTapButton").textContent="✓ ALL CATEGORIES COMPLETE";
-  document.getElementById("gcFeedback").textContent="Excellent! Every General Contractor category is complete. Your reward is unlocked.";
-  renderGeneralContractorStage();
-  document.getElementById("completePanel").classList.remove("hidden");
-  document.getElementById("finishText").textContent="General Contractor: all "+generalContractorTasks.length+" construction categories completed. Claim your Virtual Earth coins.";
-  document.getElementById("complete").textContent="🪙 Claim Virtual Earth Coins";
- }else{
-  generalContractorStage++;generalContractorTaps=0;
-  renderGeneralContractorStage();
-  document.getElementById("gcFeedback").textContent="✓ Category completed! The next construction category is now unlocked.";
- }
-}
 function performProfessionTap(){
  if(!professionTapActive||professionTapDone.every(Boolean)||professionTapCount>=10)return;
  professionTapCount++;
@@ -690,7 +602,6 @@ function performProfessionTap(){
  }
 }
 function renderProfessionPuzzle(role){
- if(role==="General Contractor"){renderGeneralContractorSimulation();return;}
  if(role==="Carpenter"){professionTapActive=false;renderCarpentryRPG();return;}
  if(role==="Mining Operator"){professionTapActive=false;renderMiningRPG();return;}
  professionTapActive=true;professionTapRole=role;professionTapStage=0;professionTapCount=0;professionTapDone=[false,false,false];puzzleSolved=false;
