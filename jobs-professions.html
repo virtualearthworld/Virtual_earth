@@ -618,7 +618,7 @@ function renderGeneralContractorSimulation(){
  renderGeneralContractorStage();
 }
 function renderGeneralContractorStage(){
- const task=generalContractorTasks[generalContractorStage],cards=document.getElementById("gcStageCards");
+ const cards=document.getElementById("gcStageCards");
  cards.innerHTML="";
  generalContractorTasks.forEach((item,i)=>{
   const card=document.createElement("div");
@@ -626,6 +626,8 @@ function renderGeneralContractorStage(){
   card.innerHTML='<span class="station-number">CATEGORY '+(i+1)+(generalContractorDone[i]?' ✓':i===generalContractorStage?' · ACTIVE':' · LOCKED')+'</span><span class="station-icon">'+(generalContractorDone[i]?'✅':item.icon)+'</span><span class="station-label">'+item.title+'</span>';
   cards.appendChild(card);
  });
+ if(generalContractorDone.every(Boolean))return;
+ const task=generalContractorTasks[generalContractorStage];
  document.getElementById("gcCategoryCounter").textContent="CATEGORY "+(generalContractorStage+1)+" OF "+generalContractorTasks.length;
  document.getElementById("gcStageTitle").textContent="Category "+(generalContractorStage+1)+" · "+task.title;
  document.getElementById("gcStageDetail").textContent=task.detail;
