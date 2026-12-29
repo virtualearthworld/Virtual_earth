@@ -75,6 +75,7 @@ item.items.push(...businessCategories);
 "Travel, Tourism & Recreation":150000,
 "Sports & Fitness":75000,
 "Energy, Utilities & Natural Resources":500000,
+"Mining Business":5000000,
 "Events, Weddings & Creative Services":50000,
 "Personal, Family & Community Services":25000,
 "Wholesale, Distribution & Trading":500000,
@@ -90,6 +91,7 @@ function businessIsOwned(p,id){return Array.isArray(p.ownedBusinesses)&&p.ownedB
 function purchaseBusiness(id,name,fee){
  const p=readBusinessWallet();const pocket=Math.max(0,Number(p.coins)||0),bank=Math.max(0,Number(p.bankCoins)||0);
  if(businessIsOwned(p,id))return true;
+ if(!confirm("Open "+name+" for a one-time fee of "+fee.toLocaleString()+" Virtual Earth Coins?"))return false;
  if(pocket+bank<fee){alert("You need "+fee.toLocaleString()+" coins to open "+name+". Your available balance is "+(pocket+bank).toLocaleString()+" coins.");return false;}
  const fromPocket=Math.min(pocket,fee),fromBank=fee-fromPocket;
  p.coins=pocket-fromPocket;p.bankCoins=bank-fromBank;
