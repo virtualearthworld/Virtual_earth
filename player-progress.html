@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Earth — Player Progress</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#13263c;--line:#34506d;--text:#eef5ff;--muted:#adc0d5;--accent:#77e2c1;--gold:#ffd27a}
+*{box-sizing:border-box}body{margin:0;padding:24px 15px 50px;background:radial-gradient(ellipse at top,#1b3b58,#08111f 70%);color:var(--text);font:16px/1.5 system-ui,sans-serif}.wrap{max-width:1050px;margin:auto}a{color:var(--accent)}h1{font-size:clamp(2rem,5vw,3rem);margin:12px 0 6px}.muted{color:var(--muted)}.panel{background:#102238;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#0b1929;border:1px solid var(--line);border-radius:13px;padding:14px}.stat strong{display:block;color:var(--accent);font-size:1.45rem}.bar{height:13px;border-radius:99px;background:#263c53;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#a8ed86)}.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.badge{border:1px solid var(--line);border-radius:13px;padding:13px;background:#0b1929}.badge.earned{border-color:var(--gold);background:#302a1c}.badge .emoji{font-size:1.8rem}.badge strong{display:block}.badge small{color:var(--muted)}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:#08111f;color:var(--text)}button{font:inherit;font-weight:750;border:1px solid var(--accent);border-radius:10px;padding:10px 14px;background:var(--accent);color:#08251e;cursor:pointer}button:disabled{opacity:.5;cursor:default}.table{width:100%;border-collapse:collapse;margin-top:12px}.table th,.table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-size:.82rem}.place{color:var(--gold);font-weight:800}.note{font-size:.85rem;color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs a{padding:8px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none}.tabs a.active{border-color:var(--accent);background:#173a3b}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.badges{grid-template-columns:1fr 1fr}}@media(max-width:460px){.grid,.badges{grid-template-columns:1fr}.table{font-size:.85rem}}
+</style></head><body><main class="wrap">
+<a href="index.html">← Virtual Earth home</a><p class="muted">VIRTUAL EARTH · PLAYER COMMUNITY</p><h1>🏆 Player Levels &amp; Competitions</h1>
+<p class="muted">Build your player identity, earn experience from your activity, unlock achievements and take part in weekly competitions.</p>
+<nav class="tabs"><a href="index.html#challengeCenter">📅 Daily Missions &amp; Challenges</a><a class="active" href="#playerLevel">⭐ Player Level</a><a href="#leaderboard">🏆 Leaderboard</a></nav>
+<section class="panel" id="playerLevel"><div class="toolbar"><div style="flex:1"><div class="muted">PLAYER PROFILE</div><h2 id="playerGreeting" style="margin:2px 0">Your Virtual Earth profile</h2></div><label class="muted">Player name <input id="playerName" maxlength="24" placeholder="Enter player name"></label><button id="saveName">Save name</button></div>
+<div class="grid" style="margin-top:16px"><div class="stat"><span class="muted">Current level</span><strong id="levelValue">1 · Beginner</strong></div><div class="stat"><span class="muted">Total experience</span><strong id="xpValue">0 XP</strong></div><div class="stat"><span class="muted">Activities completed</span><strong id="activityValue">0</strong></div></div>
+<div style="margin-top:18px;display:flex;justify-content:space-between;gap:10px"><strong id="nextLevelLabel">Progress to Level 2</strong><span class="muted" id="xpProgressLabel">0 / 100 XP</span></div><div class="bar"><div class="fill" id="xpProgress"></div></div><p class="note" id="xpHint">Experience is calculated from your recorded Virtual Earth activity. Coins and XP are separate.</p></section>
+<section class="panel"><h2>🎖️ Achievements</h2><p class="muted">Unlock badges by exploring different parts of Virtual Earth.</p><div class="badges" id="achievementGrid"></div></section>
+<section class="panel" id="leaderboard"><div class="toolbar"><div style="flex:1"><h2 style="margin:0">🏆 Weekly Leaderboard</h2><p class="muted" style="margin:4px 0">Compete through activity and experience earned this week.</p></div><strong id="weekLabel" style="color:var(--gold)"></strong></div><div class="grid" style="margin-top:12px"><div class="stat"><span class="muted">Your weekly XP</span><strong id="weeklyXP">0 XP</strong></div><div class="stat"><span class="muted">This week's activities</span><strong id="weeklyActivities">0</strong></div><div class="stat"><span class="muted">Weekly position</span><strong id="weeklyRank">—</strong></div></div><table class="table"><thead><tr><th>Rank</th><th>Player</th><th>Weekly XP</th><th>Status</th></tr></thead><tbody id="leaderboardRows"></tbody></table><p class="note">This version uses clearly labelled practice rivals and activity saved in this browser. It is not yet a cross-player online leaderboard. Real player rankings require shared accounts and a secure online database.</p></section>
+<section class="panel"><h2>📆 Weekly Competition</h2><p class="muted">Complete at least 3 recorded activities in one week to qualify for the weekly participation reward.</p><div style="display:flex;justify-content:space-between;gap:10px"><strong id="weeklyGoal">0 / 3 activities</strong><strong id="weeklyRewardText" style="color:var(--gold)">Reward: 50 XP + Weekly Participant badge</strong></div><div class="bar" style="margin:10px 0"><div class="fill" id="weeklyGoalBar"></div></div><button id="claimWeekly" disabled>Complete 3 activities to qualify</button><p class="note" id="weeklyStatus" aria-live="polite">Weekly rewards are XP and achievements, not extra coins, to protect the coin economy.</p></section>
+</main>
+<script>
+const WALLET_KEY="virtualEarthChallengeProgressV1",PROFILE_KEY="virtualEarthPlayerProfileV1";
+const $=id=>document.getElementById(id);
+function readWallet(){try{return JSON.parse(localStorage.getItem(WALLET_KEY)||"{}")}catch{return{}}}
+function readProfile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}")}catch{return{}}}
+function saveProfile(p){localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}
+function mondayStart(d){const x=new Date(d);x.setHours(0,0,0,0);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function recordsForWeek(p){
+ const rows=[];const add=(id,date,label)=>{const t=Date.parse(date||"");if(Number.isFinite(t)&&t>=mondayStart(new Date()).getTime())rows.push({id,date:t,label})};
+ (Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[]).forEach((r,i)=>add("job-"+(r.id||i),r.date,"Profession task"));
+ (Array.isArray(p.businessPointTransactions)?p.businessPointTransactions:[]).forEach((r,i)=>add("bp-"+(r.id||i),r.date,"Business activity"));
+ (Array.isArray(p.transactions)?p.transactions:[]).forEach((r,i)=>{if(!["job-task"].includes(r.type))add("tx-"+(r.id||i)+"-"+i,r.date||r.timestamp,r.title||r.description||"Virtual Earth activity")});
+ return rows;
+}
+function totals(p){
+ const completed=Array.isArray(p.completed)?p.completed:[];
+ const jobs=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
+ const bp=Array.isArray(p.businessPointTransactions)?p.businessPointTransactions:[];
+ const activities=Math.max(completed.length,jobs.length+bp.length);
+ const xp=completed.length*10+jobs.length*15+bp.length*15+Math.max(0,Number(p.playerBonusXP)||0);
+ return{activities,xp,jobs:jobs.length,bp:bp.length};
+}
+const levels=[{n:1,name:"Beginner",xp:0},{n:2,name:"Explorer",xp:100},{n:3,name:"Achiever",xp:250},{n:4,name:"Specialist",xp:500},{n:5,name:"Professional",xp:850},{n:6,name:"Entrepreneur",xp:1300},{n:7,name:"Elite",xp:1900},{n:8,name:"Virtual Earth Legend",xp:2700}];
+const achievements=[
+ {id:"first-step",emoji:"👣",name:"First Steps",desc:"Complete your first activity.",ok:t=>t.activities>=1},
+ {id:"busy-bee",emoji:"🐝",name:"Getting Busy",desc:"Complete 10 activities.",ok:t=>t.activities>=10},
+ {id:"career-starter",emoji:"🧰",name:"Career Starter",desc:"Complete 5 profession tasks.",ok:t=>t.jobs>=5},
+ {id:"business-builder",emoji:"🏪",name:"Business Builder",desc:"Complete 5 business activities.",ok:t=>t.bp>=5},
+ {id:"xp-collector",emoji:"⭐",name:"XP Collector",desc:"Earn 500 experience points.",ok:t=>t.xp>=500},
+ {id:"weekly-player",emoji:"📆",name:"Weekly Player",desc:"Complete 3 activities in one week.",ok:t=>weeklyRows.length>=3}
+];
+let wallet=readWallet(),profile=readProfile(),t=totals(wallet),weeklyRows=recordsForWeek(wallet);
+function render(){
+ wallet=readWallet();profile=readProfile();t=totals(wallet);weeklyRows=recordsForWeek(wallet);
+ const level=[...levels].reverse().find(x=>t.xp>=x.xp)||levels[0],next=levels.find(x=>x.n===level.n+1);
+ $("playerName").value=profile.name||"";
+ $("playerGreeting").textContent=(profile.name||"Your")+" · "+level.name;
+ $("levelValue").textContent=level.n+" · "+level.name;$("xpValue").textContent=t.xp.toLocaleString()+" XP";$("activityValue").textContent=t.activities.toLocaleString();
+ const base=level.xp,goal=next?next.xp:level.xp+1000,progress=Math.max(0,t.xp-base),needed=Math.max(1,goal-base);
+ $("nextLevelLabel").textContent=next?"Progress to Level "+next.n:"Maximum level reached";
+ $("xpProgressLabel").textContent=next?progress+" / "+needed+" XP":"Legend level";
+ $("xpProgress").style.width=(next?Math.min(100,progress/needed*100):100)+"%";
+ $("xpHint").textContent=next?(goal-t.xp)+" XP to reach "+next.name+". XP is calculated from your recorded Virtual Earth activity. Coins and XP are separate.":"You reached the current highest level. More levels can be added later.";
+ $("achievementGrid").innerHTML="";
+ achievements.forEach(a=>{const earned=a.ok(t);const el=document.createElement("div");el.className="badge"+(earned?" earned":"");el.innerHTML='<div class="emoji">'+a.emoji+'</div><strong>'+a.name+(earned?' ✓':'')+'</strong><small>'+a.desc+'</small>'; $("achievementGrid").appendChild(el)});
+ const now=new Date(),start=mondayStart(now);$("weekLabel").textContent="Week of "+start.toLocaleDateString();
+ $("weeklyXP").textContent=(weeklyRows.length*15).toLocaleString()+" XP";$("weeklyActivities").textContent=weeklyRows.length;
+ const practice=[{name:"Nova Explorer",xp:180},{name:"BuilderBee",xp:125},{name:"PixelPilot",xp:75}];
+ const rows=[{name:profile.name||"You",xp:weeklyRows.length*15,you:true},...practice].sort((a,b)=>b.xp-a.xp);
+ const rank=rows.findIndex(x=>x.you)+1;$("weeklyRank").textContent="#"+rank;
+ $("leaderboardRows").innerHTML=rows.map((r,i)=>'<tr><td class="place">#'+(i+1)+'</td><td>'+r.name+(r.you?' (you)':'')+'</td><td>'+r.xp+' XP</td><td>'+(r.you?'Your browser profile':'Practice rival · demo')+'</td></tr>').join("");
+ $("weeklyGoal").textContent=Math.min(3,weeklyRows.length)+" / 3 activities";$("weeklyGoalBar").style.width=Math.min(100,weeklyRows.length/3*100)+"%";
+ const claimed=Array.isArray(profile.claimedWeeks)?profile.claimedWeeks:[],weekKey=start.toISOString().slice(0,10),qualified=weeklyRows.length>=3,already=claimed.includes(weekKey);
+ $("claimWeekly").disabled=!qualified||already;$("claimWeekly").textContent=already?"✓ Weekly reward claimed":qualified?"Claim weekly reward · +50 XP":"Complete 3 activities to qualify";
+ $("weeklyStatus").textContent=already?"You have claimed this week's participation reward.":qualified?"Great work! You qualify for this week's XP reward.":"Complete "+(3-weeklyRows.length)+" more recorded activities to qualify.";
+}
+$("saveName").addEventListener("click",()=>{profile=readProfile();profile.name=$("playerName").value.trim().slice(0,24);saveProfile(profile);render()});
+$("claimWeekly").addEventListener("click",()=>{wallet=readWallet();profile=readProfile();const rows=recordsForWeek(wallet);if(rows.length<3)return;const key=mondayStart(new Date()).toISOString().slice(0,10);profile.claimedWeeks=Array.isArray(profile.claimedWeeks)?profile.claimedWeeks:[];if(profile.claimedWeeks.includes(key))return;profile.claimedWeeks.push(key);profile.playerBonusXP=(Number(profile.playerBonusXP)||0)+50;profile.weeklyBadges=Array.isArray(profile.weeklyBadges)?profile.weeklyBadges:[];profile.weeklyBadges.push(key);saveProfile(profile);const p=readWallet();p.playerBonusXP=profile.playerBonusXP;localStorage.setItem(WALLET_KEY,JSON.stringify(p));render()});
+window.addEventListener("storage",e=>{if(e.key===WALLET_KEY||e.key===PROFILE_KEY)render()});render();
+</script></body></html>
