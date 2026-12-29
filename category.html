@@ -64,8 +64,9 @@ travel.innerHTML='<div class="tile"><div class="eyebrow">Earn by exploring</div>
 document.querySelector("main").appendChild(travel);
 const claim=document.getElementById("claimNiagara"),status=document.getElementById("niagaraStatus");
 function readProgress(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,completed:[]}}catch{return{coins:0,completed:[]}}}
+function creditCoins(p,amount){const total=Math.max(0,Number(p.coins)||0)+Math.max(0,Number(amount)||0);p.coins=Math.min(1000,total);p.bankCoins=Math.max(0,Number(p.bankCoins)||0)+Math.max(0,total-1000)}
 function syncClaim(){const p=readProgress();document.getElementById("balance").textContent=Number(p.coins)||0;const done=(p.completed||[]).includes("explore-niagara");claim.disabled=done;claim.textContent=done?"✓ Reward claimed":"Claim challenge reward · +20 coins";if(done)status.textContent="You have already claimed this reward."}
-claim.addEventListener("click",()=>{const p=readProgress();p.completed=p.completed||[];if(p.completed.includes("explore-niagara")){syncClaim();return}p.completed.push("explore-niagara");p.coins=(Number(p.coins)||0)+20;localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify(p));status.textContent="Success! +20 virtual coins added to your shared browser balance.";syncClaim()});syncClaim();
+claim.addEventListener("click",()=>{const p=readProgress();p.completed=p.completed||[];if(p.completed.includes("explore-niagara")){syncClaim();return}p.completed.push("explore-niagara");creditCoins(p,20);localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify(p));status.textContent="Success! +20 virtual coins added to your shared browser balance.";syncClaim()});syncClaim();
 }
 }
 function updateBalance(){try{const p=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||'{"coins":0,"completed":[]}');document.getElementById("balance").textContent=Number(p.coins)||0;}catch{document.getElementById("balance").textContent="0";}}
