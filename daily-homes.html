@@ -61,7 +61,7 @@ document.querySelectorAll(".interest").forEach(b=>b.addEventListener("click",()=
  selectedHome={id:b.dataset.homeId,name:b.dataset.home,price:Number(b.dataset.price),comfortPerMinute:Number(b.dataset.comfort),waterPerMinute:Number(b.dataset.water)};
  document.getElementById("dialogTitle").textContent="Purchase "+selectedHome.name;
  document.getElementById("dialogText").textContent="Price: "+selectedHome.price.toLocaleString()+" Virtual Earth coins. Your purchase will be paid from your shared coin wallet.";
- document.getElementById("dialogRates").textContent="After purchase: +"+selectedHome.comfortPerMinute.toFixed(2)+" comfort/min, +"+selectedHome.waterPerMinute.toFixed(2)+" ml water/min, and about +"+(30*selectedHome.price/100000).toFixed(1)+" hygiene points/hour. Better homes generate more hygiene.";
+ document.getElementById("dialogRates").textContent="After purchase: +"+selectedHome.comfortPerMinute.toFixed(2)+" comfort/min, +"+selectedHome.waterPerMinute.toFixed(2)+" ml water/min, about +"+(30*selectedHome.price/100000).toFixed(1)+" hygiene points/hour and +1 stamina recovery/hour. Home comfort adds further stamina recovery.";
  homeDialog.showModal();
 }));
 document.getElementById("confirmPurchase").addEventListener("click",()=>{
