@@ -44,6 +44,7 @@ function applyHomeGeneration(data,now=Date.now()){
  const boosted=Math.max(0,Math.min(nutrientMinutes,((Number(data.strengthBoostUntil)||0)-nutrientLast)/60000));
  data.nutrientReserve=targets.map((v,i)=>Math.max(0,(Number(reserve[i])||0)-(v/1440)*(nutrientMinutes-boosted*.2)));
  data.nutrientUpdatedAt=now;
+ const hygieneUpdated=Math.min(now,Number(data.hygieneUpdatedAt)||now),hygieneHours=Math.max(0,(now-hygieneUpdated)/3600000),homeHygieneRate=homes.reduce((sum,h)=>sum+30*Math.max(.25,Number(h.price)||100000)/100000,0),hygieneValue=Number.isFinite(Number(data.hygieneCurrent))?Number(data.hygieneCurrent):1000;data.hygieneCurrent=Math.max(0,Math.min(1000,hygieneValue+(homeHygieneRate+(Number(data.hygieneClothingPerHour)||0)-50)*hygieneHours));data.hygieneUpdatedAt=now;
  if(minutes>0&&homes.length){
   const comfortRate=homes.reduce((sum,h)=>sum+Math.max(0,Number(h.comfortPerMinute)||0),0);
   const waterRate=homes.reduce((sum,h)=>sum+Math.max(0,Number(h.waterPerMinute)||0),0);
@@ -60,7 +61,7 @@ document.querySelectorAll(".interest").forEach(b=>b.addEventListener("click",()=
  selectedHome={id:b.dataset.homeId,name:b.dataset.home,price:Number(b.dataset.price),comfortPerMinute:Number(b.dataset.comfort),waterPerMinute:Number(b.dataset.water)};
  document.getElementById("dialogTitle").textContent="Purchase "+selectedHome.name;
  document.getElementById("dialogText").textContent="Price: "+selectedHome.price.toLocaleString()+" Virtual Earth coins. Your purchase will be paid from your shared coin wallet.";
- document.getElementById("dialogRates").textContent="After purchase: +"+selectedHome.comfortPerMinute.toFixed(2)+" comfort points/minute and +"+selectedHome.waterPerMinute.toFixed(2)+" ml water/minute. Generation continues while you are away.";
+ document.getElementById("dialogRates").textContent="After purchase: +"+selectedHome.comfortPerMinute.toFixed(2)+" comfort/min, +"+selectedHome.waterPerMinute.toFixed(2)+" ml water/min, and about +"+(30*selectedHome.price/100000).toFixed(1)+" hygiene points/hour. Better homes generate more hygiene.";
  homeDialog.showModal();
 }));
 document.getElementById("confirmPurchase").addEventListener("click",()=>{
@@ -69,7 +70,7 @@ document.getElementById("confirmPurchase").addEventListener("click",()=>{
  const now=Date.now(),data=readShopping();applyHomeGeneration(data,now);
  const homes=ownedHomes(data);if(homes.some(h=>h.id===selectedHome.id)){homeDialog.close();render();return}
  wallet.coins-=selectedHome.price;wallet.transactions.unshift({id:"home-"+selectedHome.id+"-"+now,title:"Home purchase: "+selectedHome.name,amount:-selectedHome.price,date:new Date(now).toISOString(),balanceAfter:wallet.coins});
- homes.push({...selectedHome,purchasedAt:now});data.ownedHomes=homes;data.homeGenerationUpdatedAt=now;
+ homes.push({...selectedHome,purchasedAt:now});data.ownedHomes=homes;data.homeGenerationUpdatedAt=now;data.hygieneUpdatedAt=now;
  localStorage.setItem(walletKey,JSON.stringify(wallet));saveShopping(data);
  document.getElementById("homeStatus").textContent=selectedHome.name+" purchased! Comfort and water generation is now active.";
  homeDialog.close();selectedHome=null;render();
