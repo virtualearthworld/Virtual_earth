@@ -23,7 +23,7 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 #back{color:var(--mint);text-decoration:none}
 @media(max-width:700px),(pointer:coarse){#joystick{display:block}.hud{flex-direction:column}.stats{max-width:100%}.stat{min-width:75px}.mission{top:135px;max-width:230px;font-size:12px}#help{display:none}#joystick{display:block}#hint{bottom:165px;max-width:45vw;font-size:12px}.actions{bottom:18px;right:12px}.actions button{padding:11px 12px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+
 </head>
 <body>
 <div id="scene"></div>
@@ -42,7 +42,20 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 <div id="joystick"><div id="stick"></div></div>
 <div class="actions"><button id="interact" class="primary">Interact · E</button><button id="eat">Eat meal</button><button id="reset">Restart shift</button></div>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (secondError) {
+    const errorPanel=document.createElement('div');
+    errorPanel.style.cssText='position:fixed;inset:20% 8% auto;background:#102438;color:white;padding:22px;border:2px solid #ffdb8b;border-radius:14px;z-index:20;font:16px system-ui';
+    errorPanel.innerHTML='<h2>3D engine could not load</h2><p>Your browser could not download the Three.js graphics engine. Check your internet connection or try another browser.</p><p style="font-size:12px;color:#ffdb8b">Technical detail: '+String(secondError).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>';
+    document.body.appendChild(errorPanel);
+    throw secondError;
+  }
+}
 const mount=document.getElementById('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9d5);scene.fog=new THREE.Fog(0x9cc9d5,38,105);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
