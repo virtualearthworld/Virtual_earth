@@ -64,11 +64,9 @@ function awardConstructionPoints(){
  if(!Array.isArray(progress.completed))progress.completed=[];
  const status=document.getElementById('coinRewardStatus');
  if(progress.completed.includes(rewardId)){status.textContent='✓ This task was already completed; no extra points are awarded.';return;}
- progress.completed.push(rewardId);progress.businessPoints=(Number(progress.businessPoints)||0)+10;
- progress.businessPointTransactions=Array.isArray(progress.businessPointTransactions)?progress.businessPointTransactions:[];
- progress.businessPointTransactions.unshift({id:rewardId,title:'Construction Demo House — Washroom repair',amount:10,date:new Date().toISOString(),balanceAfter:progress.businessPoints});
- localStorage.setItem(key,JSON.stringify(progress));
- status.textContent='⭐ +10 Business Points earned! Available points: '+progress.businessPoints+'. List them in the Business Points Marketplace.';
+ progress.completed.push(rewardId);localStorage.setItem(key,JSON.stringify(progress));
+ const result=window.VEBusinessDashboard?window.VEBusinessDashboard.awardTask(100,10):null;
+ status.textContent='⭐ +10 Business Points and +100 business coins earned! Business balance: '+(result?result.coins:0)+' coins.';
 }
 function place(type){if(current!=='Washroom'){document.getElementById('taskStatus').textContent='Move into the washroom first.';return;}if(type==='wrong'){document.getElementById('taskStatus').textContent='That item does not match the missing shower fitting. Try the shower handle.';return;}if(!constructionDemoToolsReady()){document.getElementById('taskStatus').innerHTML='Construction task paused. Buy the complete General Contractor tool kit first: <a href="construction-toolkit.html">Open Construction Tool Shop →</a>';return;}if(!consumeConstructionDemoWork())return;wearConstructionDemoTools();solved=true;awardConstructionPoints();document.getElementById('targetText').textContent='✓ Shower handle installed';target.style.borderStyle='solid';target.style.borderColor='var(--accent)';document.getElementById('taskStatus').textContent='Correct match! The washroom repair is complete.';document.getElementById('washroomHint').textContent='Task completed';document.getElementById('taskPanel').classList.add('hidden');document.getElementById('finishPanel').classList.remove('hidden');}
 document.querySelectorAll('.piece').forEach(p=>{p.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.dataset.wrong?'wrong':'handle');});p.addEventListener('click',()=>{document.querySelectorAll('.piece').forEach(x=>x.style.outline='');p.style.outline='3px solid var(--gold)';target.dataset.selected=p.dataset.wrong?'wrong':'handle';document.getElementById('taskStatus').textContent='Item selected. Tap the outlined fitting position to place it.';});});
