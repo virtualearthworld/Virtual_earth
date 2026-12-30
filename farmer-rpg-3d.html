@@ -64,7 +64,63 @@ function fence(x,z,w,d){for(let a=-w/2;a<=w/2;a+=2.4){box(scene,x+a,.65,z-d/2,.1
 fence(0,24,33,24);\n// Additional farm dressing: stacked hay bales, barrels, crates, water trough and field-side props.\nfunction cylinder(x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}\nfunction crate(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.48,0,1,.96,1,wood);for(let y=.2;y<.9;y+=.32){box(g,0,y,.53,1,.07,.06,gold);box(g,.53,y,0,.06,.07,1,gold)}}\ncrate(-22,-9);crate(-20,-9);crate(21,23);cylinder(-11,.8,-9,.65,1.6,mat(0x9a7045));cylinder(-9,.8,-9,.65,1.6,mat(0x9a7045));\nfor(let i=0;i<3;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1.3,12),gold);bale.rotation.z=Math.PI/2;bale.position.set(-25,.8,-20+i*2);bale.castShadow=true;scene.add(bale)}\nconst trough=box(scene,-11,.45,-4,3,.75,1.1,metal);box(scene,-11,.82,-4,2.8,.08,.9,mat(0x6fa8b0));\n// Small flower beds along the farmhouse and market paths.\nfor(let i=0;i<34;i++){const x=-27+(i%17)*3.4,z=i<17?-25:31;const stem=cylinder(x,.28,z,.035,.55,leaf);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),mat(i%2?0xe7b5c2:0xf0d66b));bloom.position.set(x,.58,z);scene.add(bloom)}
 function tractor(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.95,0,3.5,1.25,2.1,mat(0x3b8a4f));box(g,.25,2,0,1.5,1.1,1.6,mat(0x8ec6d5));box(g,1.3,1.55,0,1.2,.5,1.9,gold);for(const [xx,zz,rr] of [[-1.1,1.1,.65],[-1.1,-1.1,.65],[1.2,1.05,.4],[1.2,-1.05,.4]]){let w=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.35,16),dark);w.rotation.x=Math.PI/2;w.position.set(xx,rr,zz);g.add(w)}}
 tractor(-25,18);\n// Grain silo and windmill establish a larger working farm beyond the playable yard.\nconst silo=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,8,20),mat(0x9daeb0));silo.position.set(29,4,-13);silo.castShadow=true;scene.add(silo);const siloRoof=new THREE.Mesh(new THREE.ConeGeometry(2.45,1.8,20),roof);siloRoof.position.set(29,8.8,-13);scene.add(siloRoof);\nconst mill=new THREE.Group();mill.position.set(-31,0,-8);scene.add(mill);cylinder(-31,4,-8,.22,8,wood);for(let i=0;i<4;i++){const blade=box(mill,0,7.1,0,.35,4,.16,white);blade.rotation.z=i*Math.PI/2}cylinder(-31,7.1,-8,.42,.55,gold);
-function person(){const g=new THREE.Group(),shirt=mat(0x416f50),skin=mat(0xc98f68),trousers=mat(0x35485a),boots=mat(0x302c29);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.78,6,12),shirt);torso.position.y=1.55;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),skin);head.position.y=2.48;head.castShadow=true;g.add(head);const nose=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin);nose.position.set(0,2.43,.32);g.add(nose);const hatCrown=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.32,20),gold);hatCrown.position.y=2.79;g.add(hatCrown);const brim=new THREE.Mesh(new THREE.CylinderGeometry(.59,.59,.09,24),gold);brim.position.y=2.64;g.add(brim);const legs=[],arms=[];for(const x of [-.23,.23]){const leg=new THREE.Group();leg.position.set(x,.95,0);g.add(leg);const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,5,10),trousers);upper.position.y=-.22;leg.add(upper);const boot=new THREE.Mesh(new THREE.BoxGeometry(.28,.2,.48),boots);boot.position.set(0,-.63,.1);leg.add(boot);legs.push(leg)}for(const x of [-.53,.53]){const arm=new THREE.Group();arm.position.set(x,1.95,0);g.add(arm);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.43,5,10),shirt);sleeve.position.y=-.27;arm.add(sleeve);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skin);hand.position.y=-.57;arm.add(hand);arms.push(arm)}g.userData={legs,arms};return g}
+function person(){
+ const g=new THREE.Group();
+ const skin=mat(0xc98f68,.72),shirt=mat(0x426f50,.92),shirtLight=mat(0x638c5d,.9),trousers=mat(0x35485a,.94),boots=mat(0x302820,.78),leather=mat(0x765033,.8),hair=mat(0x382b24,.9),eye=mat(0x211b18,.45),stitch=mat(0xb7a078,.85);
+ function part(geo,m,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ // Layered torso, neck and shoulders give the farmer a more natural silhouette.
+ part(new THREE.CapsuleGeometry(.39,.77,8,16),shirt,0,1.52,0);
+ part(new THREE.SphereGeometry(.42,18,14),shirt,0,1.96,0);
+ part(new THREE.CylinderGeometry(.14,.16,.25,12),skin,0,2.12,0);
+ // Head, ears, jaw, nose and facial features.
+ part(new THREE.SphereGeometry(.32,24,20),skin,0,2.48,0);
+ part(new THREE.SphereGeometry(.22,18,14),skin,0,2.34,.045);
+ part(new THREE.SphereGeometry(.065,12,10),skin,0,2.45,.305);
+ for(const x of [-.33,.33])part(new THREE.SphereGeometry(.09,12,10),skin,x,2.47,0);
+ for(const x of [-.12,.12]){
+  part(new THREE.SphereGeometry(.045,12,10),white,x,2.53,.282);
+  part(new THREE.SphereGeometry(.022,10,8),eye,x,2.53,.319);
+  part(new THREE.SphereGeometry(.065,10,8),hair,x,2.62,.27,0,0,x*.7);
+  part(new THREE.BoxGeometry(.12,.035,.045),hair,x,2.69,.26,0,0,x*.18);
+ }
+ // Short, textured hair and a practical cap instead of a featureless head.
+ part(new THREE.SphereGeometry(.325,20,12,0,Math.PI*2,0,Math.PI*.55),hair,0,2.58,-.015);
+ part(new THREE.CylinderGeometry(.29,.31,.18,20),mat(0x3f6548),0,2.78,0);
+ part(new THREE.CylinderGeometry(.43,.43,.055,24),mat(0x3f6548),0,2.69,.08);
+ // Work shirt details: collar, placket, buttons, pockets, seams and rolled cuffs.
+ for(const x of [-.13,.13])part(new THREE.BoxGeometry(.18,.22,.08),shirtLight,x,1.99,.29,0,0,x*.8);
+ part(new THREE.BoxGeometry(.075,.65,.055),shirtLight,0,1.57,.385);
+ for(let y=1.38;y<=1.82;y+=.14)part(new THREE.SphereGeometry(.025,8,6),stitch,0,y,.42);
+ for(const x of [-.23,.23]){
+  part(new THREE.BoxGeometry(.22,.2,.055),shirtLight,x,1.69,.36);
+  part(new THREE.BoxGeometry(.24,.035,.065),stitch,x,1.79,.37);
+  part(new THREE.BoxGeometry(.29,.12,.12),shirt,x*2,1.22,.02,0,0,x*.08);
+ }
+ // Belt and buckle.
+ part(new THREE.CylinderGeometry(.405,.405,.11,24),leather,0,1.04,0);
+ part(new THREE.BoxGeometry(.16,.15,.06),gold,0,1.04,.405);
+ // Separate upper/lower leg pieces and sturdy work boots.
+ const legs=[],arms=[];
+ for(const x of [-.22,.22]){
+  const leg=new THREE.Group();leg.position.set(x,.98,0);g.add(leg);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.155,.47,6,12),trousers);upper.position.y=-.2;upper.castShadow=true;leg.add(upper);
+  const knee=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),trousers);knee.position.y=-.47;leg.add(knee);
+  const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.28,6,10),trousers);lower.position.set(0,-.68,0);leg.add(lower);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.48),boots);boot.position.set(0,-.91,.12);boot.castShadow=true;leg.add(boot);
+  const sole=new THREE.Mesh(new THREE.BoxGeometry(.31,.045,.49),dark);sole.position.set(0,-1.015,.12);leg.add(sole);
+  legs.push(leg);
+ }
+ // Bent, jointed arms with visible hands and rolled sleeves.
+ for(const x of [-.48,.48]){
+  const arm=new THREE.Group();arm.position.set(x,1.92,0);g.add(arm);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.36,6,12),shirt);upper.position.y=-.23;upper.rotation.z=x*.25;upper.castShadow=true;arm.add(upper);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.11,12),shirtLight);cuff.position.set(x*.12,-.48,0);arm.add(cuff);
+  const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.32,6,12),skin);forearm.position.set(x*.16,-.69,.015);forearm.castShadow=true;arm.add(forearm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),skin);hand.position.set(x*.17,-.91,.04);arm.add(hand);
+  arms.push(arm);
+ }
+ g.userData={legs,arms};return g;
+}
 const farmer=person();scene.add(farmer);farmer.position.set(0,0,8);
 const markerMat=new THREE.MeshBasicMaterial({color:0xffdf74});const marker=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,32),markerMat);marker.rotation.x=-Math.PI/2;marker.position.y=.05;scene.add(marker);
 const points=[{id:'shed',name:'Equipment Shed',x:-16,z:-15},{id:'board',name:'Order Board',x:0,z:-18},{id:'field',name:'Wheat Field',x:0,z:24},{id:'home',name:'Farmhouse',x:16,z:-16},{id:'market',name:'Farm Market',x:17,z:18}];
