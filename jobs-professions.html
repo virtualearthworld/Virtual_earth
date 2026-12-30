@@ -313,7 +313,7 @@ function veSyncWorkVitals(){
  const homeAt=Math.min(now,Number(d.homeGenerationUpdatedAt)||now),homeMins=Math.max(0,(now-homeAt)/60000);
  if(homeMins>0&&homes.length){const waterRate=homes.reduce((s,h)=>s+Math.max(0,Number(h.waterPerMinute)||0),0);reserve[6]=Math.min(4000,reserve[6]+waterRate*homeMins);const comfortRate=homes.reduce((s,h)=>s+Math.max(0,Number(h.comfortPerMinute)||0),0);d.comfort=Math.min(700,Math.max(0,Number(d.comfort)||Number(d.strength)||0)+comfortRate*homeMins)}
  d.nutrientReserve=reserve;d.nutrientUpdatedAt=now;d.homeGenerationUpdatedAt=now;
- const comfort=Math.max(0,Number(d.comfort)||0),regenPerMinute=-2+comfort/200+homes.length;
+ const comfort=300+Math.max(0,Number(d.comfort)||0),regenPerMinute=-2+comfort/200+homes.length;
  let stamina=veSettleStaminaVitals(d,now);
  localStorage.setItem(VE_WORK_KEY,JSON.stringify(d));
  return{energy,water:Math.max(0,Number(reserve[6])||0),stamina,hygiene,regenPerMinute,data:d};
