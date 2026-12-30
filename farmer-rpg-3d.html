@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Virtual Earth — 3D Farmer's Day</title>
+<style>
+:root{color-scheme:dark;--panel:#102438eF;--line:#426174;--mint:#8af0c7;--gold:#ffdb8b;--ink:#eef8f5}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8bb5a0;color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;z-index:3;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.panel{background:var(--panel);border:1px solid #ffffff30;box-shadow:0 8px 28px #06152255;backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;pointer-events:auto}
+.brand{font-weight:900;letter-spacing:.4px}.brand small{display:block;color:#c0d6d4;font-weight:500}
+.stats{display:flex;gap:7px;flex-wrap:wrap}.stat{min-width:92px}.stat small{display:block;color:#b9d0d0;font-size:11px}.stat b{font-size:15px}.meter{height:5px;border-radius:9px;background:#ffffff25;margin-top:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--mint);width:80%}
+.mission{position:fixed;z-index:3;top:92px;left:10px;max-width:310px}.mission b{color:var(--gold)}.mission p{margin:4px 0 0}
+.actions{position:fixed;z-index:4;right:12px;bottom:15px;display:flex;flex-direction:column;gap:9px;align-items:stretch}
+button{font:inherit;font-weight:800;border:1px solid #ffffff50;border-radius:12px;padding:12px 16px;background:#12334beF;color:var(--ink);box-shadow:0 5px 18px #06152255;cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}button:disabled{opacity:.4}
+#joystick{position:fixed;z-index:4;left:20px;bottom:24px;width:128px;height:128px;border-radius:50%;background:#10243877;border:2px solid #ffffff65;touch-action:none;display:none}
+#stick{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#a5f3d4d9;border:2px solid white;box-shadow:0 3px 12px #0005}
+#hint{position:fixed;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(440px,50vw);text-align:center}
+#message{color:var(--gold);min-height:20px;margin-top:4px}
+#help{position:fixed;z-index:3;right:10px;top:92px;max-width:235px;color:#d4e4e3;font-size:12px}
+#back{color:var(--mint);text-decoration:none}
+@media(max-width:700px){.hud{flex-direction:column}.stats{max-width:100%}.stat{min-width:75px}.mission{top:135px;max-width:230px;font-size:12px}#help{display:none}#joystick{display:block}#hint{bottom:165px;max-width:45vw;font-size:12px}.actions{bottom:18px;right:12px}.actions button{padding:11px 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+<header class="hud">
+ <div class="panel brand">🌍 VIRTUAL EARTH <small><a id="back" href="jobs-professions.html">← Jobs & Professions</a> · 3D FARM DISTRICT</small></div>
+ <div class="stats">
+  <div class="panel stat"><small>⚡ STAMINA</small><b id="stamina">100</b><div class="meter"><i id="staminaBar"></i></div></div>
+  <div class="panel stat"><small>🍎 CALORIES</small><b id="calories">9,000</b><div class="meter"><i id="caloriesBar"></i></div></div>
+  <div class="panel stat"><small>💧 WATER</small><b id="water">2,000 ml</b><div class="meter"><i id="waterBar"></i></div></div>
+  <div class="panel stat"><small>🧺 HARVEST</small><b id="harvest">0 / 5</b></div>
+ </div>
+</header>
+<section class="panel mission"><b id="missionTitle">MISSION 1 · MORNING PREPARATION</b><p id="missionText">Walk to the equipment shed and collect your tools.</p><div id="message">Use the joystick or WASD to move. Drag the screen to rotate the camera.</div></section>
+<div class="panel" id="help">Move: WASD / arrow keys<br>Camera: drag the screen<br>Interact: E or the button<br>Walk close to the glowing marker.</div>
+<div class="panel" id="hint">Find the equipment shed</div>
+<div id="joystick"><div id="stick"></div></div>
+<div class="actions"><button id="interact" class="primary">Interact · E</button><button id="eat">Eat meal</button><button id="reset">Restart shift</button></div>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9d5);scene.fog=new THREE.Fog(0x9cc9d5,38,105);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf2ff,0x526344,2.1));
+const sun=new THREE.DirectionalLight(0xffefce,2.6);sun.position.set(-22,35,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;scene.add(sun);
+const mat=(color,roughness=.88)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x679b55),pathMat=mat(0xc6b78a),wood=mat(0x855535),roof=mat(0x713f32),cream=mat(0xe2d5b5),dark=mat(0x30404a),leaf=mat(0x397849),gold=mat(0xd4a43d),cropMat=mat(0xc4a43d),metal=mat(0x526b72);
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ground(x,z,w,d,m){const o=box(scene,x,-.22,z,w,.4,d,m);o.receiveShadow=true;return o}
+ground(0,0,120,120,grass);
+ground(0,1,8,.12,pathMat);ground(0,0,8,120,pathMat);ground(0,0,120,8,pathMat);
+ground(-15,0,18,5,pathMat);ground(15,0,18,5,pathMat);
+function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.8,0,w,3.6,d,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.sqrt(w*w+d*d)*.57,2.2,4),roofM);r.rotation.y=Math.PI/4;r.position.y=4.5;r.scale.set(1,.65,1);r.castShadow=true;g.add(r);box(g,0,1.15,d/2+.035,1.15,2.3,.12,dark);box(g,-w*.28,2.1,d/2+.04,.8,.75,.1,mat(0x8fc4d1));box(g,w*.28,2.1,d/2+.04,.8,.75,.1,mat(0x8fc4d1));const sign=box(g,0,3.15,d/2+.1,Math.min(w*.8,6),.42,.15,mat(0xf1d48d));return g}
+building(-16,-15,11,9,wood,roof,'SHED');building(16,-16,12,10,cream,roof,'FARMHOUSE');building(17,18,12,9,mat(0xb46b47),roof,'MARKET');
+const notice=box(scene,0,1.35,-17,2.4,2.7,.35,wood);box(scene,0,2.3,-16.78,1.7,.9,.08,gold);
+const field=box(scene,0,-.05,24,31,.2,22,mat(0x956f32));
+const crops=[];for(let row=0;row<7;row++)for(let col=0;col<13;col++){let x=-14+col*2.3,z=15+row*2.9;const plant=new THREE.Group();plant.position.set(x,0,z);scene.add(plant);for(let k=0;k<3;k++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,1.15,5),mat(0x4e7a37));stem.position.set((k-1)*.16,.58,0);stem.rotation.z=(k-1)*-.22;plant.add(stem);const head=new THREE.Mesh(new THREE.SphereGeometry(.12,7,5),gold);head.scale.set(.7,2.3,.7);head.position.set((k-1)*.16,1.17,0);plant.add(head)}crops.push(plant)}
+function tree(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,2.3,7),wood);trunk.position.y=1.15;trunk.castShadow=true;g.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7,1),leaf);crown.position.y=3.1;crown.castShadow=true;g.add(crown)}
+[[-30,-28],[-28,25],[31,-29],[31,30],[-34,5],[34,5],[-8,39],[8,39],[28,38]].forEach(p=>tree(...p));
+function fence(x,z,w,d){for(let a=-w/2;a<=w/2;a+=2.4){box(scene,x+a,.65,z-d/2,.13,1.3,.13,cream);box(scene,x+a,.65,z+d/2,.13,1.3,.13,cream)}for(let a=-d/2;a<=d/2;a+=2.4){box(scene,x-w/2,.65,z+a,.13,1.3,.13,cream);box(scene,x+w/2,.65,z+a,.13,1.3,.13,cream)}box(scene,x,.8,z-d/2,w, .13,.13,wood);box(scene,x,.8,z+d/2,w,.13,.13,wood)}
+fence(0,24,33,24);
+function tractor(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.95,0,3.5,1.25,2.1,mat(0x3b8a4f));box(g,.25,2,0,1.5,1.1,1.6,mat(0x8ec6d5));box(g,1.3,1.55,0,1.2,.5,1.9,gold);for(const [xx,zz,rr] of [[-1.1,1.1,.65],[-1.1,-1.1,.65],[1.2,1.05,.4],[1.2,-1.05,.4]]){let w=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.35,16),dark);w.rotation.x=Math.PI/2;w.position.set(xx,rr,zz);g.add(w)}}
+tractor(-25,18);
+function person(){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),mat(0x3e8258));body.position.y=1.55;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),mat(0xd49b72));head.position.y=2.45;head.castShadow=true;g.add(head);const hat=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.13,16),gold);hat.position.y=2.78;g.add(hat);const brim=new THREE.Mesh(new THREE.CylinderGeometry(.67,.67,.08,16),gold);brim.position.y=2.68;g.add(brim);for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.72,3,6),dark);leg.position.set(x,.55,0);g.add(leg)}for(const x of [-.62,.62]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.7,3,6),mat(0x3e8258));arm.position.set(x,1.58,0);arm.rotation.z=x*.5;g.add(arm)}return g}
+const farmer=person();scene.add(farmer);farmer.position.set(0,0,8);
+const markerMat=new THREE.MeshBasicMaterial({color:0xffdf74});const marker=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,32),markerMat);marker.rotation.x=-Math.PI/2;marker.position.y=.05;scene.add(marker);
+const points=[{id:'shed',name:'Equipment Shed',x:-16,z:-15},{id:'board',name:'Order Board',x:0,z:-18},{id:'field',name:'Wheat Field',x:0,z:24},{id:'home',name:'Farmhouse',x:16,z:-16},{id:'market',name:'Farm Market',x:17,z:18}];
+const state={mission:0,tools:false,order:false,harvest:0,fed:false,sold:false,stamina:100,calories:9000,water:2000,coins:0,walking:false};
+const keys={};let joy={x:0,y:0},cameraAngle=0,cameraPitch=.28,dragging=false,lastX=0,lastY=0,lastTime=performance.now(),walkTime=0;
+function msg(t){document.getElementById('message').textContent=t}
+function updateUI(){const pct=(v,max)=>Math.max(0,Math.min(100,v/max*100));document.getElementById('stamina').textContent=Math.round(state.stamina);document.getElementById('calories').textContent=Math.round(state.calories).toLocaleString();document.getElementById('water').textContent=Math.round(state.water)+' ml';document.getElementById('harvest').textContent=state.harvest+' / 5';document.getElementById('staminaBar').style.width=pct(state.stamina,100)+'%';document.getElementById('caloriesBar').style.width=pct(state.calories,11000)+'%';document.getElementById('waterBar').style.width=pct(state.water,2500)+'%';const titles=['MISSION 1 · MORNING PREPARATION','MISSION 2 · ACCEPT AN ORDER','MISSION 3 · HARVEST THE CROP','MISSION 4 · TAKE A BREAK','MISSION 5 · SELL YOUR PRODUCE','FARMER SHIFT COMPLETE'];const texts=['Walk to the equipment shed and collect your tools.','Visit the order board and accept the wheat delivery.','Harvest five wheat bundles in the field.','Return to the farmhouse, eat and restore your energy.','Take your harvest to the market and sell the order.','You completed the full farming day!'];document.getElementById('missionTitle').textContent=titles[state.mission];document.getElementById('missionText').textContent=texts[state.mission];document.getElementById('hint').textContent=state.mission===0?'Find the equipment shed':state.mission===1?'Find the order board':state.mission===2?'Harvest the wheat field':state.mission===3?'Return to your farmhouse':state.mission===4?'Deliver crops to the market':'Shift complete';}
+function near(p){return Math.hypot(farmer.position.x-p.x,farmer.position.z-p.z)<5.5}
+function interact(){const p=points.find(near);if(!p){msg('Move closer to the glowing mission marker.');return}if(p.id==='shed'&&state.mission===0){state.tools=true;state.mission=1;msg('Tools collected: hoe, gloves and harvest basket.');}else if(p.id==='board'&&state.mission===1&&state.tools){state.order=true;state.mission=2;msg('Order accepted: deliver five wheat bundles.');}else if(p.id==='field'&&state.mission===2&&state.harvest<5){if(state.stamina<8||state.calories<8||state.water<4){msg('Not enough energy or water. Return home for a meal.');return}state.harvest++;state.stamina-=8;state.calories-=8;state.water-=4;const crop=crops[state.harvest-1];crop.scale.setScalar(.25);crop.visible=false;msg('Harvested bundle '+state.harvest+' of 5.');if(state.harvest===5)state.mission=3;}else if(p.id==='home'&&state.mission===3){eat();}else if(p.id==='market'&&state.mission===4){state.sold=true;state.coins=35;state.mission=5;msg('Crop order sold! +35 demo shift coins.');}else msg('This location is not your next mission yet.');updateUI();setMarker()}
+function eat(){if(state.mission!==3){msg('Your meal break becomes available after harvesting.');return}state.fed=true;state.stamina=Math.min(100,state.stamina+35);state.calories=Math.min(11000,state.calories+1200);state.water=Math.min(2500,state.water+500);state.mission=4;msg('Meal finished. Stamina, calories and water restored.');updateUI();setMarker()}
+function setMarker(){const target=points[Math.min(state.mission,4)];marker.position.set(target.x,.08,target.z)}
+document.getElementById('interact').addEventListener('click',interact);document.getElementById('eat').addEventListener('click',eat);document.getElementById('reset').addEventListener('click',()=>{Object.assign(state,{mission:0,tools:false,order:false,harvest:0,fed:false,sold:false,stamina:100,calories:9000,water:2000,coins:0});crops.forEach(c=>{c.visible=true;c.scale.setScalar(1)});farmer.position.set(0,0,8);msg('A new farming day begins.');updateUI();setMarker()});
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joystick=document.getElementById('joystick'),stick=document.getElementById('stick');function joyMove(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=42,k=Math.min(1,max/(len||1));joy.x=dx*k/max;joy.y=dy*k/max;stick.style.transform='translate('+joy.x*42+'px,'+joy.y*42+'px)'}joystick.addEventListener('pointerdown',e=>{joystick.setPointerCapture(e.pointerId);joyMove(e)});joystick.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});function joyEnd(){joy={x:0,y:0};stick.style.transform=''}joystick.addEventListener('pointerup',joyEnd);joystick.addEventListener('pointercancel',joyEnd);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<155&&e.clientY>innerHeight-170)return;dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;cameraAngle-=(e.clientX-lastX)*.006;cameraPitch=Math.max(.12,Math.min(.55,cameraPitch+(e.clientY-lastY)*.002));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;let forward=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-joy.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;const len=Math.hypot(forward,side);state.walking=len>.12;if(state.walking){forward/=Math.max(1,len);side/=Math.max(1,len);const fx=-Math.sin(cameraAngle),fz=-Math.cos(cameraAngle),rx=Math.cos(cameraAngle),rz=-Math.sin(cameraAngle);const dx=(fx*forward+rx*side)*7.5*dt,dz=(fz*forward+rz*side)*7.5*dt;farmer.position.x=Math.max(-43,Math.min(43,farmer.position.x+dx));farmer.position.z=Math.max(-43,Math.min(43,farmer.position.z+dz));farmer.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;farmer.position.y=Math.abs(Math.sin(walkTime))*.06;state.stamina=Math.max(0,state.stamina-dt*.22)}else farmer.position.y=0;const target=new THREE.Vector3(farmer.position.x,1.4,farmer.position.z);const distance=10;const desired=new THREE.Vector3(target.x+Math.sin(cameraAngle)*distance, target.y+4+cameraPitch*8,target.z+Math.cos(cameraAngle)*distance);camera.position.lerp(desired,.12);camera.lookAt(target);marker.rotation.z+=dt*.7;marker.scale.setScalar(1+Math.sin(now*.003)*.07);const nearest=points.find(near);document.getElementById('interact').disabled=!nearest||state.mission===5;renderer.render(scene,camera);if(Math.floor(now/500)!==Math.floor((now-dt*1000)/500))updateUI()}
+setMarker();updateUI();requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
