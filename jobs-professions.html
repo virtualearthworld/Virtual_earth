@@ -321,7 +321,7 @@ function veSyncWorkVitals(){
 function veRenderWorkVitals(message){
  const v=veSyncWorkVitals();
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
- set("workCalories",Math.floor(v.energy).toLocaleString()+" kcal");set("workWater",Math.floor(v.water).toLocaleString()+" ml");set("workStamina",Math.floor(v.stamina)+"/"+VE_WORK_MAX_STAMINA);set("workHygiene",Math.floor(v.hygiene)+"/1,000");set("workStaminaRecovery","+"+v.regenPerMinute.toFixed(2)+" stamina/hour");
+ set("workCalories",Math.floor(v.energy).toLocaleString()+" kcal");set("workWater",Math.floor(v.water).toLocaleString()+" ml");set("workStamina",Math.floor(v.stamina)+"/"+VE_WORK_MAX_STAMINA);set("workHygiene",Math.floor(v.hygiene)+"/1,000");set("workStaminaRecovery",(v.regenPerMinute>=0?"Gains +":"Loses ")+Math.abs(v.regenPerMinute).toFixed(2)+" stamina/hour");
  const status=document.getElementById("workVitalsStatus");if(status)status.textContent=message||"Your work readiness is connected to My Character. Physical work uses more resources; stamina recovers over time.";
 }
 function veRoleEnergyClass(prefix){
