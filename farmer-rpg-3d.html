@@ -129,6 +129,43 @@ const notice=box(scene,0,1.35,-17,2.4,2.7,.35,wood);box(scene,0,2.3,-16.78,1.7,.
 const field=box(scene,0,-.05,24,31,.2,22,fieldSurface);field.material=fieldSurface;
 const crops=[];const wheatStem=mat(0x68883d),wheatLeaf=new THREE.MeshStandardMaterial({color:0x7fa64b,roughness:.95,side:THREE.DoubleSide}),wheatGrain=new THREE.MeshStandardMaterial({color:0xd9b65c,roughness:.82});
 for(let row=0;row<7;row++)for(let col=0;col<13;col++){let x=-14+col*2.3,z=15+row*2.9;const plant=new THREE.Group();plant.position.set(x,0,z);plant.userData.windPhase=x*.31+z*.17;plant.userData.windAmount=.018+((row+col)%4)*.004;scene.add(plant);for(let k=0;k<3;k++){const sway=(k-1)*.13;const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.035,1.22,7),wheatStem);stem.position.set(sway,.61,(k-1)*.07);stem.rotation.z=(k-1)*-.09;plant.add(stem);for(let side of [-1,1]){const leafMesh=new THREE.Mesh(new THREE.ConeGeometry(.085,.78,5),wheatLeaf);leafMesh.position.set(sway+side*.15,.43+((k+side)%2)*.12,(k-1)*.07);leafMesh.rotation.z=side*.95;leafMesh.rotation.x=.25*side;plant.add(leafMesh)}const head=new THREE.Group();head.position.set(sway*1.4,1.12,(k-1)*.07);head.rotation.z=(k-1)*-.12;plant.add(head);const rachis=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,6),wheatGrain);head.add(rachis);for(let grain=0;grain<7;grain++){const bead=new THREE.Mesh(new THREE.SphereGeometry(.055,7,6),wheatGrain);bead.scale.set(.8,1.35,.8);bead.position.set((grain%2?-.055:.055),.2-grain*.055,0);head.add(bead)}}crops.push(plant)}
+// Subtle raised planting ridges make the field read as cultivated soil between wheat rows.
+const furrowMat=mat(0x624523,1);
+for(let row=0;row<8;row++){
+ const ridge=box(scene,-14.2+row*3.9,.062,24,.075,.018,19,furrowMat);
+ ridge.castShadow=false;
+}
+// Small clumps of mixed meadow grass soften the hard edges of the farmyard.
+const meadowMats=[mat(0x78934b,1),mat(0x9aab5b,1),mat(0x536f3d,1)];
+const grassBladeGeo=new THREE.ConeGeometry(.075,.58,5);
+let meadowSeed=8241;
+const meadowRand=()=>{meadowSeed=(meadowSeed*1664525+1013904223)>>>0;return meadowSeed/4294967296};
+for(let i=0;i<115;i++){
+ const x=-39+meadowRand()*78,z=-39+meadowRand()*78;
+ if(Math.abs(x)<5.2||Math.abs(z)<4.8)continue;
+ if(x>-16&&x<16&&z>12&&z<36)continue;
+ if(x>-23&&x<-9&&z>-22&&z<-9)continue;
+ if(x>9&&x<24&&z>-23&&z<-9)continue;
+ if(x>10&&x<24&&z>12&&z<25)continue;
+ const tuft=new THREE.Group();tuft.position.set(x,0,z);scene.add(tuft);
+ for(let b=0;b<3;b++){
+  const blade=new THREE.Mesh(grassBladeGeo,meadowMats[(i+b)%meadowMats.length]);
+  blade.position.set((b-1)*.09,.25,((i+b)%2)*.07);
+  blade.rotation.z=(b-1)*.32;blade.rotation.x=(b-1)*.12;
+  tuft.add(blade);
+ }
+}
+// A few scattered field stones add scale and break up the uniform ground.
+const stoneMats=[mat(0x8c897a,1),mat(0xa49b85,1),mat(0x6f756c,1)];
+for(let i=0;i<38;i++){
+ const x=-37+meadowRand()*74,z=-37+meadowRand()*74;
+ if(Math.abs(x)<5.5||Math.abs(z)<4.5)continue;
+ if(x>-16&&x<16&&z>12&&z<36)continue;
+ if(x>-23&&x<-9&&z>-23&&z<-9)continue;
+ const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.16+meadowRand()*.2,0),stoneMats[i%3]);
+ stone.position.set(x,.08,z);stone.scale.set(1.4,.55,1);stone.rotation.y=meadowRand()*Math.PI;
+ stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+}
 const windTrees=[];
 const canopyMats=[mat(0x315f36,.98),mat(0x3d7540,.98),mat(0x527f43,.98),mat(0x6b8b4b,.98)];
 function tree(x,z,variant=0){
@@ -148,6 +185,14 @@ function tree(x,z,variant=0){
 [[-30,-28],[-28,25],[31,-29],[31,30],[-34,5],[34,5],[-8,39],[8,39],[28,38]].forEach((p,i)=>tree(p[0],p[1],i));
 function fence(x,z,w,d){for(let a=-w/2;a<=w/2;a+=2.4){box(scene,x+a,.65,z-d/2,.13,1.3,.13,cream);box(scene,x+a,.65,z+d/2,.13,1.3,.13,cream)}for(let a=-d/2;a<=d/2;a+=2.4){box(scene,x-w/2,.65,z+a,.13,1.3,.13,cream);box(scene,x+w/2,.65,z+a,.13,1.3,.13,cream)}box(scene,x,.8,z-d/2,w, .13,.13,wood);box(scene,x,.8,z+d/2,w,.13,.13,wood)}
 fence(0,24,33,24);
+// Complete the field enclosure with lower rails and side rails for a more finished timber fence.
+for(const z of [12,36]){
+ box(scene,0,.38,z,33,.12,.14,wood);
+}
+for(const x of [-16.5,16.5]){
+ box(scene,x,.38,24,.14,.12,24,wood);
+ box(scene,x,1.02,24,.14,.12,24,wood);
+}
 // Additional farm dressing: stacked hay bales, barrels, crates, water trough and field-side props.
 function cylinder(x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 function crate(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.48,0,1,.96,1,wood);for(let y=.2;y<.9;y+=.32){box(g,0,y,.53,1,.07,.06,gold);box(g,.53,y,0,.06,.07,1,gold)}}
