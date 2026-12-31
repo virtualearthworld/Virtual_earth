@@ -71,9 +71,9 @@ async function main(){
   assert.equal(await page.locator("h1").first().textContent(),"Restaurant Business");
   // Reproduce the user's actual route: Business & Commerce -> business dashboard -> browser Back.
   await page.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
-  await page.getByRole("link",{name:/Construction Demo House/}).click();
+  await page.getByRole("link",{name:/Construction & Property/}).click();
   await page.waitForURL(/industry-business\.html/);
-  assert.equal(new URL(page.url()).searchParams.get("business"),"Construction Demo House");
+  assert.equal(new URL(page.url()).searchParams.get("business"),"Construction & Property");
   await page.goBack();
   await page.waitForURL(/category\.html/);
   assert.equal(new URL(page.url()).searchParams.get("subcategory"),"business","Browser Back did not return to Business & Commerce");
