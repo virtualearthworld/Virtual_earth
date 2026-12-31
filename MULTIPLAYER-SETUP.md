@@ -23,7 +23,7 @@ The multiplayer foundation is installed, but it will remain in setup-required mo
 - Realtime refresh of player presence.
 
 ## Important current limitations
-This is the first multiplayer infrastructure stage, not yet a fully server-authoritative economy. Existing gameplay pages still contain local browser logic. Marketplace purchases, wallet changes, employee payroll, orders, inventory transfers, stock trading and other valuable actions must be moved to protected database functions before they can be safely shared between players. Do not treat localStorage values as trusted server balances. The setup cannot become live until the Supabase project is configured and its SQL has been applied.
+This is the first multiplayer infrastructure stage, not yet a fully server-authoritative economy. A GitHub Actions smoke test now checks all root game pages for the shared client scripts, validates JavaScript syntax and checks the backend schema tables on every push. Existing gameplay pages still contain local browser logic. Marketplace purchases, wallet changes, employee payroll, orders, inventory transfers, stock trading and other valuable actions must be moved to protected database functions before they can be safely shared between players. Do not treat localStorage values as trusted server balances. The setup cannot become live until the Supabase project is configured and its SQL has been applied.
 
 ## Security
 The browser only uses the Supabase anon/public key. Row-level security keeps player saves private and limits write access to each player's own profile, presence and business records. Do not expose service-role credentials.
