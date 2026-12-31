@@ -29,7 +29,7 @@ function navigate(section,label){
  location.href=url.href;
 }
 function isControl(target){return !!target.closest("button,a,input,textarea,select,option,label,[contenteditable='true'],[data-no-folder]");}
-const selector=".item,.stat,.ledger-row,.order,[data-folder],.panel";
+const selector=".item,.card,.stat,.ledger-row,.order,[data-folder],.panel";
 function eligible(el){
  if(!el||el.closest(".tabs"))return false;
  if(el.matches(".panel")&&!el.querySelector("h2,h3,[data-folder]"))return false;
