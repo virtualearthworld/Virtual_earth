@@ -31,7 +31,7 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
-if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🍽️","Restaurant Business","Move between the kitchen and serving counter, prepare the correct meal, and serve the customer."],["🚕","Transportation & Taxi Business","Pick up a passenger, choose the requested destination, and complete the ride."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
+if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🍽️","Restaurant Business","Open the Restaurant Business dashboard to manage customer orders, buy ingredients, fulfil deliveries, hire staff, and track business finances."],["🚕","Transportation & Taxi Business","Pick up a passenger, choose the requested destination, and complete the ride."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
 item.items.push(["⛏️","Mining Business","Operate a virtual mining company: extract copper, gold, silver and iron ore, then send iron ore for steel production."]);
 item.items.push(["⚙️","Resource Economy","Mine raw ores, manufacture steel and copper ingots, and supply construction projects from shared inventory."],["🏢","Business Operations","Hire employees, manage payroll and operating costs, and complete business contracts."]);
 const businessCategories=[
@@ -59,33 +59,33 @@ const businessCategories=[
 ];
 item.items.push(...businessCategories);
 }const businessOpeningFees={
-"Construction & Property":10000,
-"Restaurants, Food & Hospitality":20000,
-"Transportation & Automotive":20000,
-"Retail & Shopping":20000,
-"Agriculture & Farming":20000,
-"Manufacturing & Industrial":20000,
-"Banking, Finance & Insurance":20000,
-"Healthcare & Medical":20000,
-"Beauty, Personal Care & Wellness":20000,
-"Education & Training":20000,
-"Technology & Digital Businesses":20000,
-"Media, Marketing & Entertainment":20000,
-"Professional & Consulting Services":20000,
-"Cleaning, Maintenance & Home Services":20000,
-"Travel, Tourism & Recreation":20000,
-"Sports & Fitness":20000,
-"Energy, Utilities & Natural Resources":20000,
-"Mining Business":20000,
-"Events, Weddings & Creative Services":20000,
-"Personal, Family & Community Services":20000,
-"Wholesale, Distribution & Trading":20000,
-"Other Specialized Businesses":20000
+"Construction & Property":4000,
+"Restaurants, Food & Hospitality":4000,
+"Transportation & Automotive":4000,
+"Retail & Shopping":4000,
+"Agriculture & Farming":4000,
+"Manufacturing & Industrial":4000,
+"Banking, Finance & Insurance":4000,
+"Healthcare & Medical":4000,
+"Beauty, Personal Care & Wellness":4000,
+"Education & Training":4000,
+"Technology & Digital Businesses":4000,
+"Media, Marketing & Entertainment":4000,
+"Professional & Consulting Services":4000,
+"Cleaning, Maintenance & Home Services":4000,
+"Travel, Tourism & Recreation":4000,
+"Sports & Fitness":4000,
+"Energy, Utilities & Natural Resources":4000,
+"Mining Business":4000,
+"Events, Weddings & Creative Services":4000,
+"Personal, Family & Community Services":4000,
+"Wholesale, Distribution & Trading":4000,
+"Other Specialized Businesses":4000,
 };
 const coreBusinessFees={
-"Construction Demo House":10000,
-"Restaurant Business":20000,
-"Transportation & Taxi Business":20000
+"Construction Demo House":4000,
+"Restaurant Business":4000,
+"Transportation & Taxi Business":4000
 };
 function readBusinessWallet(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,bankCoins:0,transactions:[]}}catch{return{coins:0,bankCoins:0,transactions:[]}}}
 function businessIsOwned(p,id){return Array.isArray(p.ownedBusinesses)&&p.ownedBusinesses.includes(id)}
@@ -104,7 +104,7 @@ function purchaseBusiness(id,name,fee){
  alert(name+" is now open! "+fee.toLocaleString()+" coins have been deducted from your wallet.");
  return true;
 }
-item.items.forEach(x=>{const isConstruction=key==="work"&&subcategory==="business"&&x[1]==="Construction Demo House";const isRestaurant=key==="work"&&subcategory==="business"&&x[1]==="Restaurant Business";const isTaxi=key==="work"&&subcategory==="business"&&x[1]==="Transportation & Taxi Business";const isPointMarket=key==="work"&&subcategory==="business"&&x[1]==="Business Points Marketplace";const isResourceEconomy=key==="work"&&subcategory==="business"&&x[1]==="Resource Economy";const isOperations=key==="work"&&subcategory==="business"&&x[1]==="Business Operations";const isHostBank=key==="work"&&subcategory==="banking"&&x[1]==="Host Bank";const isPrivateBank=key==="work"&&subcategory==="banking"&&x[1]==="Private Bank";const isIndustry=key==="work"&&subcategory==="business"&&!isConstruction&&!isRestaurant&&!isTaxi&&!isPointMarket&&!isResourceEconomy&&!isOperations;const isCoreBusiness=isConstruction||isRestaurant||isTaxi;const businessId=isIndustry?"industry:"+x[1]:"core:"+x[1];const openingFee=isIndustry?(businessOpeningFees[x[1]]||50000):(coreBusinessFees[x[1]]||0);const isBusiness=(key==="work"&&!subcategory&&x[1]==="Business & Commerce");const isInvestments=(key==="work"&&!subcategory&&x[1]==="Investment");const isClips=key==="entertainment"&&x[1]==="Short Clips";const isGames=key==="entertainment"&&x[1]==="Games & Challenges";const isImmersive=key==="explore"&&x[1]==="Immersive Experiences";const isJobs=key==="work"&&!subcategory&&x[1]==="Jobs & Professions";const isLearnAcademy=key==="learn"&&x[1]==="Business Licences & Skills Academy";const isCarpentryLearning=key==="learn"&&x[1]==="Carpentry Learning";const isHomes=key==="daily"&&x[1]==="Homes & Housing";const isFoodShopping=key==="daily"&&x[1]==="Food & Shopping";const isHealthCommunity=key==="daily"&&x[1]==="Health & Community Care";if(isOperations)return;const linked=isInvestments||isJobs||isLearnAcademy||isCarpentryLearning||isHomes||isFoodShopping||isHealthCommunity||isConstruction||isRestaurant||isTaxi||isPointMarket||isResourceEconomy||isOperations||isIndustry||isBusiness||isClips||isGames||isImmersive||isHostBank||isPrivateBank;const card=linked?document.createElement("a"):document.createElement("article");card.className="tile";if(linked){card.href=isInvestments?"investment.html":isCarpentryLearning?"carpentry-learning.html":isHostBank?"host-bank.html":isPrivateBank?"private-bank.html":isJobs?"jobs-professions.html":isLearnAcademy?"learn-business-skills.html":isHomes?"daily-homes.html":isFoodShopping?"daily-shopping.html":isHealthCommunity?"health-community.html":isConstruction?"construction-demo.html?v=6":isRestaurant?"restaurant-business.html":isTaxi?"transportation-taxi.html":isPointMarket?"business-points-marketplace.html":isResourceEconomy?"resource-economy.html":isOperations?"business-operations.html":isIndustry?"business-simulation.html?business="+encodeURIComponent(x[1]):isBusiness?"category.html?category=work&subcategory=business":isImmersive?"immersive-capture.html":isClips?"short-clips.html":"games.html?v=3";card.style.display="block";card.style.textDecoration="none";card.style.color="var(--text)";card.innerHTML='<div class="icon">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><div style="margin-top:14px;color:var(--accent);font-weight:800">'+(isInvestments?"Open Investment Portfolio →":isCarpentryLearning?"Open Carpentry Lessons →":isHostBank?"Open Host Bank →":isPrivateBank?"Open Private Bank →":isJobs?"Browse jobs & complete work tasks →":isLearnAcademy?"Open Business Skills Academy →":isHomes?"Browse homes for sale →":isFoodShopping?"Open grocery & clothing shop →":isHealthCommunity?"Open Health & Community Centre →":isConstruction?"Open Construction Demo →":isRestaurant?"Open Restaurant Simulation →":isTaxi?"Open Transportation Simulation →":isPointMarket?"Open Business Points Marketplace →":isResourceEconomy?"Open Resource Economy →":isOperations?"Manage Business Operations →":isIndustry?"Start Business Simulation →":isBusiness?"Explore business activities →":isImmersive?"Open Immersive Experiences →":isClips?"Open Short Clips →":"Open Games →")+"</div>"}else{card.innerHTML='<div class="icon">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p>'}if(isIndustry||isCoreBusiness){
+item.items.forEach(x=>{const isConstruction=key==="work"&&subcategory==="business"&&x[1]==="Construction Demo House";const isRestaurant=key==="work"&&subcategory==="business"&&x[1]==="Restaurant Business";const isTaxi=key==="work"&&subcategory==="business"&&x[1]==="Transportation & Taxi Business";const isPointMarket=key==="work"&&subcategory==="business"&&x[1]==="Business Points Marketplace";const isResourceEconomy=key==="work"&&subcategory==="business"&&x[1]==="Resource Economy";const isOperations=key==="work"&&subcategory==="business"&&x[1]==="Business Operations";const isHostBank=key==="work"&&subcategory==="banking"&&x[1]==="Host Bank";const isPrivateBank=key==="work"&&subcategory==="banking"&&x[1]==="Private Bank";const isIndustry=key==="work"&&subcategory==="business"&&!isConstruction&&!isRestaurant&&!isTaxi&&!isPointMarket&&!isResourceEconomy&&!isOperations;const isCoreBusiness=isConstruction||isRestaurant||isTaxi;const businessId=isIndustry?"industry:"+x[1]:"core:"+x[1];const openingFee=isIndustry?(businessOpeningFees[x[1]]||50000):(coreBusinessFees[x[1]]||0);const isBusiness=(key==="work"&&!subcategory&&x[1]==="Business & Commerce");const isInvestments=(key==="work"&&!subcategory&&x[1]==="Investment");const isClips=key==="entertainment"&&x[1]==="Short Clips";const isGames=key==="entertainment"&&x[1]==="Games & Challenges";const isImmersive=key==="explore"&&x[1]==="Immersive Experiences";const isJobs=key==="work"&&!subcategory&&x[1]==="Jobs & Professions";const isLearnAcademy=key==="learn"&&x[1]==="Business Licences & Skills Academy";const isCarpentryLearning=key==="learn"&&x[1]==="Carpentry Learning";const isHomes=key==="daily"&&x[1]==="Homes & Housing";const isFoodShopping=key==="daily"&&x[1]==="Food & Shopping";const isHealthCommunity=key==="daily"&&x[1]==="Health & Community Care";if(isOperations)return;const linked=isInvestments||isJobs||isLearnAcademy||isCarpentryLearning||isHomes||isFoodShopping||isHealthCommunity||isConstruction||isRestaurant||isTaxi||isPointMarket||isResourceEconomy||isOperations||isIndustry||isBusiness||isClips||isGames||isImmersive||isHostBank||isPrivateBank;const card=linked?document.createElement("a"):document.createElement("article");card.className="tile";if(linked){card.href=isInvestments?"investment.html":isCarpentryLearning?"carpentry-learning.html":isHostBank?"host-bank.html":isPrivateBank?"private-bank.html":isJobs?"jobs-professions.html":isLearnAcademy?"learn-business-skills.html":isHomes?"daily-homes.html":isFoodShopping?"daily-shopping.html":isHealthCommunity?"health-community.html":isConstruction?"construction-demo.html?v=6":isRestaurant?"restaurant-business.html":isTaxi?"transportation-taxi.html":isPointMarket?"business-points-marketplace.html":isResourceEconomy?"resource-economy.html":isOperations?"business-operations.html":isIndustry?"business-simulation.html?business="+encodeURIComponent(x[1]):isBusiness?"category.html?category=work&subcategory=business":isImmersive?"immersive-capture.html":isClips?"short-clips.html":"games.html?v=3";card.style.display="block";card.style.textDecoration="none";card.style.color="var(--text)";card.innerHTML='<div class="icon">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p><div style="margin-top:14px;color:var(--accent);font-weight:800">'+(isInvestments?"Open Investment Portfolio →":isCarpentryLearning?"Open Carpentry Lessons →":isHostBank?"Open Host Bank →":isPrivateBank?"Open Private Bank →":isJobs?"Browse jobs & complete work tasks →":isLearnAcademy?"Open Business Skills Academy →":isHomes?"Browse homes for sale →":isFoodShopping?"Open grocery & clothing shop →":isHealthCommunity?"Open Health & Community Centre →":isConstruction?"Open Construction Demo →":isRestaurant?"Open Restaurant Business Dashboard →":isTaxi?"Open Transportation Simulation →":isPointMarket?"Open Business Points Marketplace →":isResourceEconomy?"Open Resource Economy →":isOperations?"Manage Business Operations →":isIndustry?"Start Business Simulation →":isBusiness?"Explore business activities →":isImmersive?"Open Immersive Experiences →":isClips?"Open Short Clips →":"Open Games →")+"</div>"}else{card.innerHTML='<div class="icon">'+x[0]+'</div><h3>'+x[1]+'</h3><p>'+x[2]+'</p>'}if(isIndustry||isCoreBusiness){
  const wallet=readBusinessWallet(),owned=businessIsOwned(wallet,businessId);
  card.insertAdjacentHTML("beforeend",'<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--gold);font-weight:800">'+(owned?'✓ BUSINESS OPEN':'Opening fee: '+openingFee.toLocaleString()+' Virtual Earth Coins')+'</div><div style="color:var(--muted);font-size:.88rem;margin-top:4px">'+(owned?'Already purchased — enter your business.':'One-time fee. Pocket and bank coins can both be used.')+'</div>');
  card.addEventListener("click",event=>{event.preventDefault();if(purchaseBusiness(businessId,x[1],openingFee)){location.href=card.href;}});
