@@ -2,9 +2,10 @@
 const params=new URLSearchParams(location.search),name=location.pathname.toLowerCase().includes("restaurant-business")?"Restaurant Business":(params.get("business")||"Business");
 const sectionMap=[["assets","Assets & Resources"],["fleet","Fleet & Vehicles"],["work","Work & Requests"],["work","Customer Orders"],["inbox","Inbox"],["operations","Operations & Team"],["finance","Finance & Insights"],["insights","Market & Insights"],["reputation","Performance & Reputation"]];
 const clean=s=>(s||"").replace(/[\s·•]+/g," ").trim();
+function labelFor(el){if(el.classList.contains("ledger-row"))return clean(el.querySelector("span")?.textContent||el.textContent).slice(0,110);if(el.classList.contains("stat"))return clean(el.querySelector("small")?.textContent||el.textContent).slice(0,110);return clean(el.querySelector("h3,h2")?.textContent||el.querySelector("strong")?.textContent||el.textContent).slice(0,110)}
 function inferSection(el){
  const explicit=el.closest("#finance")?"finance":el.closest("#messages")?"inbox":el.closest("#orders")?"work":el.closest("#operations")?"operations":el.closest("#performance")?"reputation":"";
- const text=clean(el.querySelector("h3,h2,strong")?.textContent||el.textContent).toLowerCase();
+ const text=labelFor(el).toLowerCase();
  if(explicit)return explicit;
  if(/cash|revenue|transaction|ledger|business account|payroll|expense|financial|funds|points/.test(text))return "finance";
  if(/message|inbox|customer.*partner/.test(text))return "inbox";
@@ -16,7 +17,7 @@ function inferSection(el){
  return "work";
 }
 function openDetail(el){
- const label=clean(el.querySelector("h3,h2,strong")?.textContent||el.textContent).slice(0,110)||"Business details";
+ const label=labelFor(el)||"Business details";
  const section=inferSection(el);
  location.href="business-section.html?business="+encodeURIComponent(name)+"&section="+section+"&item="+encodeURIComponent(label);
 }
@@ -36,7 +37,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.querySelectorAll(".item,.stat,.ledger-row,.order").forEach(el=>{
   if(el.querySelector("button")&&el.classList.contains("order"))return;
   el.classList.add("ve-clickable");el.setAttribute("role","link");el.setAttribute("tabindex","0");
-  el.setAttribute("aria-label","Open details: "+clean(el.querySelector("h3,h2,strong")?.textContent||el.textContent).slice(0,90));
+  el.setAttribute("aria-label","Open details: "+labelFor(el).slice(0,90));
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(el)}});
  });
 });
