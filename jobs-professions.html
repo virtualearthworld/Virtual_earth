@@ -1164,54 +1164,59 @@ document.getElementById("completePanel").classList.remove("hidden");puzzleSolved
 }
 }
 function showCarpentryWork(){
-const stage=carpentryStages[carpentryStage];carpentryTaps=0;
+const stage=carpentryStages[carpentryStage];
+const list=document.getElementById("carpentryChoices");list.innerHTML="";
 document.getElementById("carpentryStageTitle").textContent="Stage "+(carpentryStage+1)+" · "+stage.title;
-document.getElementById("carpentryStagePrompt").textContent="Tap the work button 10 times. Watch the worker perform the task.";
+document.getElementById("carpentryStagePrompt").textContent="Choose the correct workshop action. Your choices will change the stool being built.";
 document.getElementById("carpentryMentor").textContent="👷 Master Alex · Workshop Mentor";
 document.getElementById("carpentryStory").textContent=stage.description;
-document.getElementById("carpentrySceneCaption").textContent=stage.caption;
 document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
-const list=document.getElementById("carpentryChoices");list.innerHTML="";
-const work=document.createElement("div");work.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;align-items:stretch";
-const worker=document.createElement("div");worker.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:linear-gradient(145deg,#23465c,#11273a);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;text-align:center";
-worker.innerHTML='<div style="font-size:3.4rem;animation:carpentryWorkerBob .8s ease-in-out infinite alternate">👷</div><div style="font-size:2.2rem;margin:8px 0;animation:carpentryToolMove .55s ease-in-out infinite alternate">'+stage.scene+'</div><strong>Worker in action</strong><small style="color:#bdd1e2">The workshop animation follows your taps</small>';
-const control=document.createElement("div");control.style.cssText="border:1px solid #41617a;border-radius:16px;padding:14px;background:#102238;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px";
-control.innerHTML='<div style="font-weight:850;color:#77e2c1">WORK PROGRESS</div><div id="carpentryTapCount" style="font-size:2rem;font-weight:900">0 / 10</div><div style="width:100%;height:12px;border-radius:99px;background:#29445c;overflow:hidden"><div id="carpentryTapBar" style="height:100%;width:0;background:linear-gradient(90deg,#77e2c1,#ffd27a);transition:width .15s"></div></div><button id="carpentryTapButton" type="button" style="border:0;border-radius:14px;background:#77e2c1;color:#08231c;font-weight:900;font-size:1.1rem;padding:15px 20px;width:100%;cursor:pointer">TAP TO WORK · '+stage.action+'</button><small style="color:#bdd1e2">10 taps to complete this stage</small>';
-list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML("carpenter",10,stage.title,5));
-work.append(worker,control);list.appendChild(work);
-document.getElementById("carpentryFeedback").textContent="Tap the button 10 times. Each tap moves the worker's task forward.";
-document.getElementById("carpentryTapButton").addEventListener("click",()=>{
-if(carpentryTaps>=10)return;carpentryTaps++;
-document.getElementById("carpentryTapCount").textContent=carpentryTaps+" / 10";
-document.getElementById("carpentryTapBar").style.width=(carpentryTaps*10)+"%";
-document.getElementById("carpentrySceneCaption").textContent=stage.caption+" · "+carpentryTaps+" of 10 work actions";
-document.getElementById("carpentryFeedback").textContent=carpentryTaps===10?"✓ Stage complete! Choose the next unlocked stage.":"Good work! "+(10-carpentryTaps)+" more taps to finish this stage.";
-if(carpentryTaps===10){
+const model=document.createElement("div");model.style.cssText="width:100%;padding:14px;border:1px solid #41617a;border-radius:16px;background:linear-gradient(145deg,#19394d,#0c1e2d);text-align:center";
+const progress=carpentryStage;
+model.innerHTML='<div style="color:#77e2c1;font-size:.72rem;font-weight:900;letter-spacing:1px">INTERACTIVE STOOL BUILD</div><svg viewBox="0 0 420 190" role="img" aria-label="Stool assembly model updates as the carpenter completes each stage" style="width:100%;max-width:500px;height:auto"><path d="M20 160H400" stroke="#6d8b9a" stroke-width="4"/><rect x="145" y="55" width="130" height="18" rx="4" fill="'+(progress>=2?'#c58a4a':'#718797')+'" stroke="#f3d49b" stroke-width="2"/><path d="M158 74L145 150M262 74L275 150M178 74L183 150M242 74L237 150" stroke="'+(progress>=2?'#d49a58':'#718797')+'" stroke-width="11" stroke-linecap="round"/><path d="M145 112H275" stroke="'+(progress>=2?'#f2ca83':'#718797')+'" stroke-width="8"/>'+(progress>=3?'<path d="M132 42Q210 8 288 42L278 55H142Z" fill="#77e2c1" opacity=".7"/>':'')+(progress>=4?'<path d="M290 95l18 18 34-40" fill="none" stroke="#77e2c1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</svg><strong style="display:block">'+(["Raw timber","Marked timber","Stool assembled","Stool packaged","Customer hand-off"][progress])+'</strong><small style="color:#bdd1e2">Each correct choice advances the model</small>';
+list.appendChild(model);
+const choices=[
+[["Tape measure and pencil","📏",true],["Paint roller","🖌️"],["Pipe wrench","🔧"]],
+[["Cut to the marked length","🪚",true],["Wrap for delivery","📦"],["Mix wall paint","🎨"]],
+[["Join the legs and seat","🪑",true],["Load the delivery van","🚚"],["Sand the floor","🧽"]],
+[["Protect and wrap the stool","📦",true],["Measure a new board","📐"],["Install a window","🪟"]],
+[["Hand the order to the customer","🤝",true],["Cut another board","🪚"],["Mix paint","🪣"]]
+][carpentryStage];
+const tray=document.createElement("div");tray.className="visual-piece-tray";
+choices.forEach(([label,icon,correct])=>{
+const b=document.createElement("button");b.type="button";b.className="visual-piece";b.innerHTML='<span class="piece-art">'+icon+'</span><strong>'+label+'</strong><small>CHOOSE ACTION</small>';
+b.addEventListener("click",()=>{
+if(!correct){b.disabled=true;document.getElementById("carpentryFeedback").textContent="Not the right action for this stage. Try another choice.";return}
 carpentryDone[carpentryStage]=true;
-document.getElementById("carpentryTapButton").disabled=true;
-document.getElementById("carpentryTapButton").textContent="✓ STAGE COMPLETED";
+document.getElementById("carpentrySceneCaption").textContent=stage.caption+" · Stage completed";
 document.getElementById("carpentryProgress").textContent=carpentryDone.filter(Boolean).length+" / 5 STAGES";
+document.getElementById("carpentryFeedback").textContent="✓ Correct! The stool model has advanced.";
+tray.querySelectorAll("button").forEach(x=>x.disabled=true);
+const next=document.createElement("button");next.type="button";next.className="primary";next.style.cssText="width:100%;margin-top:12px";
 if(carpentryDone.every(Boolean)){
-list.innerHTML="";
+next.textContent="✓ FINISH JOB & EARN COINS";
+next.addEventListener("click",()=>{
 document.getElementById("carpentryStageTitle").textContent="🎉 Customer order completed!";
-document.getElementById("carpentryStagePrompt").textContent="All five stages are finished. Your stool has been built, packaged and delivered.";
+document.getElementById("carpentryStagePrompt").textContent="All five stages are complete. Your stool has been built, packaged and delivered.";
 document.getElementById("carpentryMentor").textContent="👷 Master Alex: Fantastic work, apprentice!";
 document.getElementById("carpentryStory").textContent="The customer is happy with the finished stool. Your first carpentry order is complete.";
 document.getElementById("carpentrySceneCaption").textContent="Customer order delivered successfully!";
 document.getElementById("carpentryFeedback").textContent="Your job is ready to finish. Collect your Virtual Earth coins now.";
-const finish=document.createElement("button");finish.type="button";finish.className="primary";finish.style.cssText="width:100%;font-size:1.08rem;padding:16px;margin-top:8px";finish.textContent="✓ FINISH JOB & EARN COINS";
-finish.addEventListener("click",()=>{
+document.getElementById("finishText").textContent="Carpentry customer order: measured, cut, assembled, packaged and delivered the stool.";
+document.getElementById("completePanel").classList.remove("hidden");puzzleSolved=true;
 document.getElementById("complete").click();
-const status=document.getElementById("taskStatus");
-if(status&&status.textContent)document.getElementById("carpentryFeedback").textContent=status.textContent;
 });
-list.appendChild(finish);
 }else{
-const next=document.createElement("button");next.type="button";next.className="primary";next.textContent="Choose next stage →";
-next.addEventListener("click",showCarpentryStage);list.appendChild(next);
+next.textContent="Continue to next stage →";
+next.addEventListener("click",()=>{carpentryStage++;showCarpentryWork()});
 }
-}
+list.appendChild(next);
 });
+tray.appendChild(b);
+});
+list.appendChild(tray);
+list.insertAdjacentHTML("beforeend",veConsumptionPreviewHTML("carpenter",10,stage.title,5));
+document.getElementById("carpentryFeedback").textContent="Select the correct tool or action to complete this stage.";
 }
 let professionTapStage=0,professionTapCount=0,professionTapDone=[false,false,false],professionTapActive=false,professionTapRole="";
 function renderProfessionTapStage(){
