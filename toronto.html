@@ -50,5 +50,8 @@ const list=document.getElementById('neighbourhoods');
 locations.forEach(item=>{const b=document.createElement('button');b.className='hood';const strong=document.createElement('strong');strong.textContent=item.name;const small=document.createElement('small');small.textContent='Show on map';b.append(strong,small);b.addEventListener('click',()=>choose(item));list.appendChild(b)});
 L.marker([43.6532,-79.3832]).addTo(map).bindPopup('Toronto — start exploring').openPopup();
 </script>
+
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
 </body>
 </html>
