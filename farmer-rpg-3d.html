@@ -138,7 +138,7 @@ for(const z of [-1.65,1.65])ground(0,z,120,.42,wheelTrackMat,-.006);
 for(const x of [-1.65,1.65])ground(x,0,.42,120,wheelTrackMat,-.006);
 ground(-16,-8.8,14,5,pathMat,-.006);ground(16,-8.8,14,5,pathMat,-.006);ground(17,12,5,14,pathMat,-.006);
 // Fine road-edge gravel and irregular drainage strips.
-for(let i=0;i<46;i++){const side=i%2?1:-1,z=-56+i*2.45;const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+(i%4)*.025,0),stoneMats?.[i%3]||mat(0x93836a));pebble.position.set(side*(4.2+(i%3)*.16),.015,z);pebble.scale.set(1.5,.45,.8);pebble.castShadow=false;scene.add(pebble)}
+for(let i=0;i<46;i++){const side=i%2?1:-1,z=-56+i*2.45;const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+(i%4)*.025,0),mat(i%3===0?0x93836a:i%3===1?0x817866:0xa99a7e,1));pebble.position.set(side*(4.2+(i%3)*.16),.015,z);pebble.scale.set(1.5,.45,.8);pebble.castShadow=false;scene.add(pebble)}
 function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.8,0,w,3.6,d,wall);
  const roofShape=new THREE.Shape();roofShape.moveTo(-w/2,3.55);roofShape.lineTo(0,5.8);roofShape.lineTo(w/2,3.55);roofShape.closePath();
  const roofGeometry=new THREE.ExtrudeGeometry(roofShape,{depth:d+1.05,bevelEnabled:false,steps:1});roofGeometry.translate(0,0,-(d+1.05)/2);
