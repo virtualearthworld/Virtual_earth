@@ -93,4 +93,7 @@ function purchase(name){wallet=readWallet();shopping=readShopping();const items=
 function message(t){document.getElementById("status").textContent=t}
 function setDepartment(d){department=d;document.getElementById("foodFolder").classList.toggle("active",d==="food");document.getElementById("clothesFolder").classList.toggle("active",d==="clothes");document.getElementById("departmentEyebrow").textContent=d==="food"?"Fresh market":"Style & footwear";document.getElementById("departmentTitle").textContent=d==="food"?"Grocery & Fresh Food":"Clothing & Footwear";document.getElementById("search").value="";renderProducts()}
 document.getElementById("foodFolder").addEventListener("click",()=>setDepartment("food"));document.getElementById("clothesFolder").addEventListener("click",()=>setDepartment("clothes"));document.getElementById("search").addEventListener("input",renderProducts);document.getElementById("sort").addEventListener("change",renderProducts);window.addEventListener("pageshow",refresh);window.addEventListener("storage",e=>{if(e.key===progressKey||e.key===shoppingKey)refresh()});refresh();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
