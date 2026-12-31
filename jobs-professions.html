@@ -215,8 +215,8 @@ body.game-mode{overflow:hidden}
 @media(max-width:560px){.plumb-task-head{align-items:flex-start}.plumb-stepbar{align-items:flex-start;flex-direction:column}.plumb-result-grid{gap:6px}.plumb-result-grid b{font-size:1.05rem}.plumb-task-view{padding:8px}}
 </style>
 <div id="plumbingSurvival" class="plumb-task hidden" aria-live="polite">
- <div class="plumb-task-head"><div><strong>PLUMBING · HOME REPAIR CALL</strong><small>INTERACTIVE TASK · KITCHEN SINK LEAK</small></div><span class="plumb-task-pill" id="plumbMissionState">READY</span></div>
- <section id="plumbIntro" class="plumb-intro"><h2>Fix the Leak</h2><p>A homeowner has reported water dripping beneath the kitchen sink. Find the leak, isolate the supply, choose your wrench and replace the damaged pipe. Complete the repair without making a mess.</p><button type="button" class="plumb-start" id="plumbStartTask">▶ START TASK</button></section>
+ <div class="plumb-task-head"><div><strong>PLUMBING · NEIGHBOURHOOD SERVICE CALL</strong><small>INTERACTIVE WORLD · CUSTOMER HOME · REPAIR WORKSPACE</small></div><span class="plumb-task-pill" id="plumbMissionState">READY</span></div>
+ <section id="plumbIntro" class="plumb-intro"><h2>Fix the Leak</h2><p>Take a plumbing service call in a living neighbourhood. Travel to the customer home, enter the kitchen and open the repair workspace. Find the leak, isolate the supply, choose your wrench and replace the damaged pipe.</p><button type="button" class="plumb-start" id="plumbStartTask">▶ START TASK</button></section>
  <section id="plumbGameView" class="plumb-task-view hidden">
   <div class="plumb-stepbar"><div><small id="plumbStepNumber">STEP 1 OF 6</small><strong id="plumbStepTitle">Find and tap the leak</strong></div><div class="plumb-stats"><span id="plumbScore">SCORE 0</span><span id="plumbTimer">TIME 00:00</span></div></div>
   <div class="plumb-canvas-frame"><canvas id="plumbFixCanvas" width="960" height="560" aria-label="Kitchen scene with sink, leaking pipe, toolbox and water valve. Tap the highlighted game objects to complete the repair."></canvas></div>
@@ -224,7 +224,7 @@ body.game-mode{overflow:hidden}
   <div class="plumb-actions"><button type="button" class="plumb-choice hidden" id="plumbWrenchChoice">🔧 TAKE THE WRENCH</button><button type="button" class="plumb-choice hidden" id="plumbPipeChoice">🧩 PICK UP NEW PIPE</button><button type="button" class="plumb-action" id="plumbActionButton">INTERACT</button></div>
  </section>
  <section id="plumbResults" class="plumb-results hidden"><h2>✓ Leak fixed!</h2><p>The new pipe is fitted, the water is back on and the joint passed the leak check.</p><div class="plumb-result-grid"><div><small>FINAL SCORE</small><b id="plumbFinalScore">0</b></div><div><small>TIME TAKEN</small><b id="plumbFinalTime">00:00</b></div><div><small>COINS EARNED</small><b id="plumbFinalCoins">0</b></div></div><button type="button" class="plumb-again" id="plumbRetry">↻ PLAY AGAIN</button></section>
- <p class="plumb-footnote">Virtual Earth game simulation only. Not real-world plumbing instruction. Original in-repository textures are used for the kitchen wall and cabinet finish.</p>
+ <p class="plumb-footnote">Virtual Earth game simulation only. Not real-world plumbing instruction. This prototype introduces a neighbourhood-to-workplace journey; the next iteration can connect customer orders, suppliers and player-owned businesses.</p>
 </div><div id="hvacRpg" class="hvac-iso-lab hidden">
  <div class="hvac-iso-head"><div><strong>HVAC SERVICE CALL · MECHANICAL ROOM</strong><small>ISOMETRIC 2.5D WORKSITE SIMULATION</small></div><span id="hvacIsoStage">STAGE 1 / 5</span></div>
  <div class="hvac-iso-hud"><div><small>WORK ORDER</small><b id="hvacIsoObjective">Inspect the thermostat</b></div><div><small>CHARACTER</small><b id="hvacIsoVitals">Ready for work</b></div><div><small>TOOLS</small><b>HVAC KIT</b></div></div>
@@ -1050,21 +1050,52 @@ function showFixLeakIntro(){stopPlumbingTask();document.getElementById("plumbing
 function stopPlumbingTask(){if(plumbFrame)cancelAnimationFrame(plumbFrame);plumbFrame=0;plumbGame=null;plumbKeys={}}
 function plumbFormatTime(seconds){const n=Math.max(0,Math.floor(seconds));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
 function plumbStart(){
- stopPlumbingTask();plumbGame={step:0,sub:0,score:0,start:performance.now(),elapsed:0,finished:false,tool:false,pipe:false,claimed:false};
- document.getElementById("plumbIntro").classList.add("hidden");document.getElementById("plumbResults").classList.add("hidden");document.getElementById("plumbGameView").classList.remove("hidden");document.getElementById("plumbWrenchChoice").classList.add("hidden");document.getElementById("plumbPipeChoice").classList.add("hidden");document.getElementById("plumbActionButton").textContent="INTERACT";document.getElementById("plumbMissionState").textContent="JOB ACTIVE";document.getElementById("plumbMessage").textContent="Find the drip beneath the sink. Tap the leaking pipe joint.";
+ stopPlumbingTask();plumbGame={view:"street",step:0,sub:0,score:0,start:performance.now(),elapsed:0,finished:false,tool:false,pipe:false,claimed:false};
+ document.getElementById("plumbIntro").classList.add("hidden");document.getElementById("plumbResults").classList.add("hidden");document.getElementById("plumbGameView").classList.remove("hidden");document.getElementById("plumbWrenchChoice").classList.add("hidden");document.getElementById("plumbPipeChoice").classList.add("hidden");document.getElementById("plumbActionButton").textContent="INTERACT";document.getElementById("plumbMissionState").textContent="JOB ACTIVE";document.getElementById("plumbMessage").textContent="You have arrived in the neighbourhood. Find the customer home marked with the service request."
  plumbUpdateHud();plumbDraw();plumbLast=performance.now();plumbFrame=requestAnimationFrame(plumbLoop);
 }
 function plumbUpdateHud(){
  if(!plumbGame)return;const g=plumbGame;
  const titles=["Find and tap the leak","Turn off the water valve","Pick the correct tool (wrench)","Remove the damaged pipe","Fit a new pipe","Turn water on and check for leaks"];
- document.getElementById("plumbStepNumber").textContent="STEP "+Math.min(g.step+1,6)+" OF 6";
- document.getElementById("plumbStepTitle").textContent=titles[Math.min(g.step,5)];
+ const worldTitle=g.view==="street"?"TRAVEL · CUSTOMER VISIT":g.view==="home"?"INSPECT · CUSTOMER KITCHEN":titles[Math.min(g.step,5)];
+ document.getElementById("plumbStepNumber").textContent=g.view==="street"?"WORK ORDER · 1 OF 3":g.view==="home"?"WORK ORDER · 2 OF 3":"STEP "+Math.min(g.step+1,6)+" OF 6";
+ document.getElementById("plumbStepTitle").textContent=worldTitle;
  document.getElementById("plumbScore").textContent="SCORE "+g.score;
  document.getElementById("plumbTimer").textContent="TIME "+plumbFormatTime(g.elapsed);
+}
+function plumbDrawStreet(g,now){
+ const sky=g.createLinearGradient(0,0,0,330);sky.addColorStop(0,"#8fc5d5");sky.addColorStop(.68,"#d7e6d9");sky.addColorStop(1,"#e8dfc7");g.fillStyle=sky;g.fillRect(0,0,960,560);
+ for(let i=0;i<9;i++){const x=i*122-25,h=65+(i%4)*22;g.fillStyle=i%2?"#78999a":"#91aaa2";g.fillRect(x,210-h,92,h);g.fillStyle="#d6e0d8";for(let wx=x+12;wx<x+80;wx+=23)for(let wy=225-h;wy<195;wy+=24)g.fillRect(wx,wy,10,12)}
+ g.fillStyle="#789b79";g.fillRect(0,280,960,120);g.fillStyle="#d6d1c3";g.fillRect(0,386,960,35);g.fillStyle="#46545b";g.fillRect(0,421,960,139);g.fillStyle="#f4e7b7";g.fillRect(0,487,960,5);for(let x=20;x<960;x+=115){g.fillStyle="#eee7d2";g.fillRect(x,484,62,6)}
+ g.fillStyle="#8fb27e";g.fillRect(0,300,960,86);g.fillStyle="#c6bda8";g.beginPath();g.moveTo(560,386);g.lineTo(645,386);g.lineTo(680,421);g.lineTo(530,421);g.closePath();g.fill();
+ g.fillStyle="#d7c9ad";g.fillRect(45,230,255,145);g.fillStyle="#725d50";g.beginPath();g.moveTo(25,238);g.lineTo(172,145);g.lineTo(320,238);g.closePath();g.fill();g.fillStyle="#b9c7c0";g.fillRect(75,260,58,58);g.fillRect(210,260,58,58);g.fillStyle="#48636a";g.fillRect(150,275,48,100);
+ g.fillStyle="#d8d5c8";g.fillRect(365,204,360,182);g.fillStyle="#b45f4e";g.beginPath();g.moveTo(332,214);g.lineTo(545,76);g.lineTo(758,214);g.closePath();g.fill();g.strokeStyle="#7d453e";g.lineWidth=7;g.stroke();
+ g.fillStyle="#e8e2d4";g.fillRect(388,220,314,166);g.fillStyle="#8c9e9b";g.fillRect(410,238,92,76);g.fillRect(585,238,92,76);g.fillStyle="#dce9e5";g.fillRect(418,246,76,60);g.fillRect(593,246,76,60);g.strokeStyle="#687d7b";g.lineWidth=4;g.beginPath();g.moveTo(456,246);g.lineTo(456,306);g.moveTo(418,276);g.lineTo(494,276);g.moveTo(631,246);g.lineTo(631,306);g.moveTo(593,276);g.lineTo(669,276);g.stroke();
+ g.fillStyle="#b9855f";g.fillRect(515,294,65,92);g.fillStyle="#e5c99a";g.fillRect(524,304,46,82);g.fillStyle="#5d5144";g.beginPath();g.arc(563,346,4,0,Math.PI*2);g.fill();
+ g.fillStyle="#8b7765";g.fillRect(493,378,108,13);g.fillStyle="#b5a38b";g.fillRect(510,390,78,18);g.fillStyle="#344c3e";g.fillRect(396,357,29,28);g.fillRect(675,357,29,28);g.fillStyle="#6e9b62";for(const x of [402,681]){g.beginPath();g.arc(x,350,18,0,Math.PI*2);g.fill()}
+ g.fillStyle="#f7e8bf";g.fillRect(530,214,42,18);g.fillStyle="#34454a";g.font="800 12px system-ui";g.textAlign="center";g.fillText("28",551,227);
+ const pulse=1+Math.sin(now*4)*.12;g.save();g.translate(694,197);g.scale(pulse,pulse);g.fillStyle="#e3a64e";g.beginPath();g.arc(0,0,20,0,Math.PI*2);g.fill();g.fillStyle="#fff7e4";g.font="900 24px system-ui";g.textAlign="center";g.fillText("!",0,9);g.restore();
+ g.fillStyle="#173642";g.font="900 15px system-ui";g.textAlign="left";g.fillText("VIRTUAL EARTH  /  RIVERSIDE NEIGHBOURHOOD",25,32);g.fillStyle="#f8fbf4";g.fillRect(24,48,262,58);g.fillStyle="#203b43";g.font="900 13px system-ui";g.fillText("NEW SERVICE REQUEST",38,70);g.font="700 12px system-ui";g.fillText("Kitchen sink leak · House 28",38,90);
+ g.fillStyle="#253d49";g.fillRect(90,405,205,76);g.fillStyle="#d8e7df";g.fillRect(112,418,65,34);g.fillStyle="#1c5662";g.fillRect(185,418,91,34);g.fillStyle="#e7f2ed";g.font="900 13px system-ui";g.textAlign="center";g.fillText("VIRTUAL EARTH",230,440);g.fillStyle="#182d37";for(const x of [130,255]){g.beginPath();g.arc(x,482,17,0,Math.PI*2);g.fill();g.fillStyle="#b7c5c5";g.beginPath();g.arc(x,482,7,0,Math.PI*2);g.fill();g.fillStyle="#182d37"}
+ g.fillStyle="#203b43";g.font="800 13px system-ui";g.textAlign="center";g.fillText("TAP THE CUSTOMER HOME TO ENTER",545,530);
+}
+function plumbDrawHome(g,now){
+ const wall=g.createLinearGradient(0,0,0,560);wall.addColorStop(0,"#e8e5d9");wall.addColorStop(1,"#c7d0c8");g.fillStyle=wall;g.fillRect(0,0,960,560);
+ g.fillStyle="#6f8c91";g.fillRect(60,55,220,150);g.fillStyle="#b8d5d9";g.fillRect(70,65,200,130);g.fillStyle="#d7e8df";g.fillRect(165,65,8,130);g.fillRect(70,124,200,7);g.fillStyle="#6f9474";g.fillRect(70,175,200,20);
+ g.fillStyle="#d6c9b4";g.fillRect(0,218,960,12);g.fillStyle="#a58b70";g.fillRect(0,230,960,7);g.strokeStyle="#59676a";g.lineWidth=5;g.beginPath();g.moveTo(800,0);g.lineTo(800,70);g.stroke();g.fillStyle="#f0d28d";g.beginPath();g.moveTo(770,70);g.quadraticCurveTo(800,35,830,70);g.lineTo(820,105);g.lineTo(780,105);g.closePath();g.fill();
+ const fridge=g.createLinearGradient(0,0,1,0);fridge.addColorStop(0,"#8d9da0");fridge.addColorStop(.5,"#e2e8e3");fridge.addColorStop(1,"#87989a");g.fillStyle=fridge;g.fillRect(55,225,160,285);g.strokeStyle="#687a7b";g.lineWidth=5;g.strokeRect(55,225,160,285);g.fillRect(65,365,140,5);g.fillStyle="#52686c";g.fillRect(190,270,6,65);g.fillRect(190,390,6,72);
+ g.fillStyle="#7d5a43";g.fillRect(290,295,620,215);g.fillStyle="#a97d59";g.fillRect(290,295,620,18);g.fillStyle="#d2b18b";g.fillRect(300,320,600,180);g.strokeStyle="#79563f";g.lineWidth=5;for(let x=310;x<900;x+=145){g.strokeRect(x,325,132,168);g.fillStyle="#d8c4a2";g.fillRect(x+60,390,8,28)}
+ g.fillStyle="#53696c";g.fillRect(430,264,270,48);g.fillStyle="#d9e2de";g.fillRect(450,269,230,35);g.fillStyle="#71888a";g.beginPath();g.ellipse(565,286,78,13,0,0,Math.PI*2);g.fill();g.strokeStyle="#9aabad";g.lineWidth=15;g.beginPath();g.moveTo(565,265);g.lineTo(565,225);g.quadraticCurveTo(565,210,590,210);g.lineTo(620,210);g.stroke();
+ g.fillStyle="#6c8b6d";g.fillRect(760,250,48,55);g.fillStyle="#8fbb83";for(let i=0;i<5;i++){g.beginPath();g.ellipse(783,245-i*4,10,22,i*.5,0,Math.PI*2);g.fill()}g.fillStyle="#e8e3d7";g.fillRect(330,252,58,40);g.fillStyle="#d3a76d";g.fillRect(338,242,42,12);
+ g.fillStyle="#a68e73";g.beginPath();g.moveTo(0,510);g.lineTo(960,510);g.lineTo(960,560);g.lineTo(0,560);g.closePath();g.fill();g.fillStyle="#c9bca5";g.beginPath();g.moveTo(350,510);g.lineTo(650,510);g.lineTo(720,560);g.lineTo(280,560);g.closePath();g.fill();
+ const pulse=1+Math.sin(now*4)*.12;g.save();g.translate(565,285);g.scale(pulse,pulse);g.strokeStyle="#f4b94f";g.lineWidth=5;g.setLineDash([9,6]);g.beginPath();g.ellipse(0,0,115,42,0,0,Math.PI*2);g.stroke();g.setLineDash([]);g.restore();
+ g.fillStyle="#183944";g.font="900 15px system-ui";g.textAlign="left";g.fillText("CUSTOMER HOME  /  KITCHEN",25,32);g.fillStyle="#203b43";g.font="800 13px system-ui";g.textAlign="center";g.fillText("TAP THE SINK TO INSPECT THE LEAK",565,350);
 }
 function plumbDraw(){
  const c=document.getElementById("plumbFixCanvas");if(!c||!plumbGame)return;const g=c.getContext("2d"),st=plumbGame,now=performance.now()/1000;
  g.clearRect(0,0,960,560);
+ if(st.view==="street"){plumbDrawStreet(g,now);return}
+ if(st.view==="home"){plumbDrawHome(g,now);return}
  // Kitchen wall with original locally stored ceramic tile texture.
  g.fillStyle="#d8dfd8";g.fillRect(0,0,960,340);
  if(plumbTileTexture.complete&&plumbTileTexture.naturalWidth){const pattern=g.createPattern(plumbTileTexture,"repeat");g.fillStyle=pattern;g.fillRect(0,0,960,340)}
@@ -1119,6 +1150,16 @@ function plumbCanvasTap(event){
  if(!plumbGame||plumbGame.finished)return;
  const canvas=document.getElementById("plumbFixCanvas"),rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*960/rect.width,y=(event.clientY-rect.top)*560/rect.height,g=plumbGame;
  const near=(tx,ty,r)=>Math.hypot(x-tx,y-ty)<=r;
+ if(g.view==="street"){
+  if(x>320&&x<790&&y>90&&y<420){g.view="home";plumbHint("You arrived at House 28. The homeowner reported a leak in the kitchen. Tap the sink to inspect the problem.");}
+  else plumbHint("The service request is at House 28. Tap the highlighted home to enter.");
+  plumbUpdateHud();plumbDraw();return;
+ }
+ if(g.view==="home"){
+  if(x>410&&x<720&&y>235&&y<330){g.view="cabinet";plumbHint("You found the kitchen sink. Open the under-sink service area and inspect the leaking connection.");}
+  else plumbHint("The work order is for the kitchen sink. Tap the highlighted sink area.");
+  plumbUpdateHud();plumbDraw();return;
+ }
  if(g.step===0){if(near(665,369,64)){g.step=1;plumbAwardStep();plumbHint("Leak found! Now turn off the red water shut-off valve on the left.");}else plumbHint("Look under the sink. The water is dripping from the pipe joint inside the cabinet.");}
  else if(g.step===1){if(near(420,470,58)){if(!plumbSpendWork())return;g.step=2;plumbAwardStep();plumbHint("Water supply is off. Open the toolbox and choose the wrench.");}else plumbHint("Find the red shut-off valve on the left side of the cabinet. Turn it before touching the pipe.");}
  else if(g.step===2){if(near(195,455,90)){document.getElementById("plumbWrenchChoice").classList.remove("hidden");plumbHint("Toolbox open. Choose the adjustable wrench—not the tape or pliers.");}else plumbHint("The correct tool is inside the toolbox at the lower-left of the scene.");}
