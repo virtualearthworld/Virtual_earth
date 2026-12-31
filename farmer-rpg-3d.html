@@ -28,7 +28,7 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 
 </head>
 <body>
-<div id="scene"></div><div id="photoCredit">Aerial farm photo: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Mark Stebnicki / Pexels</a></div>
+<div id="scene"></div><div id="photoCredit">Aerial: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Pexels</a> · Building textures: <a href="https://polyhaven.com/a/weathered_planks" target="_blank" rel="noopener">Poly Haven CC0</a></div>
 <header class="hud">
  <div class="panel brand">🌍 VIRTUAL EARTH <small><a id="back" href="jobs-professions.html">← Jobs & Professions</a> · 3D FARM DISTRICT</small></div>
  <div class="stats">
@@ -92,6 +92,14 @@ aerialPhotoLoader.load(aerialFarmPhoto,(photo)=>{
 const fieldSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:soilTexture,roughness:1});
 const pathSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:pathTexture,roughness:1});
 const grass=grassSurface,pathMat=pathSurface,wood=mat(0x855535),roof=mat(0x713f32),cream=mat(0xe2d5b5),dark=mat(0x30404a),leaf=mat(0x397849),gold=mat(0xd4a43d),cropMat=mat(0xc4a43d),metal=mat(0x526b72),white=mat(0xf1e9d5),windowMat=new THREE.MeshStandardMaterial({color:0x9ed0d9,roughness:.25,metalness:.08});
+const barnFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94});
+const farmhouseFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
+const marketFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92});
+const facadeLoader=new THREE.TextureLoader();facadeLoader.setCrossOrigin('anonymous');
+function applyFacadePhoto(material,url,repeatX,repeatY){facadeLoader.load(url,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texture.minFilter=THREE.LinearMipmapLinearFilter;material.map=texture;material.needsUpdate=true},undefined,()=>{});}
+applyFacadePhoto(barnFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/weathered_planks/weathered_planks_diff_4k.jpg',5.2,1.8);
+applyFacadePhoto(farmhouseFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_planks_05/brown_planks_05_diff_4k.jpg',5.5,1.8);
+applyFacadePhoto(marketFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/exterior_wall_cladding/exterior_wall_cladding_diff_4k.jpg',5.5,1.8);
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function ground(x,z,w,d,m,y=-.04){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
 ground(0,0,120,120,grass,-.04);
@@ -99,8 +107,16 @@ const distantGround=ground(0,0,190,190,mat(0x6f9258),-.18);distantGround.materia
 // Roads are separate, slightly raised surfaces rather than coplanar boxes; this prevents terrain z-fighting.
 ground(0,1,8,.12,pathMat,-.015);ground(0,0,8,120,pathMat,-.012);ground(0,0,120,8,pathMat,-.012);
 ground(-15,0,18,5,pathMat,-.01);ground(15,0,18,5,pathMat,-.01);
-function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.8,0,w,3.6,d,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(Math.sqrt(w*w+d*d)*.57,2.2,4),roofM);r.rotation.y=Math.PI/4;r.position.y=4.5;r.scale.set(1,.65,1);r.castShadow=true;g.add(r);box(g,0,1.15,d/2+.035,1.15,2.3,.12,dark);box(g,-w*.28,2.1,d/2+.04,.8,.75,.1,mat(0x8fc4d1));box(g,w*.28,2.1,d/2+.04,.8,.75,.1,mat(0x8fc4d1));const sign=box(g,0,3.15,d/2+.1,Math.min(w*.8,6),.42,.15,mat(0xf1d48d));return g}
-const shed=building(-16,-15,11,9,wood,roof,'SHED');const farmhouse=building(16,-16,12,10,cream,roof,'FARMHOUSE');const market=building(17,18,12,9,mat(0xb46b47),roof,'MARKET');
+function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.8,0,w,3.6,d,wall);
+ const roofShape=new THREE.Shape();roofShape.moveTo(-w/2,3.55);roofShape.lineTo(0,5.8);roofShape.lineTo(w/2,3.55);roofShape.closePath();
+ const roofGeometry=new THREE.ExtrudeGeometry(roofShape,{depth:d+1.05,bevelEnabled:false,steps:1});roofGeometry.translate(0,0,-(d+1.05)/2);
+ const roofMesh=new THREE.Mesh(roofGeometry,roofM);roofMesh.castShadow=true;roofMesh.receiveShadow=true;g.add(roofMesh);
+ box(g,0,5.78,0,.22,.2,d+1.2,wood);
+ box(g,0,1.15,d/2+.035,1.15,2.3,.12,dark);
+ box(g,-w*.28,2.1,d/2+.04,.8,.75,.1,windowMat);box(g,w*.28,2.1,d/2+.04,.8,.75,.1,windowMat);
+ const sign=box(g,0,3.15,d/2+.1,Math.min(w*.8,6),.42,.15,mat(0xf1d48d));
+ return g}
+const shed=building(-16,-15,11,9,barnFacade,roof,'SHED');const farmhouse=building(16,-16,12,10,farmhouseFacade,roof,'FARMHOUSE');const market=building(17,18,12,9,marketFacade,roof,'MARKET');
 // Architectural trim, porch, windows, roof ridges and signboards give each building a distinct silhouette.
 function trimBuilding(g,w,d){for(const x of [-w*.28,w*.28]){box(g,x,2.1,d/2+.12,.92,.86,.08,windowMat);box(g,x,2.1,d/2+.17,.09,.95,.08,white);box(g,x,2.1,d/2+.17,.98,.09,.08,white)}box(g,0,.18,d/2+.55,w*.72,.18,1.05,wood);for(const x of [-w*.31,w*.31])box(g,x,.85,d/2+.85,.16,1.7,.16,white);box(g,0,3.2,d/2+.2,w*.8,.48,.18,gold)}
 trimBuilding(shed,11,9);trimBuilding(farmhouse,12,10);trimBuilding(market,12,9);
