@@ -1,22 +1,25 @@
 # Virtual Earth Farm — Visual Realism Plan
 
-## Current state
-- The Farm Worker experience is a single-page Three.js scene in `farmer-rpg-3d.html`.
-- It already uses ACES filmic tone mapping, sRGB output, soft shadows, fog, procedural ground materials, a Pexels aerial ground image, Poly Haven facade textures, hand-built buildings, a detailed procedural farmer and tractor, wheat plants, trees, fences and farm props.
-- Existing gameplay includes the movement controls, camera and map zoom, waypoints, shed and farmhouse interiors, harvesting, orders, delivery, shared character resources, daily progress and wallet rewards.
-- The scene currently uses a fixed daytime sky and fixed sun. There is no project-level asset folder, graphics-quality selector, or documented visual test pipeline.
+## Current implementation
+The Farm Worker experience remains a single-page Three.js game in `farmer-rpg-3d.html`. Existing movement, camera/map zoom, waypoints, shed and farmhouse interiors, harvesting, orders, delivery, shared character resources, daily progress, wallet rewards and localStorage keys are preserved.
 
-## Approach — small, reversible rounds
-1. **Lighting and sky (completed):** added a locally stored, generated panoramic sky texture; wired it as the visible sky and an LDR image-based environment map; added an accelerated day/night cycle that moves the sun and updates sky brightness, ambient fill and fog. ACES, sRGB, shadows and capped pixel ratio remain in place. A true HDRI is deferred until an asset download is available.
-2. **Terrain and roads:** replace the single uniform ground treatment with locally stored tiling PBR texture sets where available; blend edges and add road wear, ruts and markings.
-3. **Crops:** improve crop density and variation, use instancing for repeated plants, and introduce persisted or time-based growth stages without changing harvest/order rules.
-4. **Buildings and sheds:** add licensed, locally stored glTF assets where suitable; retain current interactable building anchors and interiors.
-5. **Vehicles and props:** add optimized local models and LODs while preserving interaction and collision assumptions.
-6. **Polish and performance:** quality presets, loading progress, mobile tuning, credits and final regression checks.
+## Visual work completed
+1. **Lighting and sky:** locally stored generated cloud panorama; visible sky and LDR image-based environment reflections; accelerated eight-minute day/night cycle with moving sun, changing sunlight, hemisphere/ambient fill, sky brightness and fog. ACES tone mapping, sRGB output, soft shadows and capped pixel ratio remain.
+2. **Terrain and roads:** local tiling meadow, tilled-soil and dirt/gravel road texture maps; road shoulders, compacted wheel tracks, gravel edge detail and local farmyard access paths. Removed the previous remote Pexels ground-photo and Poly Haven facade-image dependencies from the scene.
+3. **Crops and field:** retained the existing interactive wheat plants, wind sway, field furrows, fence and harvest logic; field soil now uses a local tiling texture.
+4. **Buildings and sheds:** retained all existing interactive building anchors and interiors; added foundation courses, corner boards, porch/trim details and local weathered-wood texture maps.
+5. **Vehicles and props:** retained the detailed tractor; added mirrors, steps, rear linkage, drawbar and a small utility trailer. Existing hay, barrels, crates, silo, windmill, trees and field dressing remain.
+6. **Performance pass:** capped device pixel ratio more conservatively on touch devices while preserving the desktop cap; repeated surface maps are locally stored and mipmapped.
 
-## Asset and delivery rules
-- Use only game-compatible free assets from the approved sources in the project brief, with license and source recorded in `ASSET_CREDITS.md`.
-- Store runtime assets in `/assets`; do not hotlink asset files.
-- Keep each texture under approximately 2 MB and prefer WebP/KTX2 where appropriate.
+## Honest limitations / future optional work
+- The sky panorama is an LDR image, not a true HDR radiance map.
+- The local SVG materials are generated base-color texture maps. They are not a complete physically based texture set with authored normal, roughness and ambient-occlusion maps.
+- Buildings, farmer, tractor and trailer are still procedural Three.js models, not imported glTF/GLB assets.
+- Crop plants are still separate interactive meshes; a full instancing/growth-stage system and quality selector have not been introduced because those changes need a dedicated gameplay/performance test.
+- Three.js itself still loads from the jsDelivr CDN with an unpkg fallback. The scene's image/material assets no longer depend on remote image hotlinks.
+
+## Safety rules for future edits
 - Do not remove or reset game logic or localStorage keys.
-- Validate source syntax and critical gameplay hooks after each code round. A live browser/device test is still required for visual and runtime confirmation when no browser session is available.
+- Keep all game asset files in `/assets`; record their source and license in `ASSET_CREDITS.md`.
+- Keep textures optimized for mobile and below approximately 2 MB each.
+- Validate source syntax and critical gameplay hooks after code changes. A live browser/device test is still required for visual/runtime confirmation; static source checks are not a substitute.
