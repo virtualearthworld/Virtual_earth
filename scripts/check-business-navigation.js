@@ -95,14 +95,14 @@ async function main(){
    await safariPage.route("https://**/*",route=>route.abort());
    await safariPage.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
    await safariPage.getByRole("link",{name:/Construction & Property/}).click();
-   await safariPage.waitForURL(/industry-business\\.html/);
+   await safariPage.waitForURL(/industry-business\.html/);
    await safariPage.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
-   await safariPage.waitForURL(/business-section\\.html/);
+   await safariPage.waitForURL(/business-section\.html/);
    await safariPage.goBack();
-   await safariPage.waitForURL(/industry-business\\.html/);
+   await safariPage.waitForURL(/industry-business\.html/);
    assert.equal(await safariPage.locator("#businessTitle").isVisible(),true,"WebKit Back from folder failed");
    await safariPage.goBack();
-   await safariPage.waitForURL(/category\\.html/);
+   await safariPage.waitForURL(/category\.html/);
    assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","WebKit Back to Business & Commerce failed");
    await safariContext.close();
   }finally{await safariEngine.close();}
