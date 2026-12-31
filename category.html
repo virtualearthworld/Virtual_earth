@@ -87,6 +87,17 @@ const coreBusinessFees={
 "Transportation & Taxi Business":4000
 };
 function readBusinessWallet(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,bankCoins:0,transactions:[]}}catch{return{coins:0,bankCoins:0,transactions:[]}}}
+function ensureBusinessAccessGrant(){
+ const p=readBusinessWallet();p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.completed=Array.isArray(p.completed)?p.completed:[];
+ const id="virtual-earth-business-access-grant-1m-v2";
+ if(p.transactions.some(t=>t&&t.id===id))return;
+ const previous=p.transactions.some(t=>t&&t.id==="virtual-earth-business-access-grant-100k-v1");
+ const amount=previous?900000:1000000,raw=Math.max(0,Number(p.coins)||0),total=raw+amount;
+ p.coins=Math.min(1000,total);p.bankCoins=Math.max(0,Number(p.bankCoins)||0)+Math.max(0,total-p.coins);
+ p.transactions.unshift({id,type:"income",title:"One-time Business Owner Access Grant · 1,000,000 coins total",amount,date:new Date().toISOString(),balanceAfter:p.coins,bankAfter:p.bankCoins,creditedToPocket:Math.min(1000,amount),creditedToBank:Math.max(0,total-p.coins)});
+ p.completed.push(id);localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify(p));
+}
+ensureBusinessAccessGrant();
 function businessIsOwned(p,id){return Array.isArray(p.ownedBusinesses)&&p.ownedBusinesses.includes(id)}
 function debitHostBankAccounts(amount,previousBankTotal){
  try{const key="virtualEarthHostBankV1",bank=JSON.parse(localStorage.getItem(key))||{accounts:[]};bank.accounts=Array.isArray(bank.accounts)?bank.accounts:[];let remaining=Math.max(0,Number(amount)||0);const assigned=bank.accounts.reduce((s,a)=>s+Math.max(0,Number(a.balance)||0),0);remaining-=Math.min(remaining,Math.max(0,(Number(previousBankTotal)||0)-assigned));for(const account of bank.accounts){if(remaining<=0)break;const take=Math.min(remaining,Math.max(0,Number(account.balance)||0));account.balance-=take;remaining-=take;}localStorage.setItem(key,JSON.stringify(bank));}catch(e){}
