@@ -89,3 +89,39 @@ grant insert, update on public.player_profiles to authenticated;
 grant select, insert, update, delete on public.player_saves to authenticated;
 grant insert, update on public.world_presence to authenticated;
 grant insert, update, delete on public.world_businesses to authenticated;
+
+
+-- Authenticated shared-world chat. Display names are taken from player_profiles,
+-- never trusted from a browser-supplied sender_name field.
+create table if not exists public.world_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  sender_name text not null default 'Player',
+  message text not null check (char_length(message) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists world_messages_created_idx on public.world_messages(created_at desc);
+alter table public.world_messages enable row level security;
+drop policy if exists "Signed-in players read world chat" on public.world_messages;
+create policy "Signed-in players read world chat" on public.world_messages for select to authenticated using (auth.uid() is not null);
+drop policy if exists "Players post as themselves" on public.world_messages;
+create policy "Players post as themselves" on public.world_messages for insert to authenticated with check (auth.uid() = sender_id);
+
+create or replace function public.ve_set_world_message_sender()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  select display_name into new.sender_name from public.player_profiles where user_id = auth.uid();
+  if new.sender_name is null or length(trim(new.sender_name)) = 0 then new.sender_name := 'Player'; end if;
+  return new;
+end;
+$$;
+drop trigger if exists ve_world_message_sender on public.world_messages;
+create trigger ve_world_message_sender before insert on public.world_messages
+for each row execute function public.ve_set_world_message_sender();
+
+grant select, insert on public.world_messages to authenticated;
+do $$
+begin
+  alter publication supabase_realtime add table public.world_messages;
+exception when duplicate_object then null;
+end $$;
