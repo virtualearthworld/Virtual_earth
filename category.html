@@ -31,12 +31,12 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
-if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🍽️","Restaurant Business","Open the Restaurant Business dashboard to manage customer orders, buy ingredients, fulfil deliveries, hire staff, and track business finances."],["🚕","Transportation & Taxi Business","Pick up a passenger, choose the requested destination, and complete the ride."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
+if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🚕","Transportation & Taxi Business","Run a dedicated taxi service: pick up passengers, choose destinations, and complete rides."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
 item.items.push(["⚙️","Resource Economy","Mine raw ores, manufacture steel and copper ingots, and supply construction projects from shared inventory."],["🏢","Business Operations","Hire employees, manage payroll and operating costs, and complete business contracts."]);
 const businessCategories=[
 ["🏗️","Construction & Property","General contractors, home builders, renovations, roofing, plumbing, electrical, HVAC, landscaping, property management, real estate, and rental businesses."],
 ["🍽️","Restaurants, Food & Hospitality","Restaurants, cafés, food trucks, catering, bakeries, grocery food services, hotels, motels, and beverage businesses."],
-["🚚","Transportation & Automotive","Taxi and rideshare, trucking, delivery, moving, logistics, auto dealerships, vehicle repair, car washes, rentals, and public transport."],
+["🚚","Transportation, Trucking & Logistics","Commercial trucking, freight, delivery, moving, courier services, warehousing transport, fleet logistics, and public transport. Taxi and rideshare are managed separately in Transportation & Taxi Business."],
 ["🛍️","Retail & Shopping","Clothing stores, convenience stores, supermarkets, pharmacies, online shops, electronics, furniture, and specialty retail."],
 ["🌾","Agriculture & Farming","Crop farms, livestock, dairy, poultry, greenhouses, nurseries, fisheries, forestry, and agricultural services."],
 ["🏭","Manufacturing & Industrial","Food processing, clothing, furniture, machinery, metal fabrication, plastics, packaging, and industrial production."],
@@ -83,7 +83,7 @@ item.items.push(...businessCategories);
 };
 const coreBusinessFees={
 "Construction Demo House":4000,
-"Restaurant Business":4000,
+
 "Transportation & Taxi Business":4000
 };
 function readBusinessWallet(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,bankCoins:0,transactions:[]}}catch{return{coins:0,bankCoins:0,transactions:[]}}}
