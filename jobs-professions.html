@@ -1896,4 +1896,7 @@ document.getElementById("hvacIsoClaimButton").addEventListener("click",e=>claimT
 window.addEventListener("keydown",e=>{if(selected!==4)return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD"].includes(e.code)){e.preventDefault();hvacIsoKeys[e.code]=true}if(e.code==="KeyE"||e.code==="Enter"){e.preventDefault();hvacIsoInteract()}});
 window.addEventListener("keyup",e=>{hvacIsoKeys[e.code]=false});
 
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
