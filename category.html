@@ -31,14 +31,15 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
-if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🚕","Transportation & Taxi Business","Run a dedicated taxi service: pick up passengers, choose destinations, and complete rides."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
-item.items.push(["⚙️","Resource Economy","Mine raw ores, manufacture steel and copper ingots, and supply construction projects from shared inventory."],["🏢","Business Operations","Hire employees, manage payroll and operating costs, and complete business contracts."]);
+if(key==="work"&&subcategory==="business"){
+document.getElementById("title").textContent="🏪 Business & Commerce";
+document.getElementById("intro").textContent="Explore hands-on business simulations. Start with the working Restaurant & Hospitality business. More business categories will be rebuilt and added one at a time.";
 const businessCategories=[
 ["🍽️","Restaurants, Food & Hospitality","Restaurants, cafés, food trucks, catering, bakeries, hotels, motels, and beverage businesses."]
-
 ];
-item.items.push(...businessCategories);
-}const businessOpeningFees={
+item.items=businessCategories;
+}
+const businessOpeningFees={
 "Construction & Property":4000,
 "Restaurants, Food & Hospitality":4000,
 "Transportation & Automotive":4000,
