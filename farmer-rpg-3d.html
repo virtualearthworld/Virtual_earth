@@ -28,7 +28,7 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 
 </head>
 <body>
-<div id="scene"></div><div id="photoCredit">Aerial: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Pexels</a> · Building textures: <a href="https://polyhaven.com/a/weathered_planks" target="_blank" rel="noopener">Poly Haven CC0</a> · Models: <a href="https://mint.gg/free-3d-models/farmer-in-overalls" target="_blank" rel="noopener">Mint CC0</a> / <a href="https://tevy.dev/models/farm-tractor" target="_blank" rel="noopener">tevy CC0</a></div>
+<div id="scene"></div><div id="photoCredit">Aerial: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Pexels</a> · Building textures: <a href="https://polyhaven.com/a/weathered_planks" target="_blank" rel="noopener">Poly Haven CC0</a> · Character and tractor details are built into this game</div>
 <header class="hud">
  <div class="panel brand">🌍 VIRTUAL EARTH <small><a id="back" href="jobs-professions.html">← Jobs & Professions</a> · 3D FARM DISTRICT</small></div>
  <div class="stats">
@@ -64,14 +64,14 @@ const mount=document.getElementById('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9d5);scene.fog=new THREE.Fog(0x9cc9d5,38,105);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.setClearColor(0x9cc9d5,1);mount.appendChild(renderer.domElement);
-let GLTFLoaderClass=null;try{({GLTFLoader:GLTFLoaderClass}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'))}catch(loaderImportError){console.warn('CC0 3D model loader unavailable; using built-in farm models.',loaderImportError)}
-const cc0ModelLoader=GLTFLoaderClass?new GLTFLoaderClass():null;
 scene.add(new THREE.HemisphereLight(0xe7f5ff,0x536044,1.8));
 const ambientFill=new THREE.DirectionalLight(0xffffff,.55);ambientFill.position.set(15,18,-25);scene.add(ambientFill);
 const sun=new THREE.DirectionalLight(0xfff0d6,3.1);sun.position.set(-22,35,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;scene.add(sun);
 const mat=(color,roughness=.88)=>new THREE.MeshStandardMaterial({color,roughness});
 function proceduralTexture(base,accent,seed=1,scale=1){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<18000;i++){const x=rand()*512,y=rand()*512,r=.3+rand()*2.2;ctx.globalAlpha=.05+rand()*.16;ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(x,y,r*scale,r*(.45+rand())*scale,rand()*Math.PI,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 const grassTexture=proceduralTexture('#547f3d','#b2c67a',17,1.2),soilTexture=proceduralTexture('#78552c','#d0a052',31,1.1),pathTexture=proceduralTexture('#b5a17b','#e1d1a9',53,1.1);
+function fabricTexture(kind){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');if(kind==='plaid'){x.fillStyle='#526c42';x.fillRect(0,0,512,512);for(let p=0;p<512;p+=32){x.fillStyle=p%64?'#a7b58a':'#293f35';x.globalAlpha=.52;x.fillRect(p,0,12,512);x.fillRect(0,p,512,12)}x.globalAlpha=.8;for(let p=16;p<512;p+=64){x.fillStyle='#b34f3e';x.fillRect(p,0,4,512);x.fillRect(0,p,512,4)}}else if(kind==='denim'){x.fillStyle='#294c70';x.fillRect(0,0,512,512);for(let i=0;i<5200;i++){const px=(i*73)%512,py=(i*137)%512;x.fillStyle=i%2?'#8ca5b7':'#132f50';x.globalAlpha=.12;x.fillRect(px,py,2,1)}for(let p=0;p<512;p+=8){x.fillStyle='#9db0c0';x.globalAlpha=.09;x.fillRect(p,0,1,512)}}else{x.fillStyle='#b88b42';x.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const px=(i*37)%512,py=(i*97)%512;x.fillStyle=i%2?'#f1d18a':'#704a24';x.globalAlpha=.18;x.fillRect(px,py,2,2)}}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+const plaidMap=fabricTexture('plaid'),denimMap=fabricTexture('denim'),strawMap=fabricTexture('straw');
 const grassSurface=new THREE.MeshStandardMaterial({color:0xc0d5a2,map:grassTexture,roughness:1});
 // Real aerial farm photography replaces the procedural grass when it loads.
 // The existing procedural texture remains as a safe offline/network fallback.
@@ -120,7 +120,7 @@ function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position
  return g}
 const shed=building(-16,-15,11,9,barnFacade,roof,'SHED');const farmhouse=building(16,-16,12,10,farmhouseFacade,roof,'FARMHOUSE');const market=building(17,18,12,9,marketFacade,roof,'MARKET');
 // Architectural trim, porch, windows, roof ridges and signboards give each building a distinct silhouette.
-// CC0 model credits: Farmer in Overalls (Mint, CC0 1.0) and Farm Tractor (tevy, CC0 1.0).
+// Character and tractor details are built into this game; no model downloads are required.
 function trimBuilding(g,w,d){for(const x of [-w*.28,w*.28]){box(g,x,2.1,d/2+.12,.92,.86,.08,windowMat);box(g,x,2.1,d/2+.17,.09,.95,.08,white);box(g,x,2.1,d/2+.17,.98,.09,.08,white)}box(g,0,.18,d/2+.55,w*.72,.18,1.05,wood);for(const x of [-w*.31,w*.31])box(g,x,.85,d/2+.85,.16,1.7,.16,white);box(g,0,3.2,d/2+.2,w*.8,.48,.18,gold)}
 trimBuilding(shed,11,9);trimBuilding(farmhouse,12,10);trimBuilding(market,12,9);
 // Farmhouse porch steps and a stone path to the front door.
@@ -156,15 +156,14 @@ for(let i=0;i<3;i++){const bale=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,
 const trough=box(scene,-11,.45,-4,3,.75,1.1,metal);box(scene,-11,.82,-4,2.8,.08,.9,mat(0x6fa8b0));
 // Small flower beds along the farmhouse and market paths.
 for(let i=0;i<34;i++){const x=-27+(i%17)*3.4,z=i<17?-25:31;const stem=cylinder(x,.28,z,.035,.55,leaf);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),mat(i%2?0xe7b5c2:0xf0d66b));bloom.position.set(x,.58,z);scene.add(bloom)}
-function tractor(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.95,0,3.5,1.25,2.1,mat(0x3b8a4f));box(g,.25,2,0,1.5,1.1,1.6,mat(0x8ec6d5));box(g,1.3,1.55,0,1.2,.5,1.9,gold);for(const [xx,zz,rr] of [[-1.1,1.1,.65],[-1.1,-1.1,.65],[1.2,1.05,.4],[1.2,-1.05,.4]]){let w=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.35,16),dark);w.rotation.x=Math.PI/2;w.position.set(xx,rr,zz);g.add(w)}return g}
+function tractor(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const green=mat(0x357b3c,.62),rubber=mat(0x171b1b,1),rim=mat(0xc3c9c5,.38),glass=new THREE.MeshStandardMaterial({color:0x8fc7d2,roughness:.18,metalness:.12,transparent:true,opacity:.72});box(g,0,.95,0,3.5,1.25,2.1,green);box(g,.25,2,0,1.5,1.1,1.6,glass);box(g,1.3,1.55,0,1.2,.5,1.9,gold);box(g,1.79,1.02,0,.08,.72,1.05,metal);for(let k=0;k<9;k++)box(g,1.84,.72+k*.075,0,.035,.025,.88,dark);for(const zSide of [-.72,.72]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,16),mat(0xffe8a1,.25));lamp.rotation.z=Math.PI/2;lamp.position.set(1.87,1.32,zSide);g.add(lamp)}box(g,-.48,2.62,0,.11,1.35,.12,green);box(g,.98,2.62,0,.11,1.35,.12,green);box(g,.25,3.27,0,1.55,.11,1.7,green);box(g,.25,2.55,-.78,1.5,.09,.09,green);box(g,.25,2.55,.78,1.5,.09,.09,green);const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.85,10),dark);exhaust.position.set(1.25,2.12,-.58);g.add(exhaust);const exhaustTop=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.08,10),metal);exhaustTop.position.set(1.25,2.57,-.58);g.add(exhaustTop);for(const [xx,zz,rr] of [[-1.1,1.1,.65],[-1.1,-1.1,.65],[1.2,1.05,.4],[1.2,-1.05,.4]]){const wheel=new THREE.Group();wheel.position.set(xx,rr,zz);g.add(wheel);const tire=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.38,24),rubber);tire.rotation.x=Math.PI/2;wheel.add(tire);const side=new THREE.Mesh(new THREE.TorusGeometry(rr*.68,.075,8,24),rim);side.position.z=zz>0?.205:-.205;wheel.add(side);const hub=new THREE.Mesh(new THREE.CylinderGeometry(rr*.35,rr*.35,.405,20),rim);hub.rotation.x=Math.PI/2;wheel.add(hub);for(let t=0;t<16;t++){const a=t*Math.PI/8;const lug=new THREE.Mesh(new THREE.BoxGeometry(rr*.3,.13,.16),rubber);lug.position.set(Math.cos(a)*rr*.92,Math.sin(a)*rr*.92,0);lug.rotation.z=a;wheel.add(lug)}}box(g,-2.05,.48,0,.75,.22,1.55,metal);return g}
 const farmTractor=tractor(-25,18);
-if(cc0ModelLoader){cc0ModelLoader.load('https://tevy.dev/models/farm-tractor/v1/lod0.glb',(gltf)=>{const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());const scale=4.1/Math.max(size.x,size.z);model.scale.setScalar(scale);model.rotation.y=Math.PI/2;model.position.y=-bounds.min.y*scale;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});farmTractor.traverse(o=>{if(o.isMesh)o.visible=false});farmTractor.add(model);},undefined,(error)=>console.warn('CC0 tractor model unavailable; keeping built-in tractor.',error))}
 // Grain silo and windmill establish a larger working farm beyond the playable yard.
 const silo=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,8,20),mat(0x9daeb0));silo.position.set(29,4,-13);silo.castShadow=true;scene.add(silo);const siloRoof=new THREE.Mesh(new THREE.ConeGeometry(2.45,1.8,20),roof);siloRoof.position.set(29,8.8,-13);scene.add(siloRoof);
 const mill=new THREE.Group();mill.position.set(-31,0,-8);scene.add(mill);cylinder(-31,4,-8,.22,8,wood);for(let i=0;i<4;i++){const blade=box(mill,0,7.1,0,.35,4,.16,white);blade.rotation.z=i*Math.PI/2}cylinder(-31,7.1,-8,.42,.55,gold);
 function person(){
  const g=new THREE.Group();
- const skin=mat(0xc98f68,.72),shirt=mat(0x426f50,.92),shirtLight=mat(0x638c5d,.9),trousers=mat(0x35485a,.94),boots=mat(0x302820,.78),leather=mat(0x765033,.8),hair=mat(0x382b24,.9),eye=mat(0x211b18,.45),stitch=mat(0xb7a078,.85);
+ const skin=mat(0xc98f68,.72),shirt=new THREE.MeshStandardMaterial({color:0xffffff,map:plaidMap,roughness:.94}),shirtLight=mat(0x638c5d,.9),trousers=new THREE.MeshStandardMaterial({color:0xffffff,map:denimMap,roughness:.98}),boots=mat(0x302820,.78),leather=mat(0x765033,.8),hair=mat(0x382b24,.9),eye=mat(0x211b18,.45),stitch=mat(0xb7a078,.85),straw=new THREE.MeshStandardMaterial({color:0xffffff,map:strawMap,roughness:1});
  function part(geo,m,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
  // Layered torso, neck and shoulders give the farmer a more natural silhouette.
  part(new THREE.CapsuleGeometry(.39,.77,8,16),shirt,0,1.52,0);
@@ -181,10 +180,11 @@ function person(){
   part(new THREE.SphereGeometry(.065,10,8),hair,x,2.62,.27,0,0,x*.7);
   part(new THREE.BoxGeometry(.12,.035,.045),hair,x,2.69,.26,0,0,x*.18);
  }
- // Short, textured hair and a practical cap instead of a featureless head.
+ // Natural hair under a broad woven straw farmer hat.
  part(new THREE.SphereGeometry(.325,20,12,0,Math.PI*2,0,Math.PI*.55),hair,0,2.58,-.015);
- part(new THREE.CylinderGeometry(.29,.31,.18,20),mat(0x3f6548),0,2.78,0);
- part(new THREE.CylinderGeometry(.43,.43,.055,24),mat(0x3f6548),0,2.69,.08);
+ part(new THREE.CylinderGeometry(.30,.34,.2,24),straw,0,2.78,0);
+ part(new THREE.CylinderGeometry(.52,.52,.075,32),straw,0,2.70,.035);
+ part(new THREE.TorusGeometry(.33,.025,8,28),leather,0,2.81,0);
  // Work shirt details: collar, placket, buttons, pockets, seams and rolled cuffs.
  for(const x of [-.13,.13])part(new THREE.BoxGeometry(.18,.22,.08),shirtLight,x,1.99,.29,0,0,x*.8);
  part(new THREE.BoxGeometry(.075,.65,.055),shirtLight,0,1.57,.385);
@@ -220,9 +220,6 @@ function person(){
  g.userData={legs,arms};return g;
 }
 const farmer=person();scene.add(farmer);farmer.position.set(0,0,8);
-// Replace the placeholder farmer with a detailed CC0 model when the model file loads.
-// The original procedural character remains as a fallback if the network is unavailable.
-if(cc0ModelLoader){cc0ModelLoader.load('https://cdn.mint.gg/owned-artifacts/97fb70b7b54bb11051ec6909a1ec769103bbed7739d12a5d3d63230eafd7d3ca',(gltf)=>{const model=gltf.scene;const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());const scale=1.82/Math.max(.001,size.y);model.scale.setScalar(scale);model.position.y=-bounds.min.y*scale;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(.48,o.material.roughness??.7);o.material.needsUpdate=true}}});farmer.traverse(o=>{if(o.isMesh)o.visible=false});farmer.add(model);farmer.userData.realisticModel=model;},undefined,(error)=>console.warn('CC0 farmer model unavailable; keeping built-in farmer.',error))}
 const markerMat=new THREE.MeshBasicMaterial({color:0xffdf74});const marker=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,32),markerMat);marker.rotation.x=-Math.PI/2;marker.position.y=.05;scene.add(marker);
 const points=[{id:'shed',name:'Equipment Shed',x:-16,z:-15},{id:'board',name:'Order Board',x:0,z:-18},{id:'field',name:'Wheat Field',x:0,z:24},{id:'home',name:'Farmhouse',x:16,z:-16},{id:'market',name:'Farm Market',x:17,z:24}];
 
