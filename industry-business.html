@@ -111,17 +111,20 @@ render();save();saveState();
   detailPanel.scrollIntoView({behavior:"smooth",block:"start"});
  }
  const overview=$("overview");
- overview.addEventListener("click",event=>{
-  const card=event.target.closest("[data-overview-detail]");
-  if(!card||!overview.contains(card))return;
-  openOverviewDetail(card.dataset.overviewDetail);
+ const overviewCards=Array.from(overview.querySelectorAll("[data-overview-detail]"));
+ overviewCards.forEach(card=>{
+  card.setAttribute("aria-expanded","false");
+  const activate=()=>openOverviewDetail(card.dataset.overviewDetail);
+  card.addEventListener("click",event=>{event.preventDefault();activate()});
+  card.addEventListener("keydown",event=>{
+   if(event.key!=="Enter"&&event.key!==" ")return;
+   event.preventDefault();activate();
+  });
  });
- overview.addEventListener("keydown",event=>{
-  const card=event.target.closest("[data-overview-detail]");
-  if(!card||!overview.contains(card)||(event.key!=="Enter"&&event.key!==" "))return;
-  event.preventDefault();openOverviewDetail(card.dataset.overviewDetail);
+ $("closeOverviewDetail").addEventListener("click",()=>{
+  detailPanel.hidden=true;
+  overviewCards.forEach(card=>card.setAttribute("aria-expanded","false"));
  });
- $("closeOverviewDetail").addEventListener("click",()=>{detailPanel.hidden=true;overview.querySelectorAll("[data-overview-detail]").forEach(card=>card.setAttribute("aria-expanded","false"))});
 }
 })();
 </script></body></html>
