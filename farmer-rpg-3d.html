@@ -171,7 +171,7 @@ const state={mission:Math.min(5,Math.max(0,Number(savedFarm.mission)||0)),tools:
 crops.forEach((crop,i)=>{if(i<state.harvest)crop.visible=false});
 function refreshSharedStats(){const v=currentVitals(),w=readWallet();state.stamina=v.stamina;state.calories=v.calories;state.water=v.water;state.coins=w.coins;state.bankCoins=w.bankCoins}
 function consumeFarmWork(){const d=readCharacter(),now=Date.now(),reserve=Array.isArray(d.nutrientReserve)?d.nutrientReserve.slice():[0,0,0,0,0,0,0];while(reserve.length<7)reserve.push(0);
- const stamina=Math.max(0,Math.min(1000,Number(d.stamina??d.workStamina??1000))),energy=Math.max(0,Number(d.energyCurrent??d.calories??9000)),water=Math.max(0,Number(reserve[6]??2000)),hygiene=Math.max(0,Number(d.hygieneCurrent??1000)),nutrientCost=[.45,.00065,.045,.0075,.025,.065],missing=[];
+ const stamina=Math.max(0,Math.min(1000,Number(d.stamina??d.workStamina??1000))),energy=Math.max(0,Number(d.energyCurrent??d.calories??9000)),water=Math.max(0,Number(Array.isArray(d.nutrientReserve)&&d.nutrientReserve.length>6?reserve[6]:2000)),hygiene=Math.max(0,Number(d.hygieneCurrent??1000)),nutrientCost=[.45,.00065,.045,.0075,.025,.065],missing=[];
  if(stamina<4)missing.push('stamina');if(energy<4)missing.push('calories');if(water<2)missing.push('water');if(hygiene<.5)missing.push('hygiene');
  nutrientCost.forEach((n,i)=>{if(Number(reserve[i]||0)>0&&Number(reserve[i]||0)<n)missing.push(['vitamin A','vitamin B6','vitamin C','vitamin D','protein','carbohydrates'][i])});
  if(missing.length){msg('Work paused: not enough '+missing.join(', ')+'. Replenish your character resources in Daily Life.');return false}
