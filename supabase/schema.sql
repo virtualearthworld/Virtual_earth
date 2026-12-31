@@ -80,3 +80,12 @@ begin
   alter publication supabase_realtime add table public.world_businesses;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Explicit API grants: public directory reads are public; private saves require login.
+grant usage on schema public to anon, authenticated;
+grant select on public.player_profiles, public.world_presence, public.world_businesses to anon, authenticated;
+grant insert, update on public.player_profiles to authenticated;
+grant select, insert, update, delete on public.player_saves to authenticated;
+grant insert, update on public.world_presence to authenticated;
+grant insert, update, delete on public.world_businesses to authenticated;
