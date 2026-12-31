@@ -81,4 +81,7 @@ window.addEventListener("storage",e=>{if(e.key===walletKey||e.key===shoppingKey)
 setInterval(()=>{const data=readShopping();applyHomeGeneration(data);saveShopping(data);render()},15000);
 const initial=readShopping();applyHomeGeneration(initial);saveShopping(initial);render();
 </script>
+
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
 </body></html>
