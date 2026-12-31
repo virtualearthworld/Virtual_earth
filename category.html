@@ -10,7 +10,6 @@ header{position:sticky;top:0;z-index:3;display:flex;justify-content:space-betwee
 .brand{font-weight:850}.brand span{color:var(--accent)}a{color:var(--accent)}.nav{display:flex;gap:8px;flex-wrap:wrap}.link{display:inline-block;text-decoration:none;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:10px}
 main{max-width:1100px;margin:auto;padding:30px 16px 64px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:9px 0 12px}h2{margin:0 0 10px}p{color:var(--muted);line-height:1.6}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(140deg,#173451,#101e31 70%)}.hero-row{display:flex;justify-content:space-between;gap:20px;align-items:start;flex-wrap:wrap}.wallet{border:1px solid var(--accent);border-radius:14px;padding:12px 16px;white-space:nowrap}.wallet strong{color:var(--accent);font-size:1.25rem}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}.tile{border:1px solid var(--line);border-radius:18px;background:linear-gradient(150deg,var(--panel2),var(--panel));padding:20px}.tile .icon{font-size:2rem}.tile h3{margin:10px 0 6px}.tile p{margin:0}.note{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}.primary{display:inline-block;background:var(--accent);color:#072219;font-weight:750;text-decoration:none;padding:11px 15px;border-radius:10px;margin-top:12px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:20px}}
-html{min-height:100%;height:auto;overflow-y:auto!important}body{min-height:100%;height:auto;overflow-y:auto!important;overflow-x:hidden!important}
 </style></head>
 <body>
 <header><div class="brand">🌐 Virtual <span>Earth</span></div><nav class="nav"><a class="link" href="index.html">← Back to Home</a><a class="link" href="index.html#challengeHeading">Challenges &amp; Rewards</a></nav></header>
@@ -32,14 +31,12 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
-if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Open your businesses and manage them like a real owner. Review industry-specific orders, pickups, bookings, cleaning schedules, projects, production, customer messages, staff, finances and market insights from dedicated business dashboards.";item.items=[["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
+if(key==="work"&&subcategory==="business"){document.getElementById("title").textContent="🏪 Business & Commerce";document.getElementById("intro").textContent="Explore hands-on business simulations. Run a construction task, serve a restaurant customer, complete a taxi trip, or operate a virtual mine. Complete business work to earn Business Points, then trade those points with other consumers in the marketplace.";item.items=[["🏗️","Construction Demo House","Walk through a demo house and complete a hands-on repair task."],["🍽️","Restaurant Business","Open the Restaurant Business dashboard to manage customer orders, buy ingredients, fulfil deliveries, hire staff, and track business finances."],["🚕","Transportation & Taxi Business","Pick up a passenger, choose the requested destination, and complete the ride."],["🔄","Business Points Marketplace","List Business Points earned from work and let other consumers buy them with Virtual Earth coins."]];
 item.items.push(["⚙️","Resource Economy","Mine raw ores, manufacture steel and copper ingots, and supply construction projects from shared inventory."],["🏢","Business Operations","Hire employees, manage payroll and operating costs, and complete business contracts."]);
 const businessCategories=[
 ["🏗️","Construction & Property","General contractors, home builders, renovations, roofing, plumbing, electrical, HVAC, landscaping, property management, real estate, and rental businesses."],
-["🍽️","Restaurant Business","Restaurants, cafés, takeout kitchens, food trucks, catering kitchens, ingredient purchasing, customer orders and meal dispatch."],
-
-["🚚","Transportation & Automotive","Trucking, freight, parcel delivery, moving, logistics, fleet services, auto dealerships, vehicle repair, car washes, rentals, and commercial transport."],
-["🚕","Taxi & Rideshare","Passenger pickups, airport trips, local rides, scheduled journeys, rideshare requests, driver availability and trip dispatch."],
+["🍽️","Restaurants, Food & Hospitality","Restaurants, cafés, food trucks, catering, bakeries, grocery food services, hotels, motels, and beverage businesses."],
+["🚚","Transportation & Automotive","Taxi and rideshare, trucking, delivery, moving, logistics, auto dealerships, vehicle repair, car washes, rentals, and public transport."],
 ["🛍️","Retail & Shopping","Clothing stores, convenience stores, supermarkets, pharmacies, online shops, electronics, furniture, and specialty retail."],
 ["🌾","Agriculture & Farming","Crop farms, livestock, dairy, poultry, greenhouses, nurseries, fisheries, forestry, and agricultural services."],
 ["🏭","Manufacturing & Industrial","Food processing, clothing, furniture, machinery, metal fabrication, plastics, packaging, and industrial production."],
@@ -51,7 +48,6 @@ const businessCategories=[
 ["🎥","Media, Marketing & Entertainment","Advertising, marketing agencies, photography, video production, publishing, broadcasting, music, gaming, and content creation."],
 ["⚖️","Professional & Consulting Services","Law firms, engineering, architecture, consulting, human resources, design, translation, and other professional practices."],
 ["🧹","Cleaning, Maintenance & Home Services","Residential and commercial cleaning, pest control, appliance repair, handyman services, waste removal, and maintenance."],
-["🚛","Garbage Dumping","A dedicated waste collection and disposal company: customer pickup requests, garbage truck routes, disposal-site records, recycling and operating equipment. R01 pilot business."],
 ["✈️","Travel, Tourism & Recreation","Travel agencies, tour operators, attractions, resorts, visitor experiences, recreation rentals, and destination services."],
 ["🏋️","Sports & Fitness","Gyms, personal training, sports clubs, coaching, recreation centres, martial arts, and fitness instruction."],
 ["⚡","Energy, Utilities & Natural Resources","Electricity, renewable energy, solar installation, water services, utilities, mining, and resource-related businesses."],
@@ -65,7 +61,6 @@ item.items.push(...businessCategories);
 "Construction & Property":4000,
 "Restaurants, Food & Hospitality":4000,
 "Transportation & Automotive":4000,
-"Taxi & Rideshare":4000,
 "Retail & Shopping":4000,
 "Agriculture & Farming":4000,
 "Manufacturing & Industrial":4000,
@@ -77,7 +72,6 @@ item.items.push(...businessCategories);
 "Media, Marketing & Entertainment":4000,
 "Professional & Consulting Services":4000,
 "Cleaning, Maintenance & Home Services":4000,
-"Garbage Dumping":4000,
 "Travel, Tourism & Recreation":4000,
 "Sports & Fitness":4000,
 "Energy, Utilities & Natural Resources":4000,
@@ -129,7 +123,6 @@ item.items.forEach(x=>{const isConstruction=key==="work"&&subcategory==="busines
  card.insertAdjacentHTML("beforeend",'<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--gold);font-weight:800">'+(owned?'✓ BUSINESS OPEN':'Opening fee: '+openingFee.toLocaleString()+' Virtual Earth Coins')+'</div><div style="color:var(--muted);font-size:.88rem;margin-top:4px">'+(owned?'Already purchased — enter your business.':'One-time fee. Pocket and bank coins can both be used.')+'</div>');
  card.addEventListener("click",event=>{event.preventDefault();if(purchaseBusiness(businessId,x[1],openingFee)){location.href=card.href;}});
 }list.appendChild(card)});
-if(key==="work"&&subcategory==="business"){list.insertAdjacentHTML("beforeend",'<a class="tile" href="shared-economy.html" style="display:block;text-decoration:none;color:var(--text)"><div class="icon">🌐</div><h3>Shared Business Marketplace</h3><p>Connect farms, manufacturers, restaurants, construction companies, transport providers and retailers through business-to-business trade.</p><div style="margin-top:14px;color:var(--accent);font-weight:800">Open Shared Marketplace →</div></a>')}
 document.getElementById("rewardNote").textContent="Your "+item.title+" category visit reward is handled on the home page and can be earned only once in this browser.";
 if(key==="explore"){
 const travel=document.createElement("section");travel.style.marginTop="28px";
@@ -144,7 +137,4 @@ claim.addEventListener("click",()=>{const p=readProgress();p.completed=p.complet
 }
 function updateBalance(){try{const p=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||'{"coins":0,"completed":[]}');document.getElementById("balance").textContent=Number(p.coins)||0;}catch{document.getElementById("balance").textContent="0";}}
 updateBalance();
-</script>
-<script src="multiplayer-config.js"></script>
-<script src="multiplayer-client.js"></script>
-</body></html>
+</script></body></html>
