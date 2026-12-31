@@ -127,6 +127,7 @@ item.items.forEach(x=>{const isConstruction=key==="work"&&subcategory==="busines
  card.insertAdjacentHTML("beforeend",'<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--gold);font-weight:800">'+(owned?'✓ BUSINESS OPEN':'Opening fee: '+openingFee.toLocaleString()+' Virtual Earth Coins')+'</div><div style="color:var(--muted);font-size:.88rem;margin-top:4px">'+(owned?'Already purchased — enter your business.':'One-time fee. Pocket and bank coins can both be used.')+'</div>');
  card.addEventListener("click",event=>{event.preventDefault();if(purchaseBusiness(businessId,x[1],openingFee)){location.href=card.href;}});
 }list.appendChild(card)});
+if(key==="work"&&subcategory==="business"){list.insertAdjacentHTML("beforeend",'<a class="tile" href="shared-economy.html" style="display:block;text-decoration:none;color:var(--text)"><div class="icon">🌐</div><h3>Shared Business Marketplace</h3><p>Connect farms, manufacturers, restaurants, construction companies, transport providers and retailers through business-to-business trade.</p><div style="margin-top:14px;color:var(--accent);font-weight:800">Open Shared Marketplace →</div></a>')}
 document.getElementById("rewardNote").textContent="Your "+item.title+" category visit reward is handled on the home page and can be earned only once in this browser.";
 if(key==="explore"){
 const travel=document.createElement("section");travel.style.marginTop="28px";
