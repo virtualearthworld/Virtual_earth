@@ -65,6 +65,6 @@ const isGameSaveKey=k=>typeof k==="string"&&saveKeys.test(k)&&!k.endsWith("__ve_
  sb.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;authUI();if(user){Promise.resolve().then(async()=>{await upsertProfile();await syncAll(false);startLive();}).catch(e=>say(e.message||"Multiplayer setup error."));}else{if(channel)sb.removeChannel(channel);clearInterval(presenceTimer);}});
  const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(this===localStorage&&isGameSaveKey(key))originalSet.call(this,key+"__ve_cloud_saved_at",String(Date.now()));originalSet.call(this,key,value);if(this===localStorage&&isGameSaveKey(key))scheduleSave(key);};
  window.addEventListener("storage",e=>{if(e.key&&isGameSaveKey(e.key)&&user)scheduleSave(e.key);});
- window.addEventListener("beforeunload",()=>{if(user)presence();});
+ window.addEventListener("pagehide",()=>{if(user)presence();});
 }
 })();
