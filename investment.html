@@ -17,14 +17,15 @@ main{max-width:1080px;margin:auto;padding:30px 16px 60px}.eyebrow{color:var(--ac
 <section class="summary"><div class="stat"><span>Total investment money</span><strong id="totalInvested">0 coins</strong></div><div class="stat"><span>Current investment worth</span><strong id="currentWorth">0 coins</strong></div><div class="stat"><span>Available wallet coins</span><strong id="availableCoins">0 coins</strong></div></section>
 <div class="eyebrow">Investment categories</div><h2 style="margin-top:6px">Choose an investment area</h2>
 <section class="grid" id="categories">
+<a class="tile" href="rental-properties.html"><div class="icon">🏘️</div><h3>Rental Properties</h3><p>Purchase virtual rental units and collect simulated rent.</p></a>
 <a class="tile" href="#invest" data-category="Real Estate"><div class="icon">🏠</div><h3>Real Estate</h3><p>Buy and hold virtual properties and property assets.</p></a>
 <a class="tile" href="#invest" data-category="Bank Fixed-Interest Deposits"><div class="icon">🏦</div><h3>Bank Fixed-Interest Deposits</h3><p>Place virtual coins in a fixed-term bank deposit and track game interest.</p></a>
 <a class="tile" href="#invest" data-category="Gold & Silver"><div class="icon">🥇</div><h3>Gold &amp; Silver</h3><p>Hold simulated gold, silver and other precious metals.</p></a>
 </section>
 <div class="panel" style="margin-top:16px"><div class="eyebrow">Coming soon</div><h2 style="margin-top:6px">More investment opportunities</h2><p>These categories are planned for a future update and cannot be selected or purchased yet.</p><div class="grid">
-<div class="tile coming-soon"><div class="icon">📊</div><h3>Stock Market</h3><p>Coming Soon</p></div>
+<a class="tile" href="stock-market.html"><div class="icon">📈</div><h3>Stock Market</h3><p>Buy shares in eligible Virtual Earth public companies.</p></a>
 <div class="tile coming-soon"><div class="icon">📁</div><h3>Mutual Funds &amp; Investment Funds</h3><p>Coming Soon</p></div>
-<div class="tile coming-soon"><div class="icon">🏢</div><h3>Business Investments</h3><p>Coming Soon</p></div>
+<a class="tile" href="stock-market.html"><div class="icon">🏢</div><h3>Business Investments</h3><p>Support growing companies by purchasing their listed shares.</p></a>
 </div></div>
 <section class="panel" id="invest"><div class="eyebrow">Add to your portfolio</div><h2 style="margin-top:6px">Make a virtual investment</h2><p>Select a category and amount. Coins are moved from your pocket first, then your bank if needed.</p>
 <div class="row"><div class="field"><label for="investmentCategory">Investment category</label><select id="investmentCategory"><option>Real Estate</option><option>Bank Fixed-Interest Deposits</option><option>Gold &amp; Silver</option></select></div><div class="field"><label for="investmentAmount">Amount (Virtual Earth coins)</label><input id="investmentAmount" type="number" min="1" step="1" placeholder="Enter coin amount"></div><div class="field" id="depositTermWrap" hidden><label for="depositTerm">Fixed deposit term</label><select id="depositTerm"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">1 year</option></select></div><button class="button" id="investButton">Invest Coins</button></div><p id="depositInfo" class="muted" hidden>Virtual bank rate: 5% annual simple interest, calculated daily and capped at the selected term. This is a game-only rate, not a real bank offer.</p><p class="status" id="status" aria-live="polite"></p></section>
