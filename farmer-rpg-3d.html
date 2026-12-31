@@ -120,8 +120,6 @@ const grass=grassSurface,pathMat=pathSurface,wood=mat(0x855535),roof=mat(0x713f3
 const barnFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94});
 const farmhouseFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
 const marketFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92});
-const facadeLoader=new THREE.TextureLoader();facadeLoader.setCrossOrigin('anonymous');
-function applyFacadePhoto(material,url,repeatX,repeatY){facadeLoader.load(url,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texture.minFilter=THREE.LinearMipmapLinearFilter;material.map=texture;material.needsUpdate=true},undefined,()=>{});}
 
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function ground(x,z,w,d,m,y=-.04){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
