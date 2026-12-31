@@ -41,21 +41,25 @@ async function main(){
     await page.locator('.tab[data-tab="overview"]').click();
     assert.equal(await page.locator("#overview").isVisible(),true,"Overview tab failed");
    }
+   const dashboardUrl=page.url();
    await page.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
+   assert.equal(page.url(),dashboardUrl,name+": informational panel should not act like a folder");
+   const insightsFolder=page.locator("#veBusinessFolders [data-section='insights']");
+   assert.equal(await insightsFolder.count(),1,name+": Business Insights folder missing");
+   await insightsFolder.click();
    await page.waitForURL(/business-section\.html/);
-   assert.equal(await page.locator("#heading").textContent(),"Business insights",name+": insights folder failed");
+   assert.equal(new URL(page.url()).searchParams.get("section"),"insights",name+": insights folder opened wrong section");
+   assert.equal(await page.locator("#heading").textContent(),"Business Insights",name+": insights detail failed");
    await page.goBack();
    await page.waitForURL(/industry-business\.html/);
-   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": browser Back failed");
-   await page.locator("[data-ve-assets]").click();
-   assert.equal(await page.locator("#assets").isVisible(),true,name+": Assets tab failed");
-   await page.locator("#assets .item").first().click({position:{x:20,y:20}});
+   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": return from insights failed");
+   await page.locator("#veBusinessFolders [data-section='assets']").click();
    await page.waitForURL(/business-section\.html/);
-   assert.equal(new URL(page.url()).searchParams.get("section"),"assets",name+": asset folder opened wrong section");
-   assert.equal(await page.locator("#heading").isVisible(),true,name+": asset detail failed");
+   assert.equal(new URL(page.url()).searchParams.get("section"),"assets",name+": Assets & Resources folder opened wrong section");
+   assert.equal(await page.locator("#heading").textContent(),"Assets & Resources",name+": asset detail failed");
    await page.goBack();
    await page.waitForURL(/industry-business\.html/);
-   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": Back from asset failed");
+   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": return from assets failed");
   }
   await page.goto(base+"/restaurant-business.html",{waitUntil:"domcontentloaded"});
   await page.locator("#overview .grid .item").first().click({position:{x:20,y:20}});
@@ -80,7 +84,7 @@ async function main(){
   await page.goForward();
   await page.waitForURL(/industry-business\.html/);
   assert.equal(await page.locator("#businessTitle").isVisible(),true,"Browser Forward did not restore the business dashboard");
-  console.log("PASS: "+businesses.length+" industry dashboards, insight and asset folders, dashboard tabs, Restaurant nested folders, and browser Back navigation.");
+  console.log("PASS: "+businesses.length+" industry dashboards, explicit Business Insights and Assets folders, informational panels remain non-clickable, dashboard tabs, Restaurant nested folders, and browser Back navigation.");
   await context.close();
 
   // WebKit is used as an additional Safari-engine check for the reported Back-button problem.
@@ -106,7 +110,7 @@ async function main(){
    assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","WebKit Back to Business & Commerce failed");
    await safariContext.close();
   }finally{await safariEngine.close();}
-  console.log("PASS: "+businesses.length+" industry dashboards, Restaurant nested folders, Chromium history, and WebKit/Safari-engine Back navigation.");
+  console.log("PASS: "+businesses.length+" industry dashboards, explicit folder navigation, Restaurant nested folders, Chromium history, and WebKit/Safari-engine Back navigation.");
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
