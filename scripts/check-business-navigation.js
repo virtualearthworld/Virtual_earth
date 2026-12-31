@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { chromium, webkit } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const businesses = [
 "Construction & Property","Restaurants, Food & Hospitality","Transportation & Automotive","Retail & Shopping","Agriculture & Farming","Manufacturing & Industrial","Banking, Finance & Insurance","Healthcare & Medical","Beauty, Personal Care & Wellness","Education & Training","Technology & Digital Businesses","Media, Marketing & Entertainment","Professional & Consulting Services","Cleaning, Maintenance & Home Services","Travel, Tourism & Recreation","Sports & Fitness","Energy, Utilities & Natural Resources","Events, Weddings & Creative Services","Personal, Family & Community Services","Wholesale, Distribution & Trading","Other Specialized Businesses","Taxi & Rideshare","Construction Demo House","Transportation & Taxi Business"
@@ -82,6 +82,31 @@ async function main(){
   assert.equal(await page.locator("#businessTitle").isVisible(),true,"Browser Forward did not restore the business dashboard");
   console.log("PASS: "+businesses.length+" industry dashboards, insight and asset folders, dashboard tabs, Restaurant nested folders, and browser Back navigation.");
   await context.close();
+
+  // WebKit is used as an additional Safari-engine check for the reported Back-button problem.
+  const safariEngine=await webkit.launch({headless:true});
+  try{
+   const safariContext=await safariEngine.newContext();
+   await safariContext.addInitScript(owned=>{
+    localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify({ownedBusinesses:owned,coins:100000,bankCoins:100000}));
+    localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify({accounts:{}}));
+   },businesses.map(businessId).concat("core:Restaurant Business"));
+   const safariPage=await safariContext.newPage();
+   await safariPage.route("https://**/*",route=>route.abort());
+   await safariPage.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
+   await safariPage.getByRole("link",{name:/Construction & Property/}).click();
+   await safariPage.waitForURL(/industry-business\\.html/);
+   await safariPage.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
+   await safariPage.waitForURL(/business-section\\.html/);
+   await safariPage.goBack();
+   await safariPage.waitForURL(/industry-business\\.html/);
+   assert.equal(await safariPage.locator("#businessTitle").isVisible(),true,"WebKit Back from folder failed");
+   await safariPage.goBack();
+   await safariPage.waitForURL(/category\\.html/);
+   assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","WebKit Back to Business & Commerce failed");
+   await safariContext.close();
+  }finally{await safariEngine.close();}
+  console.log("PASS: "+businesses.length+" industry dashboards, Restaurant nested folders, Chromium history, and WebKit/Safari-engine Back navigation.");
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
