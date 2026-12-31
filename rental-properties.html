@@ -11,4 +11,7 @@ $("portfolio").innerHTML=d.properties.length?d.properties.map(p=>'<div class="ro
 $("listings").addEventListener("click",e=>{const btn=e.target.closest("[data-buy]");if(!btn)return;const offer=offers.find(x=>x.id===btn.dataset.buy),w=wallet(),available=w.coins+w.bankCoins;if(!offer||data().properties.some(p=>p.id===offer.id))return;if(available<offer.price){$("status").textContent="You need "+money(offer.price-available)+" more coins.";return}let left=offer.price,fromPocket=Math.min(left,w.coins);w.coins-=fromPocket;left-=fromPocket;w.bankCoins-=left;w.transactions.unshift({id:"property-buy-"+Date.now(),title:"Purchased rental property: "+offer.name,amount:-offer.price,date:new Date().toISOString(),balanceAfter:w.coins,bankAfter:w.bankCoins});save(WK,w);const d=data();d.properties.push({...offer,dailyRent:offer.rent,purchasedAt:Date.now(),lastRentAt:Date.now()});save(PK,d);$("status").textContent=offer.name+" added to your rental portfolio.";render()});
 $("portfolio").addEventListener("click",e=>{const btn=e.target.closest("[data-rent]");if(!btn)return;const d=data(),p=d.properties.find(x=>x.id===btn.dataset.rent);if(!p)return;const amount=due(p);if(amount<1)return;const w=wallet();w.coins+=amount;w.transactions.unshift({id:"rent-income-"+Date.now(),title:"Rental income · "+p.name,amount,date:new Date().toISOString(),balanceAfter:w.coins,bankAfter:w.bankCoins});p.lastRentAt=Date.now();save(WK,w);save(PK,d);$("status").textContent="Collected "+money(amount)+" in virtual rental income.";render()});
 window.addEventListener("storage",render);render();
-})();</script></body></html>
+})();</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
