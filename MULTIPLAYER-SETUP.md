@@ -18,7 +18,7 @@ The multiplayer foundation is installed, but it will remain in setup-required mo
 - Email/password player accounts.
 - Private cloud backups for the game's existing localStorage progress keys.
 - Cross-device restoration of those private saves after login.
-- A shared online-player presence list.
+- A shared online-player presence list.\n- Realtime chat for signed-in players.\n- The multiplayer panel is included on all 44 main game pages.
 - A public directory of player-owned businesses.
 - Realtime refresh of player presence.
 
