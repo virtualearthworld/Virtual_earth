@@ -37,4 +37,7 @@ function showCelebration(){const box=$('completion');box.querySelectorAll('.fire
 function shuffle(){$('completion').hidden=true;$('completion').querySelectorAll('.firework').forEach(x=>x.remove());order=[0,1,2,3,4,5,6,7,8];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}if(isSolved())[order[0],order[1]]=[order[1],order[0]];dragSource=null;dragPointerId=null;selectedPos=null;moves=0;finished=false;paint();status.textContent='Press and hold a square to drag it, or click two squares to swap them.';sync()}
 $('shuffle').addEventListener('click',shuffle);$('reset').addEventListener('click',()=>{$('completion').hidden=true;$('completion').querySelectorAll('.firework').forEach(x=>x.remove());order=[0,1,2,3,4,5,6,7,8];dragSource=null;dragPointerId=null;selectedPos=null;moves=0;finished=false;paint();status.textContent='Fresh start. Drag squares into the correct positions, or click two squares to swap them.';sync()});window.addEventListener('storage',e=>{if(e.key===storageKey)sync()});shuffle();
 })();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
