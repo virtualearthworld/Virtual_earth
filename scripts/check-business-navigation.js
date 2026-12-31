@@ -44,34 +44,21 @@ async function main(){
    const dashboardUrl=page.url();
    await page.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
    assert.equal(page.url(),dashboardUrl,name+": informational panel should not act like a folder");
-   const insightsFolder=page.locator("#veBusinessFolders [data-section='insights']");
-   assert.equal(await insightsFolder.count(),1,name+": Business Insights folder missing");
-   await insightsFolder.click();
-   await page.waitForURL(/business-section\.html/);
-   assert.equal(new URL(page.url()).searchParams.get("section"),"insights",name+": insights folder opened wrong section");
-   assert.equal(await page.locator("#heading").textContent(),"Business Insights",name+": insights detail failed");
-   await page.goBack();
-   await page.waitForURL(/industry-business\.html/);
-   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": return from insights failed");
-   await page.locator("#veBusinessFolders [data-section='assets']").click();
-   await page.waitForURL(/business-section\.html/);
-   assert.equal(new URL(page.url()).searchParams.get("section"),"assets",name+": Assets & Resources folder opened wrong section");
-   assert.equal(await page.locator("#heading").textContent(),"Assets & Resources",name+": asset detail failed");
-   await page.goBack();
-   await page.waitForURL(/industry-business\.html/);
-   assert.equal(await page.locator("#businessTitle").isVisible(),true,name+": return from assets failed");
+   assert.equal(await page.locator("#veBusinessFolders").count(),0,name+": duplicate folder grid was injected");
+   assert.equal(await page.locator("#overview .two .panel").count(),2,name+": original briefing/insights layout changed");
+   assert.equal((await page.locator("#overview .two .panel").nth(0).locator("h2").textContent()).trim(),"Your business at a glance",name+": Morning Briefing panel changed");
+   assert.equal((await page.locator("#overview .two .panel").nth(1).locator("h2").textContent()).trim(),"Business insights",name+": Business Insights panel changed");
+   assert.equal(await page.locator('.tab[data-tab="finance"]').count(),1,name+": Finance & Insights tab missing");
+   assert.equal(await page.locator('.tab[data-ve-assets="1"]').count(),1,name+": Assets & Resources tab missing");
+   await page.locator('.tab[data-ve-assets="1"]').click();
+   assert.equal(await page.locator("#assets").isVisible(),true,name+": Assets & Resources tab did not open");
+   await page.locator('.tab[data-tab="overview"]').click();
+   assert.equal(await page.locator("#overview").isVisible(),true,name+": overview did not restore");
   }
   await page.goto(base+"/restaurant-business.html",{waitUntil:"domcontentloaded"});
-  await page.locator("#overview .grid .item").first().click({position:{x:20,y:20}});
-  await page.waitForURL(/business-section\.html/);
-  assert.equal(new URL(page.url()).searchParams.get("business"),"Restaurant Business");
-  assert.equal(await page.locator("#heading").textContent(),"Customer service");
-  assert.equal(await page.locator(".subfolder").count(),4,"Restaurant folder should show four nested folders");
-  await page.locator(".subfolder").first().click();
-  await page.waitForURL(/business-section\.html.*item=/);
-  assert.equal(await page.locator("#heading").textContent(),"Incoming customer orders");
-  await page.goBack();await page.waitForURL(/business-section\.html/);
-  await page.goBack();await page.waitForURL(/restaurant-business\.html/);
+  assert.equal(await page.locator("#overview .grid .item").count(),3,"Restaurant overview cards should remain in their original layout");
+  assert.equal(await page.locator("#overview .grid a.ve-restaurant-folder").count(),0,"Restaurant overview cards should not be replaced with extra folder tiles");
+  assert.equal(await page.locator("#veBusinessFolders").count(),0,"Restaurant dashboard should not receive a duplicate folder grid");
   assert.equal(await page.locator("h1").first().textContent(),"Restaurant Business");
   // Reproduce the user's actual route: Business & Commerce -> business dashboard -> browser Back.
   await page.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
@@ -84,7 +71,7 @@ async function main(){
   await page.goForward();
   await page.waitForURL(/industry-business\.html/);
   assert.equal(await page.locator("#businessTitle").isVisible(),true,"Browser Forward did not restore the business dashboard");
-  console.log("PASS: "+businesses.length+" industry dashboards, explicit Business Insights and Assets folders, informational panels remain non-clickable, dashboard tabs, Restaurant nested folders, and browser Back navigation.");
+  console.log("PASS: "+businesses.length+" industry dashboards, original briefing/insights layout, existing Finance and Assets tabs, no duplicate folder grid, and restaurant overview layout.");
   await context.close();
 
   // WebKit is used as an additional Safari-engine check for the reported Back-button problem.
@@ -110,7 +97,7 @@ async function main(){
    assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","WebKit Back to Business & Commerce failed");
    await safariContext.close();
   }finally{await safariEngine.close();}
-  console.log("PASS: "+businesses.length+" industry dashboards, explicit folder navigation, Restaurant nested folders, Chromium history, and WebKit/Safari-engine Back navigation.");
+  console.log("PASS: "+businesses.length+" industry dashboards, original business dashboard layout and browser history.");
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
