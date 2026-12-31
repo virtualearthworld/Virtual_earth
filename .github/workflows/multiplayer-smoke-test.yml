@@ -23,6 +23,6 @@ jobs:
       - name: Install Playwright Chromium
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Test business folders and browser Back navigation
         run: node scripts/check-business-navigation.js
