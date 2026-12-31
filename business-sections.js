@@ -1,0 +1,5 @@
+(()=>{"use strict";
+const p=new URLSearchParams(location.search),name=location.pathname.toLowerCase().includes("restaurant-business")?"Restaurant Business":(p.get("business")||"Business");
+const map=[["Assets & Resources","assets"],["Work & Requests","work"],["Customer Orders","work"],["Inbox","inbox"],["Operations & Team","operations"],["Career Ledger","operations"],["Trading Floor","operations"],["Finance & Insights","finance"],["Market & Insights","insights"],["Performance & Reputation","reputation"]];
+document.addEventListener("click",e=>{const tab=e.target.closest(".tabs .tab");if(!tab)return;const label=tab.textContent.replace(/[^\p{L}\p{N}& ]/gu,"").trim();const hit=map.find(([title])=>label.includes(title));if(!hit)return;e.preventDefault();e.stopImmediatePropagation();location.href="business-section.html?business="+encodeURIComponent(name)+"&section="+hit[1]},true);
+})();
