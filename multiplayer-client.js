@@ -17,7 +17,7 @@ const style=`
 const styleEl=document.createElement("style");styleEl.textContent=style;document.head.appendChild(styleEl);
 const root=document.createElement("div");root.id="ve-mp";root.innerHTML=`<details><summary>🌐 Shared World · <span id="ve-mp-state">Checking…</span></summary><div class="body"><div id="ve-mp-content"></div><div class="status" id="ve-mp-status" aria-live="polite"></div></div></details>`;document.body.appendChild(root);
 const $=id=>document.getElementById("ve-mp-"+id),say=s=>{$("status").textContent=s};
-if(!configured){$("state").textContent="Setup required";$("content").innerHTML='<p class="muted">Multiplayer files are installed. Connect a Supabase project to enable player accounts, cloud saves and the shared player directory.</p><p class="muted">Setup guide: <a href="MULTIPLAYER-SETUP.md" target="_blank" rel="noopener">open setup instructions</a>.</p>';return;}
+if(!configured){$("state").textContent="Setup required";$("content").innerHTML='<p class="muted">Multiplayer files are installed. Connect a Supabase project to enable player accounts, cloud saves and the shared player directory.</p><p class="muted">Setup guide: <a href="multiplayer-setup.html" target="_blank" rel="noopener">open setup instructions</a>.</p>';return;}
 const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=boot;script.onerror=()=>say("Could not load the multiplayer service library. Check your connection.");document.head.appendChild(script);
 function boot(){
  const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
