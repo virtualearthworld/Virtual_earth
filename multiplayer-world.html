@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared World · Virtual Earth</title>
 <style>
 :root{color-scheme:dark;--bg:#081522;--panel:#12283b;--line:#29475e;--text:#edf5fa;--muted:#a9bfcc;--accent:#78e4c1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1d3b4c,#081522 72%);color:var(--text);font:16px/1.55 system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:24px 16px 70px}a{color:var(--accent)}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1}.muted{color:var(--muted)}.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{margin:0}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--muted);font-size:.8rem}.stats{display:flex;gap:12px;flex-wrap:wrap}.stats strong{color:var(--accent);font-size:1.3rem}.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1d3b4c,#081522 72%);color:var(--text);font:16px/1.55 system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:24px 16px 70px}a{color:var(--accent)}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1}.muted{color:var(--muted)}.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card{margin:0}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--muted);font-size:.8rem}.stats{display:flex;gap:12px;flex-wrap:wrap}.stats strong{color:var(--accent);font-size:1.3rem}.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}textarea{width:100%;min-height:72px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#091827;color:var(--text);font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--accent);color:#08251e;font-weight:800;cursor:pointer}.chat-list{display:grid;gap:8px;max-height:330px;overflow:auto;margin:12px 0}.chat-message{padding:10px 12px;background:#0c2030;border:1px solid var(--line);border-radius:10px}.chat-message small{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style></head><body><main class="wrap">
 <nav><a href="index.html">← Virtual Earth Home</a> · <a href="world-connections.html">World Connections</a> · <a href="shared-economy.html">Shared Marketplace</a></nav>
 <p class="eyebrow">Persistent shared world</p><h1>Meet the people and businesses of Virtual Earth</h1>
 <p class="muted">This directory is shared across signed-in players. Player presence expires naturally when a player has not checked in recently. Businesses remain listed after their owner logs out.</p>
 <section class="panel"><div class="top"><h2>Players online</h2><span class="pill" id="presence-status">Connecting…</span></div><div class="stats"><div><strong id="player-count">0</strong><div class="muted">Players online</div></div><div><strong id="business-count">0</strong><div class="muted">Published businesses</div></div></div><div id="players" class="grid" style="margin-top:14px"><div class="empty">Connect your multiplayer account to see the shared world.</div></div></section>
 <section class="panel"><div class="top"><h2>Player-owned businesses</h2><span class="pill">Public directory</span></div><div id="businesses" class="grid"><div class="empty">Business listings will appear here once players connect and publish their businesses.</div></div></section>
-<section class="panel"><h2>What is shared today?</h2><p class="muted">This first connected-world layer shares player presence and public business listings, while keeping each player's private progress and wallet save private. Trading, orders, payroll, stock purchases and wallet transfers still need protected server-side transaction functions before they become shared and trustworthy.</p></section>
+<section class="panel"><div class="top"><h2>World chat</h2><span class="pill" id="chat-status">Sign in to chat</span></div><div id="chat-list" class="chat-list"><div class="empty">Messages from other signed-in players will appear here in real time.</div></div><textarea id="chat-message" maxlength="500" placeholder="Say hello to the Virtual Earth community…"></textarea><button id="chat-send" type="button">Send message</button><p class="muted">Chat is shared with signed-in players. Keep messages respectful; never share private information.</p></section><section class="panel"><h2>What is shared today?</h2><p class="muted">This first connected-world layer shares player presence and public business listings, while keeping each player's private progress and wallet save private. Trading, orders, payroll, stock purchases and wallet transfers still need protected server-side transaction functions before they become shared and trustworthy.</p></section>
 </main>
 <script src="multiplayer-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -24,9 +24,30 @@
   if(pr.error||br.error){$("presence-status").textContent="Backend setup incomplete";return;}
   const players=pr.data||[],businesses=br.data||[];$("player-count").textContent=players.length;$("business-count").textContent=businesses.length;$("presence-status").textContent="Live shared directory";
   $("players").innerHTML=players.length?players.map(p=>'<article class="card"><strong>🧑 '+esc(p.display_name)+'</strong><p class="muted">Exploring: '+esc(p.current_page)+'</p><span class="pill">Online recently</span></article>').join(""):'<div class="empty">No players online at the moment. Your world is ready for its first visitors.</div>';
+
+ async function loadChat(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$("chat-status").textContent="Sign in to chat";$("chat-list").innerHTML='<div class="empty">Sign in using the Shared World panel to join the conversation.</div>';return;}
+  $("chat-status").textContent="Connected";
+  const {data,error}=await sb.from("world_messages").select("id,sender_name,message,created_at").order("created_at",{ascending:false}).limit(50);
+  if(error){$("chat-status").textContent="Chat setup required";return;}
+  $("chat-list").innerHTML=(data||[]).reverse().map(m=>'<article class="chat-message"><strong>'+esc(m.sender_name)+'</strong><div>'+esc(m.message)+'</div><small>'+new Date(m.created_at).toLocaleString()+'</small></article>').join("")||'<div class="empty">No messages yet. Start the conversation.</div>';
+  $("chat-list").scrollTop=$("chat-list").scrollHeight;
+ }
+ async function sendChat(){
+  const {data:{session}}=await sb.auth.getSession();const box=$("chat-message"),message=box.value.trim();
+  if(!session){$("chat-status").textContent="Sign in first";return;}if(!message)return;
+  $("chat-send").disabled=true;const {error}=await sb.from("world_messages").insert({sender_id:session.user.id,message});
+  $("chat-send").disabled=false;if(error){$("chat-status").textContent=error.message;return;}box.value="";await loadChat();
+ }
+ $("chat-send").addEventListener("click",sendChat);
+ $("chat-message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
+ sb.auth.onAuthStateChange(()=>{loadChat();});
+ sb.channel("ve-world-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"world_messages"},loadChat).subscribe();
+
   const ids=[...new Set(businesses.map(b=>b.owner_id))],profiles=ids.length?await sb.from("player_profiles").select("user_id,display_name").in("user_id",ids):{data:[]},names=new Map((profiles.data||[]).map(p=>[p.user_id,p.display_name]));
   $("businesses").innerHTML=businesses.length?businesses.map(b=>{const d=b.public_data||{};return '<article class="card"><span class="pill">'+esc(b.category)+'</span><h3>'+esc(b.business_name)+'</h3><p class="muted">Owned by '+esc(names.get(b.owner_id)||"Virtual Earth player")+'</p><p>Level '+Math.max(1,Number(d.level)||1)+' · '+Math.max(0,Number(d.employees)||0)+' employees</p></article>';}).join(""):'<div class="empty">No businesses have been published yet. Sign in on any game page and open your business dashboard to publish your businesses here.</div>';
  }
- await refresh();sb.channel("ve-world-directory").on("postgres_changes",{event:"*",schema:"public",table:"world_presence"},refresh).on("postgres_changes",{event:"*",schema:"public",table:"world_businesses"},refresh).subscribe();setInterval(refresh,30000);
+ await refresh();loadChat();sb.channel("ve-world-directory").on("postgres_changes",{event:"*",schema:"public",table:"world_presence"},refresh).on("postgres_changes",{event:"*",schema:"public",table:"world_businesses"},refresh).subscribe();setInterval(refresh,30000);
 })().catch(e=>{document.getElementById("presence-status").textContent=e.message||"Could not connect";});
 </script><script src="multiplayer-client.js"></script></body></html>
