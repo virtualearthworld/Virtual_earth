@@ -15,7 +15,7 @@
 <p id="notice" class="notice" role="status" aria-live="polite"></p><p class="muted">Virtual Earth in-game economy. Customer requests and operational activity are simulated and stored locally in this browser. Player-to-player business links can be connected in a later economy stage.</p>
 </main><script>
 (()=>{"use strict";
-const params=new URLSearchParams(location.search),name=params.get("business")||"Business";document.body.classList.toggle("restaurant-detail-enabled",name==="Restaurants, Food & Hospitality");const id=(name==="Construction Demo House"||name==="Transportation & Taxi Business")?"core:"+name:"industry:"+name,KEY="virtualEarthBusinessAccountsV1",WALLET="virtualEarthChallengeProgressV1",money=n=>Math.floor(Number(n)||0).toLocaleString()+" coins",read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}},$=x=>document.getElementById(x);
+const params=new URLSearchParams(location.search),name=params.get("business")||"Business";document.body.classList.add("restaurant-detail-enabled");const id=(name==="Construction Demo House"||name==="Transportation & Taxi Business")?"core:"+name:"industry:"+name,KEY="virtualEarthBusinessAccountsV1",WALLET="virtualEarthChallengeProgressV1",money=n=>Math.floor(Number(n)||0).toLocaleString()+" coins",read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}},$=x=>document.getElementById(x);
 const profiles={
 "Construction Demo House":{icon:"🏗️",type:"Construction & Renovation",work:"Projects & Site Visits",singular:"project",client:"Property owner",tasks:["Kitchen renovation site inspection","Basement framing and drywall project","Deck construction material pickup"],photo:"photo-1504307651254-35680f356dfd",photos:["photo-1504307651254-35680f356dfd","photo-1503387762-592dea58ef23","photo-1541888946425-d81bb19240f5"],story:"Manage active construction projects, estimate new work, coordinate site visits, schedule trades and make sure materials arrive before crews need them.",check:["Review the project scope and customer requirements","Confirm crew availability and site access","Check materials, tools and delivery schedule"],resources:"Construction materials & tools",supplies:"Site materials pack",workLabel:"Active projects",price:110,roles:["Site supervisor","Carpenter","General labourer"]},
 "Transportation & Taxi Business":{icon:"🚚",type:"Transportation & Fleet Services",work:"Pickups & Delivery Routes",singular:"pickup",client:"Local customer",tasks:["Airport passenger pickup","Commercial parcel collection","Scheduled furniture delivery"],photo:"photo-1519003722824-194d4455a60c",photos:["photo-1519003722824-194d4455a60c","photo-1601584115197-04ecc0da31d7","photo-1566576912321-d58ddd7a6088"],story:"Run a transport desk: assign drivers, review pickup windows, group nearby stops, monitor vehicle availability and complete delivery runs.",check:["Assign an available driver and vehicle","Confirm pickup address and delivery window","Record delivery confirmation"],resources:"Fleet readiness",supplies:"Fuel & vehicle service pack",workLabel:"Open pickups",price:85,roles:["Driver","Dispatcher","Fleet coordinator"]},
@@ -76,7 +76,7 @@ $("team").addEventListener("click",e=>{const x=e.target.closest("[data-release]"
 $("buySupply").textContent="Purchase "+p.supplies+" · "+money(100);$("buySupply").addEventListener("click",()=>{if(b.coins<100){note("Your business account needs 100 coins for supplies.");return}b.coins-=100;state.inventory+=5;log("Purchased "+p.supplies,-100);saveState();render();note("Five "+p.supplies.toLowerCase()+" added to business stock.")});
 $("ownerTransfer").addEventListener("click",()=>{const w=read(WALLET,{});w.coins=Math.max(0,Number(w.coins)||0);w.bankCoins=Math.max(0,Number(w.bankCoins)||0);const total=w.coins+w.bankCoins;if(total<500){note("Your personal wallet and bank do not have 500 coins available.");return}const pocket=Math.min(500,w.coins),fromBank=500-pocket;if(fromBank>w.bankCoins){note("Not enough personal funds available.");return}w.coins-=pocket;if(fromBank>0)debitHostBankAccounts(fromBank,w.bankCoins);w.bankCoins-=fromBank;w.transactions=Array.isArray(w.transactions)?w.transactions:[];w.transactions.unshift({id:"business-owner-transfer-"+Date.now(),title:"Transfer to "+name+" business account",amount:-500,date:new Date().toISOString(),balanceAfter:w.coins,bankAfter:w.bankCoins});localStorage.setItem(WALLET,JSON.stringify(w));b.coins+=500;log("Owner capital contribution",500);render();note("500 coins transferred from your personal funds to this business.")});
 render();save();saveState();
-if(name==="Restaurants, Food & Hospitality"){
+{
  const detailPanel=$("overviewDetailPanel"),detailTitle=$("overviewDetailTitle"),detailEyebrow=$("overviewDetailEyebrow"),detailDescription=$("overviewDetailDescription"),detailContent=$("overviewDetailContent");
  const safe=n=>String(n).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stat=(label,value)=>'<div class="detail-stat"><small>'+safe(label)+'</small><strong>'+safe(value)+'</strong></div>';
@@ -86,24 +86,24 @@ if(name==="Restaurants, Food & Hospitality"){
   const completion=Math.round(completed/Math.max(1,state.orders.length)*100);
   const average=Math.round(state.orders.reduce((sum,o)=>sum+(Number(o.value)||0),0)/Math.max(1,state.orders.length));
   if(type==="briefing"){
-   detailEyebrow.textContent="RESTAURANT · MORNING BRIEFING";
-   detailTitle.textContent="Today's restaurant briefing";
-   detailDescription.textContent="A closer look at today's customer demand, kitchen readiness and people.";
-   detailContent.innerHTML='<div class="panel"><h3>Customer demand</h3>'+stat("Open orders and reservations",openOrders)+stat("Completed today",completed)+'</div><div class="panel"><h3>Kitchen & team readiness</h3>'+stat("Food stock & kitchen supply packs",state.inventory)+stat("Team members",b.employees.length)+'</div>';
+   detailEyebrow.textContent=name.toUpperCase()+" · MORNING BRIEFING";
+   detailTitle.textContent="Today's "+name+" briefing";
+   detailDescription.textContent="A closer look at today's customer demand, operating readiness and people.";
+   detailContent.innerHTML='<div class="panel"><h3>Customer demand</h3>'+stat("Open orders and reservations",openOrders)+stat("Completed today",completed)+'</div><div class="panel"><h3>Operations & team readiness</h3>'+stat(p.resources,state.inventory)+stat("Team members",b.employees.length)+'</div>';
   }else if(type==="insights"){
-   detailEyebrow.textContent="RESTAURANT · BUSINESS INSIGHTS";
-   detailTitle.textContent="Restaurant performance insights";
+   detailEyebrow.textContent=name.toUpperCase()+" · BUSINESS INSIGHTS";
+   detailTitle.textContent=name+" performance insights";
    detailDescription.textContent="Review the business numbers currently recorded in this browser. These are in-game figures, not real-world forecasts.";
-   detailContent.innerHTML='<div class="panel"><h3>Sales & orders</h3>'+stat("Business cash",money(b.coins))+stat("Revenue today",money(state.revenue))+stat("Average order value",money(average))+'</div><div class="panel"><h3>Service performance</h3>'+stat("Completed orders",completed)+stat("Order completion rate",completion+"%")+stat("Business points",Math.floor(b.businessPoints||0))+'</div>';
+   detailContent.innerHTML='<div class="panel"><h3>Revenue & work</h3>'+stat("Business cash",money(b.coins))+stat("Revenue today",money(state.revenue))+stat("Average work value",money(average))+'</div><div class="panel"><h3>Performance</h3>'+stat("Completed orders",completed)+stat("Completion rate",completion+"%")+stat("Business points",Math.floor(b.businessPoints||0))+'</div>';
   }else if(type==="industry"){
-   detailEyebrow.textContent="RESTAURANT · INDUSTRY OVERVIEW";
-   detailTitle.textContent="How your restaurant operates";
+   detailEyebrow.textContent=name.toUpperCase()+" · INDUSTRY OVERVIEW";
+   detailTitle.textContent="How your "+name.toLowerCase()+" business operates";
    detailDescription.textContent=p.story;
-   detailContent.innerHTML='<div class="panel"><h3>Restaurant operations</h3>'+stat("Business type",p.type)+stat("Main workflow",p.work)+stat("Current open orders",openOrders)+'</div><div class="panel"><h3>Daily operating checklist</h3>'+p.check.map((item,i)=>'<div class="ledger-row"><span>'+(i+1)+'. '+safe(item)+'</span></div>').join("")+'</div>';
+   detailContent.innerHTML='<div class="panel"><h3>Business operations</h3>'+stat("Business type",p.type)+stat("Main workflow",p.work)+stat("Current open work",openOrders)+'</div><div class="panel"><h3>Daily operating checklist</h3>'+p.check.map((item,i)=>'<div class="ledger-row"><span>'+(i+1)+'. '+safe(item)+'</span></div>').join("")+'</div>';
   }else{
-   detailEyebrow.textContent="RESTAURANT · ACTIVITY HISTORY";
+   detailEyebrow.textContent=name.toUpperCase()+" · ACTIVITY HISTORY";
    detailTitle.textContent="Today's business activity";
-   detailDescription.textContent="Recent transactions and business events recorded by this restaurant in this browser.";
+   detailDescription.textContent="Recent transactions and business events recorded by this business in this browser.";
    detailContent.innerHTML='<div class="panel"><h3>Recent transactions</h3>'+(b.transactions.length?b.transactions.slice(0,12).map(t=>'<div class="ledger-row"><span>'+safe(t.title)+'<br><small class="muted">'+safe(new Date(t.date).toLocaleString())+'</small></span><strong class="'+(t.amount>=0?"positive":"negative")+'">'+(t.amount>=0?"+":"")+money(t.amount)+'</strong></div>').join(""):'<p class="muted">No transactions recorded yet.</p>')+'</div><div class="panel"><h3>Current activity</h3>'+stat("Open orders",openOrders)+stat("Completed orders",completed)+stat("Messages in inbox",state.messages.length)+'</div>';
   }
   detailPanel.hidden=false;
