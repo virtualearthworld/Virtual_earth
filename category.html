@@ -94,7 +94,7 @@ function ensureBusinessAccessGrant(){
  const previous=p.transactions.some(t=>t&&t.id==="virtual-earth-business-access-grant-100k-v1");
  const amount=previous?900000:1000000,raw=Math.max(0,Number(p.coins)||0),total=raw+amount;
  p.coins=Math.min(1000,total);p.bankCoins=Math.max(0,Number(p.bankCoins)||0)+Math.max(0,total-p.coins);
- p.transactions.unshift({id,type:"income",title:"One-time Business Owner Access Grant · 1,000,000 coins total",amount,date:new Date().toISOString(),balanceAfter:p.coins,bankAfter:p.bankCoins,creditedToPocket:Math.min(1000,amount),creditedToBank:Math.max(0,total-p.coins)});
+ p.transactions.unshift({id,type:"income",title:"One-time Business Owner Access Grant · 1,000,000 coins total",amount,date:new Date().toISOString(),balanceAfter:p.coins,bankAfter:p.bankCoins,creditedToPocket:Math.min(amount,Math.max(0,1000-raw)),creditedToBank:Math.max(0,total-p.coins)});
  p.completed.push(id);localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify(p));
 }
 ensureBusinessAccessGrant();
