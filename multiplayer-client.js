@@ -21,7 +21,7 @@ if(!configured){$("state").textContent="Setup required";$("content").innerHTML='
 const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=boot;script.onerror=()=>say("Could not load the multiplayer service library. Check your connection.");document.head.appendChild(script);
 function boot(){
  const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const saveKeys=/^(virtualEarth|veVirtualEarth|veIndustryOffice:|veRestaurantOrdersV1|veBusinessAvailabilityV1|veVirtualEarthReputationV1|veVirtualEarthProjectTimersV1|veVirtualEarthAlertsV1|veBusinessPromotionsV1|veBrowserAlertsEnabled)/;
+ const saveKeys=/^(virtualEarth|ve[A-Z])/;
 const isGameSaveKey=k=>typeof k==="string"&&saveKeys.test(k)&&!k.endsWith("__ve_cloud_saved_at");
  let user=null,saveTimer=0,presenceTimer=0,channel=null;
  const displayName=u=>(u.user_metadata&&u.user_metadata.display_name)||((u.email||"player").split("@")[0]);
