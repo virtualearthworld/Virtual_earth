@@ -31,4 +31,7 @@ canvas.addEventListener('pointerdown',e=>{let r=canvas.getBoundingClientRect(),x
 window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();state.keys[e.key]=true});window.addEventListener('keyup',e=>state.keys[e.key]=false);
 $('interact').addEventListener('click',interact);$('eat').addEventListener('click',eat);$('reset').addEventListener('click',()=>{Object.assign(state,{x:490,y:510,tx:490,ty:510,stamina:100,calories:9000,water:2000,coins:0,tools:false,order:false,harvest:0,fed:false,sold:false,toolWear:100});message('New shift started. Head to the tool shed.')});
 update();draw();requestAnimationFrame(frame);
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
