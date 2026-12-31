@@ -75,4 +75,7 @@ const now=Date.now(),data=applyElapsed(readShopping(),now),amount=item.pack*coun
 if(item.kind==="calorie"){const before=Math.max(0,Number(data.energyCurrent)||0);data.energyCurrent=Math.min(11000,before+amount);data.calories=(Number(data.calories)||0)+Math.max(0,data.energyCurrent-before);data.energyUpdatedAt=now}else{const reserve=Array.isArray(data.nutrientReserve)?data.nutrientReserve:[0,0,0,0,0,0,0];reserve[item.index]=Math.min([1800,2.6,180,30,100,260,4000][item.index],(Number(reserve[item.index])||0)+amount);data.nutrientReserve=reserve;data.nutrientUpdatedAt=now}
 localStorage.setItem(shoppingKey,JSON.stringify(data));document.getElementById("result").textContent="Virtual prescription added: "+format(amount)+" "+item.unit+". "+totalCost+" "+(totalCost===1?"coin":"coins")+" spent.";render()}
 document.getElementById("packCount").addEventListener("change",renderDetail);document.getElementById("getPrescription").addEventListener("click",getPrescription);window.addEventListener("storage",e=>{if(e.key===walletKey||e.key===shoppingKey)render()});render();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
