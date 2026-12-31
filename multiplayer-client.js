@@ -63,7 +63,7 @@ function boot(){
  function startLive(){if(channel)sb.removeChannel(channel);channel=sb.channel("ve-world-live").on("postgres_changes",{event:"*",schema:"public",table:"world_presence"},()=>loadPlayers()).on("postgres_changes",{event:"*",schema:"public",table:"world_businesses"},()=>{}).subscribe();presence();loadPlayers();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{presence();loadPlayers();},30000);}
  sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;authUI();if(user){try{await upsertProfile();await syncAll(false);startLive();}catch(e){say(e.message||"Multiplayer setup error.");}}else{if(channel)sb.removeChannel(channel);clearInterval(presenceTimer);}});
  sb.auth.getSession().then(({data})=>{user=data.session?.user||null;authUI();if(user){upsertProfile().then(()=>syncAll(false)).then(startLive).catch(e=>say(e.message));}});
- const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&isGameSaveKey(key))scheduleSave(key);};
+ const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(this===localStorage&&isGameSaveKey(key))originalSet.call(this,key+"__ve_cloud_saved_at",String(Date.now()));originalSet.call(this,key,value);if(this===localStorage&&isGameSaveKey(key))scheduleSave(key);};
  window.addEventListener("storage",e=>{if(e.key&&isGameSaveKey(e.key)&&user)scheduleSave(e.key);});
  window.addEventListener("beforeunload",()=>{if(user)presence();});
 }
