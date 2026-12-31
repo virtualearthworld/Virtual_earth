@@ -88,12 +88,16 @@ const coreBusinessFees={
 };
 function readBusinessWallet(){try{return JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1"))||{coins:0,bankCoins:0,transactions:[]}}catch{return{coins:0,bankCoins:0,transactions:[]}}}
 function businessIsOwned(p,id){return Array.isArray(p.ownedBusinesses)&&p.ownedBusinesses.includes(id)}
+function debitHostBankAccounts(amount,previousBankTotal){
+ try{const key="virtualEarthHostBankV1",bank=JSON.parse(localStorage.getItem(key))||{accounts:[]};bank.accounts=Array.isArray(bank.accounts)?bank.accounts:[];let remaining=Math.max(0,Number(amount)||0);const assigned=bank.accounts.reduce((s,a)=>s+Math.max(0,Number(a.balance)||0),0);remaining-=Math.min(remaining,Math.max(0,(Number(previousBankTotal)||0)-assigned));for(const account of bank.accounts){if(remaining<=0)break;const take=Math.min(remaining,Math.max(0,Number(account.balance)||0));account.balance-=take;remaining-=take;}localStorage.setItem(key,JSON.stringify(bank));}catch(e){}
+}
 function purchaseBusiness(id,name,fee){
  const p=readBusinessWallet();const pocket=Math.max(0,Number(p.coins)||0),bank=Math.max(0,Number(p.bankCoins)||0);
  if(businessIsOwned(p,id))return true;
  if(!confirm("Open "+name+" for a one-time fee of "+fee.toLocaleString()+" Virtual Earth Coins?"))return false;
  if(pocket+bank<fee){alert("You need "+fee.toLocaleString()+" coins to open "+name+". Your available balance is "+(pocket+bank).toLocaleString()+" coins.");return false;}
  const fromPocket=Math.min(pocket,fee),fromBank=fee-fromPocket;
+ if(fromBank>0)debitHostBankAccounts(fromBank,bank);
  p.coins=pocket-fromPocket;p.bankCoins=bank-fromBank;
  p.ownedBusinesses=Array.isArray(p.ownedBusinesses)?p.ownedBusinesses:[];
  p.ownedBusinesses.push(id);
