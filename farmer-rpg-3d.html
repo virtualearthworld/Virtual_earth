@@ -28,7 +28,7 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 
 </head>
 <body>
-<div id="scene"></div><div id="photoCredit">Aerial: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Pexels</a> · Building textures: <a href="https://polyhaven.com/a/weathered_planks" target="_blank" rel="noopener">Poly Haven CC0</a> · Character and tractor details are built into this game</div>
+<div id="scene"></div><div id="photoCredit">Local farm terrain and timber materials · Generated for Virtual Earth · Character and vehicle details are built into this game</div>
 <header class="hud">
  <div class="panel brand">🌍 VIRTUAL EARTH <small><a id="back" href="jobs-professions.html">← Jobs & Professions</a> · 3D FARM DISTRICT</small></div>
  <div class="stats">
@@ -63,7 +63,7 @@ try {
 const mount=document.getElementById('scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9d5);scene.fog=new THREE.Fog(0x9cc9d5,38,105);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.setClearColor(0x9cc9d5,1);mount.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.35:1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.setClearColor(0x9cc9d5,1);mount.appendChild(renderer.domElement);
 const hemisphere=new THREE.HemisphereLight(0xe7f5ff,0x536044,1.8);scene.add(hemisphere);
 const ambientFill=new THREE.DirectionalLight(0xffffff,.55);ambientFill.position.set(15,18,-25);scene.add(ambientFill);
 const sun=new THREE.DirectionalLight(0xfff0d6,3.1);sun.position.set(-22,35,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;scene.add(sun);
@@ -105,33 +105,24 @@ const plaidMap=fabricTexture('plaid'),denimMap=fabricTexture('denim'),strawMap=f
 const grassSurface=new THREE.MeshStandardMaterial({color:0xc0d5a2,map:grassTexture,roughness:1});
 // Real aerial farm photography replaces the procedural grass when it loads.
 // The existing procedural texture remains as a safe offline/network fallback.
-const aerialFarmPhoto='https://images.pexels.com/photos/11522179/pexels-photo-11522179.jpeg?auto=compress&dpr=1&h=750&w=1260';
-const aerialPhotoLoader=new THREE.TextureLoader();
-aerialPhotoLoader.setCrossOrigin('anonymous');
-aerialPhotoLoader.load(aerialFarmPhoto,(photo)=>{
-  photo.colorSpace=THREE.SRGBColorSpace;
-  photo.wrapS=photo.wrapT=THREE.ClampToEdgeWrapping;
-  photo.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  photo.minFilter=THREE.LinearMipmapLinearFilter;
-  photo.magFilter=THREE.LinearFilter;
-  grassSurface.map=photo;
-  grassSurface.color.set(0xffffff);
-  grassSurface.needsUpdate=true;
-  document.getElementById('photoCredit').style.display='block';
-},undefined,()=>{
-  document.getElementById('photoCredit').textContent='Aerial photo unavailable · procedural terrain fallback active';
-});
 const fieldSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:soilTexture,roughness:1});
 const pathSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:pathTexture,roughness:1});
+// Local, optimized tiling surface maps keep terrain and building materials available without image hotlinks.
+const localTextureLoader=new THREE.TextureLoader();
+function loadLocalMap(material,url,rx,ry){localTextureLoader.load(url,(t)=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;material.map=t;material.color.set(0xffffff);material.needsUpdate=true},undefined,()=>console.warn('Local material map unavailable:',url))}
+loadLocalMap(grassSurface,'./assets/textures/meadow-grass.svg',18,18);
+loadLocalMap(fieldSurface,'./assets/textures/tilled-soil.svg',7,6);
+loadLocalMap(pathSurface,'./assets/textures/dirt-gravel-road.svg',14,2);
+loadLocalMap(barnFacade,'./assets/textures/weathered-wood.svg',5,2);
+loadLocalMap(farmhouseFacade,'./assets/textures/weathered-wood.svg',5,2);
+loadLocalMap(marketFacade,'./assets/textures/weathered-wood.svg',5,2);
 const grass=grassSurface,pathMat=pathSurface,wood=mat(0x855535),roof=mat(0x713f32),cream=mat(0xe2d5b5),dark=mat(0x30404a),leaf=mat(0x397849),gold=mat(0xd4a43d),cropMat=mat(0xc4a43d),metal=mat(0x526b72),white=mat(0xf1e9d5),windowMat=new THREE.MeshStandardMaterial({color:0x9ed0d9,roughness:.25,metalness:.08});
 const barnFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94});
 const farmhouseFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
 const marketFacade=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92});
 const facadeLoader=new THREE.TextureLoader();facadeLoader.setCrossOrigin('anonymous');
 function applyFacadePhoto(material,url,repeatX,repeatY){facadeLoader.load(url,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(repeatX,repeatY);texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texture.minFilter=THREE.LinearMipmapLinearFilter;material.map=texture;material.needsUpdate=true},undefined,()=>{});}
-applyFacadePhoto(barnFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/weathered_planks/weathered_planks_diff_4k.jpg',5.2,1.8);
-applyFacadePhoto(farmhouseFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/brown_planks_05/brown_planks_05_diff_4k.jpg',5.5,1.8);
-applyFacadePhoto(marketFacade,'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/exterior_wall_cladding/exterior_wall_cladding_diff_4k.jpg',5.5,1.8);
+
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function ground(x,z,w,d,m,y=-.04){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
 ground(0,0,120,120,grass,-.04);
@@ -139,6 +130,15 @@ const distantGround=ground(0,0,190,190,mat(0x6f9258),-.18);distantGround.materia
 // Roads are separate, slightly raised surfaces rather than coplanar boxes; this prevents terrain z-fighting.
 ground(0,1,8,.12,pathMat,-.015);ground(0,0,8,120,pathMat,-.012);ground(0,0,120,8,pathMat,-.012);
 ground(-15,0,18,5,pathMat,-.01);ground(15,0,18,5,pathMat,-.01);
+// Road shoulders, compacted wheel lanes and a farmyard gravel apron add scale and depth.
+const shoulderMat=mat(0x796447,1),wheelTrackMat=mat(0x806b50,1),roadEdgeMat=mat(0x9b8868,1);
+for(const z of [-4.25,4.25])ground(0,z,120,.42,shoulderMat,-.025);
+for(const x of [-4.25,4.25])ground(x,0,.42,120,shoulderMat,-.025);
+for(const z of [-1.65,1.65])ground(0,z,120,.42,wheelTrackMat,-.006);
+for(const x of [-1.65,1.65])ground(x,0,.42,120,wheelTrackMat,-.006);
+ground(-16,-8.8,14,5,pathMat,-.006);ground(16,-8.8,14,5,pathMat,-.006);ground(17,12,5,14,pathMat,-.006);
+// Fine road-edge gravel and irregular drainage strips.
+for(let i=0;i<46;i++){const side=i%2?1:-1,z=-56+i*2.45;const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+(i%4)*.025,0),stoneMats?.[i%3]||mat(0x93836a));pebble.position.set(side*(4.2+(i%3)*.16),.015,z);pebble.scale.set(1.5,.45,.8);pebble.castShadow=false;scene.add(pebble)}
 function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,1.8,0,w,3.6,d,wall);
  const roofShape=new THREE.Shape();roofShape.moveTo(-w/2,3.55);roofShape.lineTo(0,5.8);roofShape.lineTo(w/2,3.55);roofShape.closePath();
  const roofGeometry=new THREE.ExtrudeGeometry(roofShape,{depth:d+1.05,bevelEnabled:false,steps:1});roofGeometry.translate(0,0,-(d+1.05)/2);
@@ -150,6 +150,9 @@ function building(x,z,w,d,wall,roofM,label){const g=new THREE.Group();g.position
  return g}
 const shed=building(-16,-15,11,9,barnFacade,roof,'SHED');const farmhouse=building(16,-16,12,10,farmhouseFacade,roof,'FARMHOUSE');const market=building(17,18,12,9,marketFacade,roof,'MARKET');
 // Architectural trim, porch, windows, roof ridges and signboards give each building a distinct silhouette.
+// Foundation courses, corner boards and roof eaves add believable construction detail.
+function addBuildingFinish(g,w,d){const stoneBase=mat(0x77766c,1),trimWood=mat(0xd5c8a6,.86),roofDark=mat(0x493a35,.9);box(g,0,.18,0,w+.18,.36,d+.18,stoneBase);for(const x of [-w/2+.16,w/2-.16])for(const z of [-d/2+.16,d/2-.16])box(g,x,1.8,z,.18,3.55,.18,trimWood);box(g,0,3.62,0,w+.5,.13,d+.5,roofDark)}
+addBuildingFinish(shed,11,9);addBuildingFinish(farmhouse,12,10);addBuildingFinish(market,12,9);
 // Character and tractor details are built into this game; no model downloads are required.
 function trimBuilding(g,w,d){for(const x of [-w*.28,w*.28]){box(g,x,2.1,d/2+.12,.92,.86,.08,windowMat);box(g,x,2.1,d/2+.17,.09,.95,.08,white);box(g,x,2.1,d/2+.17,.98,.09,.08,white)}box(g,0,.18,d/2+.55,w*.72,.18,1.05,wood);for(const x of [-w*.31,w*.31])box(g,x,.85,d/2+.85,.16,1.7,.16,white);box(g,0,3.2,d/2+.2,w*.8,.48,.18,gold)}
 trimBuilding(shed,11,9);trimBuilding(farmhouse,12,10);trimBuilding(market,12,9);
@@ -233,6 +236,11 @@ const trough=box(scene,-11,.45,-4,3,.75,1.1,metal);box(scene,-11,.82,-4,2.8,.08,
 for(let i=0;i<34;i++){const x=-27+(i%17)*3.4,z=i<17?-25:31;const stem=cylinder(x,.28,z,.035,.55,leaf);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),mat(i%2?0xe7b5c2:0xf0d66b));bloom.position.set(x,.58,z);scene.add(bloom)}
 function tractor(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const green=mat(0x357b3c,.62),rubber=mat(0x171b1b,1),rim=mat(0xc3c9c5,.38),glass=new THREE.MeshStandardMaterial({color:0x8fc7d2,roughness:.18,metalness:.12,transparent:true,opacity:.72});box(g,0,.95,0,3.5,1.25,2.1,green);box(g,.25,2,0,1.5,1.1,1.6,glass);box(g,1.3,1.55,0,1.2,.5,1.9,gold);box(g,1.79,1.02,0,.08,.72,1.05,metal);for(let k=0;k<9;k++)box(g,1.84,.72+k*.075,0,.035,.025,.88,dark);for(const zSide of [-.72,.72]){const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.08,16),mat(0xffe8a1,.25));lamp.rotation.z=Math.PI/2;lamp.position.set(1.87,1.32,zSide);g.add(lamp)}box(g,-.48,2.62,0,.11,1.35,.12,green);box(g,.98,2.62,0,.11,1.35,.12,green);box(g,.25,3.27,0,1.55,.11,1.7,green);box(g,.25,2.55,-.78,1.5,.09,.09,green);box(g,.25,2.55,.78,1.5,.09,.09,green);const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.85,10),dark);exhaust.position.set(1.25,2.12,-.58);g.add(exhaust);const exhaustTop=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.08,10),metal);exhaustTop.position.set(1.25,2.57,-.58);g.add(exhaustTop);for(const [xx,zz,rr] of [[-1.1,1.1,.65],[-1.1,-1.1,.65],[1.2,1.05,.4],[1.2,-1.05,.4]]){const wheel=new THREE.Group();wheel.position.set(xx,rr,zz);g.add(wheel);const tire=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,.38,24),rubber);tire.rotation.x=Math.PI/2;wheel.add(tire);const side=new THREE.Mesh(new THREE.TorusGeometry(rr*.68,.075,8,24),rim);side.position.z=zz>0?.205:-.205;wheel.add(side);const hub=new THREE.Mesh(new THREE.CylinderGeometry(rr*.35,rr*.35,.405,20),rim);hub.rotation.x=Math.PI/2;wheel.add(hub);for(let t=0;t<16;t++){const a=t*Math.PI/8;const lug=new THREE.Mesh(new THREE.BoxGeometry(rr*.3,.13,.16),rubber);lug.position.set(Math.cos(a)*rr*.92,Math.sin(a)*rr*.92,0);lug.rotation.z=a;wheel.add(lug)}}box(g,-2.05,.48,0,.75,.22,1.55,metal);return g}
 const farmTractor=tractor(-25,18);
+// Tractor details: mirrors, steps, rear linkage and a small drawbar implement hitch.
+for(const side of [-1,1]){const mirrorStem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.52,7),metal);mirrorStem.position.set(.72,2.48,side*.92);mirrorStem.rotation.z=-.2;farmTractor.add(mirrorStem);const mirror=box(farmTractor,.72,2.73,side*.94,.25,.2,.08,dark);mirror.rotation.z=-.12;}
+box(farmTractor,-1.85,.65,0,.45,.12,1.05,metal);box(farmTractor,-2.35,.34,0,.9,.12,.18,dark);
+// A compact utility trailer parked beside the tractor makes the farmyard feel active.
+const trailer=new THREE.Group();trailer.position.set(-29,0,22);scene.add(trailer);box(trailer,0,.8,0,3.2,.25,2.1,wood);for(const x of [-1.45,1.45])for(const z of [-.95,.95])box(trailer,x,1.25,z,.12,.9,.12,wood);for(const z of [-.95,.95])box(trailer,0,1.25,z,3.05,.12,.12,gold);for(const x of [-1.2,1.2]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,18),mat(0x171b1b,1));wheel.rotation.x=Math.PI/2;wheel.position.set(x,.42,1.12);trailer.add(wheel);}
 // Grain silo and windmill establish a larger working farm beyond the playable yard.
 const silo=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,8,20),mat(0x9daeb0));silo.position.set(29,4,-13);silo.castShadow=true;scene.add(silo);const siloRoof=new THREE.Mesh(new THREE.ConeGeometry(2.45,1.8,20),roof);siloRoof.position.set(29,8.8,-13);scene.add(siloRoof);
 const mill=new THREE.Group();mill.position.set(-31,0,-8);scene.add(mill);cylinder(-31,4,-8,.22,8,wood);for(let i=0;i<4;i++){const blade=box(mill,0,7.1,0,.35,4,.16,white);blade.rotation.z=i*Math.PI/2}cylinder(-31,7.1,-8,.42,.55,gold);
