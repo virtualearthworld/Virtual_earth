@@ -62,4 +62,5 @@ save();render();
 (()=>{const p=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||"{}");if(!Array.isArray(p.ownedBusinesses)||!p.ownedBusinesses.includes("core:Restaurant Business"))return;const a=JSON.parse(localStorage.getItem("virtualEarthBusinessAccountsV1")||'{"accounts":{}}');const b=a.accounts&&a.accounts["core:Restaurant Business"];if(b&&b.transactions&&b.transactions.length){} })();
 </script><script src="business-reputation.js"></script>
 <script src="business-assets.js"></script>
+<script src="business-sections.js"></script>
 </body></html>
