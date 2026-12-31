@@ -4,7 +4,7 @@ const sectionMap=[["assets","Assets & Resources"],["fleet","Fleet & Vehicles"],[
 const clean=s=>(s||"").replace(/[\s·•]+/g," ").trim();
 function labelFor(el){if(el.classList.contains("ledger-row"))return clean(el.querySelector("span")?.textContent||el.textContent).slice(0,110);if(el.classList.contains("stat"))return clean(el.querySelector("small")?.textContent||el.textContent).slice(0,110);return clean(el.querySelector("h3,h2")?.textContent||el.querySelector("strong")?.textContent||el.textContent).slice(0,110)}
 function inferSection(el){
- const explicit=el.closest("#finance")?"finance":el.closest("#messages")?"inbox":el.closest("#orders")?"work":el.closest("#operations")?"operations":el.closest("#performance")?"reputation":"";
+ const explicit=el.closest("#finance")?"finance":el.closest("#messages")?"inbox":el.closest("#orders")?"work":el.closest("#operations")?"operations":el.closest("#performance")?"reputation":el.closest("#activity")?"finance":"";
  const text=labelFor(el).toLowerCase();
  if(explicit)return explicit;
  if(/cash|revenue|transaction|ledger|business account|payroll|expense|financial|funds|points/.test(text))return "finance";
@@ -29,13 +29,13 @@ document.addEventListener("click",e=>{
   const match=sectionMap.find(([key,title])=>label.toLowerCase().includes(title.toLowerCase()));
   if(match){e.preventDefault();e.stopImmediatePropagation();location.href="business-section.html?business="+encodeURIComponent(name)+"&section="+match[0];return}
  }
- const target=e.target.closest(".item,.stat,.ledger-row,.order");
+ const target=e.target.closest(".item,.stat,.ledger-row,.order,.panel");
  if(!target||e.target.closest("button,a,input,textarea,select,[data-jump]"))return;
  if(target.closest(".tabs"))return;
  e.preventDefault();e.stopImmediatePropagation();openDetail(target);
 },true);
 document.addEventListener("DOMContentLoaded",()=>{
- document.querySelectorAll(".item,.stat,.ledger-row,.order").forEach(el=>{
+ document.querySelectorAll(".item,.stat,.ledger-row,.order,.panel").forEach(el=>{
   if(el.querySelector("button")&&el.classList.contains("order"))return;
   el.classList.add("ve-clickable");el.setAttribute("role","link");el.setAttribute("tabindex","0");
   el.setAttribute("aria-label","Open details: "+labelFor(el).slice(0,90));
