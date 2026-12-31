@@ -80,4 +80,5 @@ $("buySupply").textContent="Purchase "+p.supplies+" · "+money(100);$("buySupply
 $("ownerTransfer").addEventListener("click",()=>{const w=read(WALLET,{});w.coins=Math.max(0,Number(w.coins)||0);w.bankCoins=Math.max(0,Number(w.bankCoins)||0);const total=w.coins+w.bankCoins;if(total<500){note("Your personal wallet and bank do not have 500 coins available.");return}const pocket=Math.min(500,w.coins),fromBank=500-pocket;if(fromBank>w.bankCoins){note("Not enough personal funds available.");return}w.coins-=pocket;if(fromBank>0)debitHostBankAccounts(fromBank,w.bankCoins);w.bankCoins-=fromBank;w.transactions=Array.isArray(w.transactions)?w.transactions:[];w.transactions.unshift({id:"business-owner-transfer-"+Date.now(),title:"Transfer to "+name+" business account",amount:-500,date:new Date().toISOString(),balanceAfter:w.coins,bankAfter:w.bankCoins});localStorage.setItem(WALLET,JSON.stringify(w));b.coins+=500;log("Owner capital contribution",500);render();note("500 coins transferred from your personal funds to this business.")});
 render();save();saveState();
 })();
-</script></body></html>
+</script><script src="business-reputation.js"></script>
+</body></html>
