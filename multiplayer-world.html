@@ -42,7 +42,7 @@
  }
  $("chat-send").addEventListener("click",sendChat);
  $("chat-message").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
- sb.auth.onAuthStateChange(()=>{loadChat();});
+ sb.auth.onAuthStateChange(()=>{setTimeout(loadChat,0);});
  sb.channel("ve-world-chat").on("postgres_changes",{event:"INSERT",schema:"public",table:"world_messages"},loadChat).subscribe();
 
   const ids=[...new Set(businesses.map(b=>b.owner_id))],profiles=ids.length?await sb.from("player_profiles").select("user_id,display_name").in("user_id",ids):{data:[]},names=new Map((profiles.data||[]).map(p=>[p.user_id,p.display_name]));
