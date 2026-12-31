@@ -24,5 +24,39 @@ function renderFinance(){const tx=(b.transactions||[]).slice(0,30);$("content").
 function renderInsights(){const orders=restaurant?restaurantOrders:(industryState.orders||[]),done=orders.filter(o=>o.status==="Completed").length,open=orders.length-done;$("content").innerHTML='<h2>Operating performance</h2>'+row("Customer work records",orders.length)+row("Completed",done)+row("Open / active",open)+row("Completion rate",Math.round(done/Math.max(1,orders.length)*100)+"%")+row("Current operating supplies",restaurant?Object.values(restaurantInventory).reduce((s,n)=>s+(Number(n)||0),0):industryState.inventory||0)+row("Team capacity",b.employeeCapacity||1)}
 function renderReputation(){const r=read("veVirtualEarthReputationV1",{}),entry=r[id]||r[name]||{};$("content").innerHTML='<h2>Reputation & leaderboard record</h2>'+row("Reputation points",Math.floor(entry.points||b.businessPoints||0))+row("Customer ratings",entry.ratingCount||0)+row("On-time completion",entry.onTimeRate===undefined?"Not rated":entry.onTimeRate+"%")+row("Public company eligibility","Based on monthly revenue")+row("Demo listing threshold","50,000 coins in 30 days")+ '<p class="muted">Purchasing assets alone does not increase reputation. Ratings, reliability, acceptance speed and completed work are the performance measures.</p>'}
 function renderWork(){const orders=restaurant?restaurantOrders:(industryState.orders||[]);$("content").innerHTML='<h2>Customer work & orders</h2>'+list(orders.map(o=>'<article class="card"><span class="pill">'+o.status+'</span><h3>'+o.title+' '+(o.item||"")+'</h3><p class="muted">'+(o.client||o.customer||"Customer")+'</p><strong>'+money(o.value||o.revenue||0)+'</strong></article>'),"No orders are currently recorded.")}
+const selectedItem=q.get("item");
 if(!owned){$("content").innerHTML='<div class="empty">This business is not open yet. Open it from Business & Commerce first.</div>'}else ({assets:renderAssets,fleet:renderFleet,inbox:renderInbox,operations:renderOperations,finance:renderFinance,insights:renderInsights,reputation:renderReputation,work:renderWork}[section]||renderInsights)();
+if(owned&&selectedItem){
+ const descriptions={
+  "Open work":"Review new requests, accept suitable work, assign your team and follow each job through to payment.",
+  "Completed work":"Review completed jobs, recorded customer payments and the history of work delivered.",
+  "Operating stock":"See the supplies and inventory your company needs to keep operating. Replenishment and supplier purchases are managed through Assets & Resources or the Trading Floor.",
+  "Customer service":"Manage customer orders, service quality, replies and completed customer commitments.",
+  "Ingredient supply":"Explore farm produce, wholesalers, food producers and the stock needed to fulfil restaurant orders.",
+  "Build your restaurant":"Manage kitchen equipment, refrigeration, preparation stations, staff and operating capacity.",
+  "Business account":"Review company cash, incoming revenue, expenses and owner capital contributions.",
+  "Customer & partner messages":"Open customer and supplier correspondence, review requests and send business replies.",
+  "Team members on roster":"Review staff roles, hiring capacity, payroll and team availability.",
+  "Assets & Resources":"Browse the equipment, tools, vehicles and operating resources this business can purchase and upgrade.",
+  "Work & Requests":"Review new requests, work in progress, preparation steps and completed jobs.",
+  "Operations & Team":"Manage employees, equipment readiness, supplies and the capacity of this company.",
+  "Finance & Insights":"Review business cash, revenue, expenses, transactions and operating performance."
+ };
+ const childSets={
+  "Customer service":["Incoming customer orders","Order acceptance","Service fulfilment","Customer reputation"],
+  "Ingredient supply":["Farms & growers","Food producers","Wholesale suppliers","Ingredient inventory"],
+  "Build your restaurant":["Kitchen equipment","Refrigeration & food safety","Staff & shift capacity","Business upgrades"],
+  "Assets & Resources":["Equipment register","Vehicles & tools","Purchase assets","Upgrade owned assets"],
+  "Work & Requests":["New requests","Accepted work","Work in progress","Completed jobs"],
+  "Operations & Team":["Employee roster","Hiring & capacity","Operating supplies","Equipment condition"],
+  "Finance & Insights":["Business cash","Revenue & expenses","Transaction ledger","Owner capital"]
+ };
+ const desc=descriptions[selectedItem]||"This section will show the detailed records, subcategories and actions for "+selectedItem+". Some information is available in the business office now; additional records will appear as you complete related activities and unlock the relevant business systems.";
+ const children=childSets[selectedItem]||[];
+ const box=document.createElement("section");box.className="card";box.style.marginBottom="16px";
+ box.innerHTML='<span class="pill">Selected folder</span><h2>'+selectedItem.replace(/[&<>"]/g,'')+'</h2><p class="muted">'+desc.replace(/[&<>"]/g,'')+'</p>'+(children.length?'<h3>Inside this folder</h3><div class="grid">'+children.map(x=>'<article class="card"><strong>'+x+'</strong><p class="muted">Open this area to review its records and actions as they become available.</p></article>').join("")+'</div>':'<div class="empty">More detailed information will be shown here when you complete the related setup, purchase the required assets, accept work or unlock this feature.</div>');
+ $("content").prepend(box);
+ $("heading").textContent=selectedItem;
+ $("intro").textContent="You opened a folder inside "+name+". Review its current information and what becomes available next.";
+}
 })();</script></body></html>
