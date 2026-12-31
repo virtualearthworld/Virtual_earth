@@ -21,7 +21,7 @@ if(!configured){$("state").textContent="Setup required";$("content").innerHTML='
 const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=boot;script.onerror=()=>say("Could not load the multiplayer service library. Check your connection.");document.head.appendChild(script);
 function boot(){
  const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const saveKeys=/^(virtualEarth|veVirtualEarth|veIndustryOffice:|veRestaurantOrdersV1|veBusinessAvailabilityV1|veVirtualEarthReputationV1|veVirtualEarthProjectTimersV1|veVirtualEarthAlertsV1|veBusinessPromotionsV1|veBrowserAlertsEnabled)/;
+ const saveKeys=/^(virtualEarth|veVirtualEarth|veIndustryOffice:|veRestaurantOrdersV1|veBusinessAvailabilityV1|veVirtualEarthReputationV1|veVirtualEarthProjectTimersV1|veVirtualEarthAlertsV1|veBusinessPromotionsV1|veBrowserAlertsEnabled)/;\nconst isGameSaveKey=k=>typeof k==="string"&&saveKeys.test(k)&&!k.endsWith("__ve_cloud_saved_at");
  let user=null,saveTimer=0,presenceTimer=0,channel=null;
  const displayName=u=>(u.user_metadata&&u.user_metadata.display_name)||((u.email||"player").split("@")[0]);
  const safePage=()=>location.pathname.split("/").pop()||"world";
@@ -41,7 +41,7 @@ function boot(){
   if(!user)return;let pushed=0,pulled=0;
   const {data:cloud,error}=await sb.from("player_saves").select("save_key,save_value,updated_at");if(error){say(error.message);return;}
   const cloudMap=new Map((cloud||[]).map(x=>[x.save_key,x]));
-  const localKeys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&saveKeys.test(k)){localKeys.push(k);}}
+  const localKeys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&isGameSaveKey(k)){localKeys.push(k);}}
   for(const key of localKeys){const localValue=localStorage.getItem(key);if(localValue===null)continue;let parsed;try{parsed=JSON.parse(localValue)}catch{continue;}const remote=cloudMap.get(key);const localStamp=Number(localStorage.getItem(key+"__ve_cloud_saved_at"))||0;const remoteStamp=remote?Date.parse(remote.updated_at)||0:0;
    if(remote&&remoteStamp>localStamp){localStorage.setItem(key,JSON.stringify(remote.save_value));localStorage.setItem(key+"__ve_cloud_saved_at",String(remoteStamp));pulled++;}
    else{const {error:e}=await sb.from("player_saves").upsert({user_id:user.id,save_key:key,save_value:parsed,updated_at:new Date().toISOString()},{onConflict:"user_id,save_key"});if(!e){localStorage.setItem(key+"__ve_cloud_saved_at",String(Date.now()));pushed++;}else{say(e.message);return;}}
@@ -51,7 +51,7 @@ function boot(){
   await publishBusinesses();if(show)say("Cloud sync complete · "+pushed+" uploaded · "+pulled+" restored.");
   const count=$("count");if(count)count.textContent="Cloud save keys: "+(localKeys.length+pulled);
  }
- async function saveKey(key){if(!user||!saveKeys.test(key))return;let value;try{value=JSON.parse(localStorage.getItem(key)||"null")}catch{return;}if(value===null)return;const {error}=await sb.from("player_saves").upsert({user_id:user.id,save_key:key,save_value:value,updated_at:new Date().toISOString()},{onConflict:"user_id,save_key"});if(error)say("Cloud save: "+error.message);}
+ async function saveKey(key){if(!user||!isGameSaveKey(key))return;let value;try{value=JSON.parse(localStorage.getItem(key)||"null")}catch{return;}if(value===null)return;const {error}=await sb.from("player_saves").upsert({user_id:user.id,save_key:key,save_value:value,updated_at:new Date().toISOString()},{onConflict:"user_id,save_key"});if(error)say("Cloud save: "+error.message);}
  function scheduleSave(key){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveKey(key),900);}
  async function publishBusinesses(){
   const raw=localStorage.getItem("virtualEarthBusinessAccountsV1");if(!raw)return;let parsed;try{parsed=JSON.parse(raw)}catch{return;}const accounts=parsed.accounts||{};
@@ -63,8 +63,8 @@ function boot(){
  function startLive(){if(channel)sb.removeChannel(channel);channel=sb.channel("ve-world-live").on("postgres_changes",{event:"*",schema:"public",table:"world_presence"},()=>loadPlayers()).on("postgres_changes",{event:"*",schema:"public",table:"world_businesses"},()=>{}).subscribe();presence();loadPlayers();clearInterval(presenceTimer);presenceTimer=setInterval(()=>{presence();loadPlayers();},30000);}
  sb.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;authUI();if(user){try{await upsertProfile();await syncAll(false);startLive();}catch(e){say(e.message||"Multiplayer setup error.");}}else{if(channel)sb.removeChannel(channel);clearInterval(presenceTimer);}});
  sb.auth.getSession().then(({data})=>{user=data.session?.user||null;authUI();if(user){upsertProfile().then(()=>syncAll(false)).then(startLive).catch(e=>say(e.message));}});
- const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&typeof key==="string"&&saveKeys.test(key))scheduleSave(key);};
- window.addEventListener("storage",e=>{if(e.key&&saveKeys.test(e.key)&&user)scheduleSave(e.key);});
+ const originalSet=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&isGameSaveKey(key))scheduleSave(key);};
+ window.addEventListener("storage",e=>{if(e.key&&isGameSaveKey(e.key)&&user)scheduleSave(e.key);});
  window.addEventListener("beforeunload",()=>{if(user)presence();});
 }
 })();
