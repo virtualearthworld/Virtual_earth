@@ -12,3 +12,10 @@
 - Added Poly Haven CC0 facade textures and gabled roofs.
 - Improved the farmer's clothing and hat, and added detail to the tractor.
 - Added meadow vegetation, stones, crop furrows and fence rails.
+
+## 2026-12-30 — Lighting and sky round
+- Added a locally stored 768 × 384 generated cloud panorama at `assets/hdri/sky-clouds.webp`.
+- The panorama now supplies the visible sky and a lightweight LDR environment map for reflections and PBR material response.
+- Added an accelerated eight-minute day/night cycle that moves the sun and adjusts sunlight, hemisphere fill, ambient fill, sky brightness and fog color.
+- Preserved ACES tone mapping, sRGB output, existing shadow setup, capped pixel ratio and all gameplay systems.
+- A true HDR radiance map is not included in this round because external asset downloads were unavailable in the build environment; the generated panorama is explicitly documented as LDR.
