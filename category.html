@@ -142,4 +142,7 @@ claim.addEventListener("click",()=>{const p=readProgress();p.completed=p.complet
 }
 function updateBalance(){try{const p=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||'{"coins":0,"completed":[]}');document.getElementById("balance").textContent=Number(p.coins)||0;}catch{document.getElementById("balance").textContent="0";}}
 updateBalance();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
