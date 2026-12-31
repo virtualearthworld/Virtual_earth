@@ -74,4 +74,7 @@ function render(){
 $("saveName").addEventListener("click",()=>{profile=readProfile();profile.name=$("playerName").value.trim().slice(0,24);saveProfile(profile);render()});
 $("claimWeekly").addEventListener("click",()=>{wallet=readWallet();profile=readProfile();const rows=recordsForWeek(wallet);if(rows.length<3)return;const key=mondayStart(new Date()).toISOString().slice(0,10);profile.claimedWeeks=Array.isArray(profile.claimedWeeks)?profile.claimedWeeks:[];if(profile.claimedWeeks.includes(key))return;profile.claimedWeeks.push(key);profile.playerBonusXP=(Number(profile.playerBonusXP)||0)+50;profile.weeklyBadges=Array.isArray(profile.weeklyBadges)?profile.weeklyBadges:[];profile.weeklyBadges.push(key);saveProfile(profile);const p=readWallet();p.playerBonusXP=profile.playerBonusXP;localStorage.setItem(WALLET_KEY,JSON.stringify(p));render()});
 window.addEventListener("storage",e=>{if(e.key===WALLET_KEY||e.key===PROFILE_KEY)render()});render();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
