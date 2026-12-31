@@ -1071,7 +1071,7 @@ function plumbDraw(){
  else{g.strokeStyle="#b7c4bd";g.lineWidth=2;for(let x=0;x<960;x+=80)for(let y=0;y<340;y+=48)g.strokeRect(x,y,80,48)}
  // Countertop and sink.
  g.fillStyle="#566b68";g.fillRect(0,205,960,34);g.fillStyle="#e8ece7";g.fillRect(0,205,960,7);
- g.fillStyle="#879995";g.beginPath();g.roundRect(440,155,330,72,22);g.fill();g.fillStyle="#bac7c2";g.beginPath();g.roundRect(460,161,290,54,17);g.fill();g.fillStyle="#697c79";g.beginPath();g.ellipse(605,188,94,21,0,0,Math.PI*2);g.fill();
+ g.fillStyle="#879995";g.fillRect(440,155,330,72);g.fillStyle="#bac7c2";g.fillRect(460,161,290,54);g.fillStyle="#697c79";g.beginPath();g.ellipse(605,188,94,21,0,0,Math.PI*2);g.fill();
  // Faucet and sink tap.
  g.strokeStyle="#aebdc0";g.lineWidth=18;g.lineCap="round";g.beginPath();g.moveTo(605,155);g.lineTo(605,100);g.quadraticCurveTo(605,77,632,77);g.lineTo(661,77);g.stroke();g.strokeStyle="#edf3f0";g.lineWidth=5;g.beginPath();g.moveTo(600,110);g.lineTo(600,155);g.stroke();
  // Base cabinets using local wood texture.
