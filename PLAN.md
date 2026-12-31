@@ -7,7 +7,7 @@
 - The scene currently uses a fixed daytime sky and fixed sun. There is no project-level asset folder, graphics-quality selector, or documented visual test pipeline.
 
 ## Approach — small, reversible rounds
-1. **Lighting and sky (current round):** add a locally stored, generated panoramic sky texture; use it for the visible sky and image-based environment lighting; add a gentle accelerated day/night cycle that moves the sun and updates sky brightness, ambient fill and fog. Keep ACES, sRGB, shadows and capped pixel ratio.
+1. **Lighting and sky (completed):** added a locally stored, generated panoramic sky texture; wired it as the visible sky and an LDR image-based environment map; added an accelerated day/night cycle that moves the sun and updates sky brightness, ambient fill and fog. ACES, sRGB, shadows and capped pixel ratio remain in place. A true HDRI is deferred until an asset download is available.
 2. **Terrain and roads:** replace the single uniform ground treatment with locally stored tiling PBR texture sets where available; blend edges and add road wear, ruts and markings.
 3. **Crops:** improve crop density and variation, use instancing for repeated plants, and introduce persisted or time-based growth stages without changing harvest/order rules.
 4. **Buildings and sheds:** add licensed, locally stored glTF assets where suitable; retain current interactable building anchors and interiors.
