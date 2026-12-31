@@ -69,6 +69,17 @@ async function main(){
   await page.goBack();await page.waitForURL(/business-section\.html/);
   await page.goBack();await page.waitForURL(/restaurant-business\.html/);
   assert.equal(await page.locator("h1").first().textContent(),"Restaurant Business");
+  // Reproduce the user's actual route: Business & Commerce -> business dashboard -> browser Back.
+  await page.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
+  await page.getByRole("link",{name:/Construction Demo House/}).click();
+  await page.waitForURL(/industry-business\.html/);
+  assert.equal(new URL(page.url()).searchParams.get("business"),"Construction Demo House");
+  await page.goBack();
+  await page.waitForURL(/category\.html/);
+  assert.equal(new URL(page.url()).searchParams.get("subcategory"),"business","Browser Back did not return to Business & Commerce");
+  await page.goForward();
+  await page.waitForURL(/industry-business\.html/);
+  assert.equal(await page.locator("#businessTitle").isVisible(),true,"Browser Forward did not restore the business dashboard");
   console.log("PASS: "+businesses.length+" industry dashboards, insight and asset folders, dashboard tabs, Restaurant nested folders, and browser Back navigation.");
   await context.close();
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
