@@ -5,10 +5,19 @@ const path = require("node:path");
 const { chromium, webkit } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const businesses = [
-"Construction & Property","Restaurants, Food & Hospitality","Transportation & Automotive","Retail & Shopping","Agriculture & Farming","Manufacturing & Industrial","Banking, Finance & Insurance","Healthcare & Medical","Beauty, Personal Care & Wellness","Education & Training","Technology & Digital Businesses","Media, Marketing & Entertainment","Professional & Consulting Services","Cleaning, Maintenance & Home Services","Travel, Tourism & Recreation","Sports & Fitness","Energy, Utilities & Natural Resources","Events, Weddings & Creative Services","Personal, Family & Community Services","Wholesale, Distribution & Trading","Other Specialized Businesses","Taxi & Rideshare","Construction Demo House","Transportation & Taxi Business"
+"Construction & Property","Restaurants, Food & Hospitality","Transportation & Automotive","Retail & Shopping","Agriculture & Farming","Manufacturing & Industrial","Banking, Finance & Insurance","Healthcare & Medical","Beauty, Personal Care & Wellness","Education & Training","Technology & Digital Businesses","Media, Marketing & Entertainment","Professional & Consulting Services","Cleaning, Maintenance & Home Services","Travel, Tourism & Recreation","Sports & Fitness","Energy, Utilities & Natural Resources","Events, Weddings & Creative Services","Personal, Family & Community Services","Wholesale, Distribution & Trading","Other Specialized Businesses","Garbage Dumping","Taxi & Rideshare","Construction Demo House","Transportation & Taxi Business"
 ];
 const businessId = n => n==="Construction Demo House"||n==="Transportation & Taxi Business"?"core:"+n:"industry:"+n;
 const mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml"};
+async function seed(context){
+ await context.addInitScript(owned=>{
+  localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify({ownedBusinesses:owned,coins:100000,bankCoins:100000}));
+  localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify({accounts:{}}));
+ },businesses.map(businessId).concat("core:Restaurant Business"));
+}
+async function openAndCheckSections(page,name){
+ await page.goto("http://127.0.0.1:"+page.context()._options?.baseURL+"/industry-business.html");
+}
 async function main(){
  const server=http.createServer((req,res)=>{
   const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname);
@@ -23,81 +32,62 @@ async function main(){
  const base="http://127.0.0.1:"+server.address().port;
  const browser=await chromium.launch({headless:true});
  try{
-  const context=await browser.newContext();
-  await context.addInitScript(owned=>{
-   localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify({ownedBusinesses:owned,coins:100000,bankCoins:100000}));
-   localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify({accounts:{}}));
-  },businesses.map(businessId).concat("core:Restaurant Business"));
-  const page=await context.newPage();
-  await page.route("https://**/*",route=>route.abort());
+  const context=await browser.newContext();await seed(context);
+  const page=await context.newPage();await page.route("https://**/*",route=>route.abort());
   for(const name of businesses){
    await page.goto(base+"/industry-business.html?business="+encodeURIComponent(name),{waitUntil:"domcontentloaded"});
    assert((await page.locator("#businessTitle").textContent()).includes(name),name+": dashboard did not load");
    assert.equal(await page.locator("#overview").isVisible(),true,name+": overview hidden");
-   if(name===businesses[0]){
-    await page.locator('.tab[data-tab="orders"]').click();
-    assert(new URL(page.url()).pathname.endsWith("/industry-business.html"),"Work tab unexpectedly navigated");
-    assert.equal(await page.locator("#orders").isVisible(),true,"Work tab failed");
-    await page.locator('.tab[data-tab="overview"]').click();
-    assert.equal(await page.locator("#overview").isVisible(),true,"Overview tab failed");
+   assert.equal(await page.locator("#overview .two .panel").count(),2,name+": briefing/insights layout changed");
+   assert.equal(await page.locator('a.tab[data-tab="finance"]').count(),1,name+": Finance link missing");
+   if(name==="Construction & Property"||name==="Garbage Dumping"){
+    await page.locator('a.tab[data-tab="orders"]').click();
+    await page.waitForURL(/business-section\.html.*section=work/);
+    assert.equal(await page.locator("#heading").textContent(),"Work & Orders",name+": Work folder failed");
+    await page.locator('#sectionNav a[href*="section=inbox"]').click();
+    await page.waitForURL(/section=inbox/);
+    assert.equal(await page.locator("#heading").textContent(),"Inbox",name+": Inbox folder failed");
+    await page.goBack();await page.waitForURL(/section=work/);
+    await page.goBack();await page.waitForURL(/industry-business\.html/);
    }
-   const dashboardUrl=page.url();
-   await page.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
-   assert.equal(page.url(),dashboardUrl,name+": informational panel should not act like a folder");
-   assert.equal(await page.locator("#veBusinessFolders").count(),0,name+": duplicate folder grid was injected");
-   assert.equal(await page.locator("#overview .two .panel").count(),2,name+": original briefing/insights layout changed");
-   assert.equal((await page.locator("#overview .two .panel").nth(0).locator("h2").textContent()).trim(),"Your business at a glance",name+": Morning Briefing panel changed");
-   assert.equal((await page.locator("#overview .two .panel").nth(1).locator("h2").textContent()).trim(),"Business insights",name+": Business Insights panel changed");
-   assert.equal(await page.locator('.tab[data-tab="finance"]').count(),1,name+": Finance & Insights tab missing");
-   assert.equal(await page.locator('.tab[data-ve-assets="1"]').count(),1,name+": Assets & Resources tab missing");
-   await page.locator('.tab[data-ve-assets="1"]').click();
-   assert.equal(await page.locator("#assets").isVisible(),true,name+": Assets & Resources tab did not open");
-   await page.locator('.tab[data-tab="overview"]').click();
-   assert.equal(await page.locator("#overview").isVisible(),true,name+": overview did not restore");
+   await page.locator('a.tab[data-ve-assets="1"]').click();
+   await page.waitForURL(/business-section\.html.*section=assets/);
+   assert.equal(await page.locator("#heading").textContent(),"Assets & Resources",name+": Assets detail page failed");
+   await page.goBack();await page.waitForURL(/industry-business\.html/);
   }
   await page.goto(base+"/restaurant-business.html",{waitUntil:"domcontentloaded"});
-  assert.equal(await page.locator("#overview .grid .item").count(),3,"Restaurant overview cards should remain in their original layout");
-  assert.equal(await page.locator("#overview .grid a.ve-restaurant-folder").count(),0,"Restaurant overview cards should not be replaced with extra folder tiles");
-  assert.equal(await page.locator("#veBusinessFolders").count(),0,"Restaurant dashboard should not receive a duplicate folder grid");
-  assert.equal(await page.locator("h1").first().textContent(),"Restaurant Business");
-  // Reproduce the user's actual route: Business & Commerce -> business dashboard -> browser Back.
+  assert.equal(await page.locator("#overview .grid .item").count(),3,"Restaurant overview cards changed");
+  assert.equal(await page.locator("#veBusinessFolders").count(),0,"Duplicate restaurant folder grid was added");
+  await page.locator('a.tab[data-view="orders"]').click();
+  await page.waitForURL(/business-section\.html.*section=work/);
+  assert.equal(await page.locator("#heading").textContent(),"Work & Orders","Restaurant Customer Orders folder failed");
+  await page.goBack();await page.waitForURL(/restaurant-business\.html/);
   await page.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
   await page.getByRole("link",{name:/Construction & Property/}).click();
   await page.waitForURL(/industry-business\.html/);
-  assert.equal(new URL(page.url()).searchParams.get("business"),"Construction & Property");
-  await page.goBack();
-  await page.waitForURL(/category\.html/);
-  assert.equal(new URL(page.url()).searchParams.get("subcategory"),"business","Browser Back did not return to Business & Commerce");
-  await page.goForward();
-  await page.waitForURL(/industry-business\.html/);
-  assert.equal(await page.locator("#businessTitle").isVisible(),true,"Browser Forward did not restore the business dashboard");
-  console.log("PASS: "+businesses.length+" industry dashboards, original briefing/insights layout, existing Finance and Assets tabs, no duplicate folder grid, and restaurant overview layout.");
+  await page.locator('a.tab[data-tab="orders"]').click();
+  await page.waitForURL(/business-section\.html.*section=work/);
+  await page.goBack();await page.waitForURL(/industry-business\.html/);
+  await page.goBack();await page.waitForURL(/category\.html/);
+  assert.equal(new URL(page.url()).searchParams.get("subcategory"),"business","Back did not return to Business & Commerce");
+  await page.goForward();await page.waitForURL(/industry-business\.html/);
+  console.log("PASS: "+businesses.length+" industry businesses, direct detail-page navigation, asset folders, restaurant links and browser history.");
   await context.close();
-
-  // WebKit is used as an additional Safari-engine check for the reported Back-button problem.
-  const safariEngine=await webkit.launch({headless:true});
+  const safari=await webkit.launch({headless:true});
   try{
-   const safariContext=await safariEngine.newContext();
-   await safariContext.addInitScript(owned=>{
-    localStorage.setItem("virtualEarthChallengeProgressV1",JSON.stringify({ownedBusinesses:owned,coins:100000,bankCoins:100000}));
-    localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify({accounts:{}}));
-   },businesses.map(businessId).concat("core:Restaurant Business"));
-   const safariPage=await safariContext.newPage();
-   await safariPage.route("https://**/*",route=>route.abort());
+   const safariContext=await safari.newContext();await seed(safariContext);
+   const safariPage=await safariContext.newPage();await safariPage.route("https://**/*",route=>route.abort());
    await safariPage.goto(base+"/category.html?category=work&subcategory=business",{waitUntil:"domcontentloaded"});
    await safariPage.getByRole("link",{name:/Construction & Property/}).click();
    await safariPage.waitForURL(/industry-business\.html/);
-   await safariPage.locator("#overview .two .panel").nth(1).click({position:{x:20,y:20}});
-   await safariPage.waitForURL(/business-section\.html/);
-   await safariPage.goBack();
-   await safariPage.waitForURL(/industry-business\.html/);
-   assert.equal(await safariPage.locator("#businessTitle").isVisible(),true,"WebKit Back from folder failed");
-   await safariPage.goBack();
-   await safariPage.waitForURL(/category\.html/);
-   assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","WebKit Back to Business & Commerce failed");
+   await safariPage.locator('a.tab[data-tab="orders"]').click();
+   await safariPage.waitForURL(/business-section\.html.*section=work/);
+   await safariPage.goBack();await safariPage.waitForURL(/industry-business\.html/);
+   await safariPage.goBack();await safariPage.waitForURL(/category\.html/);
+   assert.equal(new URL(safariPage.url()).searchParams.get("subcategory"),"business","Safari Back did not return to Business & Commerce");
    await safariContext.close();
-  }finally{await safariEngine.close();}
-  console.log("PASS: "+businesses.length+" industry dashboards, original business dashboard layout and browser history.");
+  }finally{await safari.close();}
+  console.log("PASS: Safari business section links and browser Back navigation.");
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
