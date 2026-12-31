@@ -33,7 +33,7 @@ document.title="Virtual Earth — "+item.title;document.getElementById("title").
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
 if(key==="work"&&subcategory==="business"){
 document.getElementById("title").textContent="🏪 Business & Commerce";
-document.getElementById("intro").textContent="Explore hands-on business simulations. Start with the working Restaurant & Hospitality business. More business categories will be rebuilt and added one at a time.";
+document.getElementById("intro").textContent="Explore 28 business industries. Open a business, manage customer requests, source supplies, build your team and grow your independent business.";
 const businessCategories=[
 ["🏗️","Construction & Property","Run construction projects, manage client requests, purchase building materials, hire tradespeople, and grow your construction company."],
 ["🌾","Agriculture & Farming","Grow crops, manage livestock, fulfil farm orders, purchase supplies, hire farm workers and expand your farm."],
@@ -100,7 +100,6 @@ const businessOpeningFees={
 "Personal, Family & Community Services":4000,
 "Wholesale, Distribution & Trading":4000,
 "Other Specialized Businesses":4000,
-};
 "Real Estate & Property Management":4000,
 "Childcare & Early Learning":4000,
 "Pet Care & Veterinary Services":4000,
@@ -109,6 +108,7 @@ const businessOpeningFees={
 "Telecommunications & Connectivity":4000,
 "Mining & Natural Resources":4000,
 "Forestry & Timber":4000,
+};
 const coreBusinessFees={
 "Construction Demo House":4000,
 "Restaurant Business":4000,
