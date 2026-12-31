@@ -22,13 +22,13 @@ button.primary{background:var(--mint);color:#09251e;border-color:var(--mint)}but
 #help{position:fixed;z-index:3;right:10px;top:92px;max-width:235px;color:#d4e4e3;font-size:12px}
 #back{color:var(--mint);text-decoration:none}
 #mapPanel{position:fixed;z-index:5;right:12px;top:12px;width:184px;padding:7px;background:#102438eF;border:1px solid #ffffff55;border-radius:13px;box-shadow:0 8px 28px #06152266}#farmMap{width:100%;display:block;border-radius:8px;touch-action:manipulation;cursor:crosshair}#mapControls{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 1px 1px}#mapControls button,#cameraZoom button{padding:5px 10px;min-width:32px;border-radius:8px;font-size:14px}#mapZoomReadout{font-size:10px;color:#d9e8e2;font-weight:800}#cameraZoom{position:fixed;z-index:5;right:195px;top:14px;display:flex;gap:6px;align-items:center;background:#102438d9;border:1px solid #ffffff45;border-radius:12px;padding:5px}#cameraZoom span{font-size:10px;font-weight:800;color:#d9e8e2;padding:0 3px}#mapTarget{font-size:10px;color:#ffdf9a;text-align:center;min-height:14px}#mapCaption{font-size:10px;text-align:center;color:#d9e8e2}#mapLegend{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;padding:6px 3px 2px;font-size:10px;color:#f4f0d9}#mapLegend span{white-space:nowrap}#nearbyTag{position:fixed;z-index:6;left:50%;top:76px;transform:translateX(-50%);padding:6px 11px;border-radius:9px;background:#102438ed;border:1px solid var(--gold);color:#ffebbd;font-weight:900;font-size:12px;display:none;pointer-events:none}#pickupMeal,#dropCrops{position:fixed;z-index:9;left:50%;transform:translateX(-50%);display:none;background:var(--mint);color:#09251e}#pickupMeal{bottom:70px}#dropCrops{bottom:18px;min-width:190px}#locationLabels{position:fixed;inset:0;pointer-events:none;z-index:2}.world-label{position:absolute;transform:translate(-50%,-100%);padding:4px 8px;border-radius:7px;background:#102438eF;border:1px solid #ffdb8b;color:#fff2c9;font-weight:900;font-size:11px;white-space:nowrap;text-shadow:0 1px 2px #000}.world-label.active{background:#ffdb8b;color:#182b25;border-color:white}.world-label.hidden{display:none}#doorAction{position:fixed;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);display:none}#doorAction button{min-width:140px}#objectPrompt{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:none;max-width:85vw;text-align:center;background:#102438ed;border:2px solid var(--gold);border-radius:14px;padding:12px 18px;font-weight:900;pointer-events:none}#objectPrompt.show{display:block}#exitInterior{position:fixed;z-index:8;left:50%;bottom:18px;transform:translateX(-50%);display:none}#exitInterior button{background:#ffdb8b;color:#1b2b24}#hint{max-width:min(420px,48vw)}
-@media(max-width:700px),(pointer:coarse){#mapPanel{top:auto;right:10px;bottom:165px;width:132px;padding:5px}#mapCaption{font-size:9px}#mapLegend{font-size:9px;gap:3px 2px}#cameraZoom{right:10px;top:10px}#cameraZoom span{display:none}.mission{top:135px}#doorAction,#exitInterior{bottom:160px}}
+#photoCredit{position:fixed;z-index:2;left:10px;bottom:7px;padding:4px 7px;border-radius:7px;background:#102438b8;color:#e8eee5;font-size:10px;pointer-events:auto}#photoCredit a{color:#d6edb6;text-decoration:underline}@media(max-width:700px),(pointer:coarse){#photoCredit{bottom:5px;max-width:42vw;font-size:9px}#mapPanel{top:auto;right:10px;bottom:165px;width:132px;padding:5px}#mapCaption{font-size:9px}#mapLegend{font-size:9px;gap:3px 2px}#cameraZoom{right:10px;top:10px}#cameraZoom span{display:none}.mission{top:135px}#doorAction,#exitInterior{bottom:160px}}
 @media(max-width:700px),(pointer:coarse){#joystick{display:block}.hud{flex-direction:column}.stats{max-width:100%}.stat{min-width:75px}.mission{top:135px;max-width:230px;font-size:12px}#help{display:none}#joystick{display:block}#hint{bottom:165px;max-width:45vw;font-size:12px}.actions{bottom:18px;right:12px}.actions button{padding:11px 12px}}
 </style>
 
 </head>
 <body>
-<div id="scene"></div>
+<div id="scene"></div><div id="photoCredit">Aerial farm photo: <a href="https://www.pexels.com/photo/aerial-view-of-agricultural-land-11522179/" target="_blank" rel="noopener">Mark Stebnicki / Pexels</a></div>
 <header class="hud">
  <div class="panel brand">🌍 VIRTUAL EARTH <small><a id="back" href="jobs-professions.html">← Jobs & Professions</a> · 3D FARM DISTRICT</small></div>
  <div class="stats">
@@ -71,6 +71,24 @@ const mat=(color,roughness=.88)=>new THREE.MeshStandardMaterial({color,roughness
 function proceduralTexture(base,accent,seed=1,scale=1){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};for(let i=0;i<18000;i++){const x=rand()*512,y=rand()*512,r=.3+rand()*2.2;ctx.globalAlpha=.05+rand()*.16;ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(x,y,r*scale,r*(.45+rand())*scale,rand()*Math.PI,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
 const grassTexture=proceduralTexture('#547f3d','#b2c67a',17,1.2),soilTexture=proceduralTexture('#78552c','#d0a052',31,1.1),pathTexture=proceduralTexture('#b5a17b','#e1d1a9',53,1.1);
 const grassSurface=new THREE.MeshStandardMaterial({color:0xc0d5a2,map:grassTexture,roughness:1});
+// Real aerial farm photography replaces the procedural grass when it loads.
+// The existing procedural texture remains as a safe offline/network fallback.
+const aerialFarmPhoto='https://images.pexels.com/photos/11522179/pexels-photo-11522179.jpeg?auto=compress&dpr=1&h=750&w=1260';
+const aerialPhotoLoader=new THREE.TextureLoader();
+aerialPhotoLoader.setCrossOrigin('anonymous');
+aerialPhotoLoader.load(aerialFarmPhoto,(photo)=>{
+  photo.colorSpace=THREE.SRGBColorSpace;
+  photo.wrapS=photo.wrapT=THREE.ClampToEdgeWrapping;
+  photo.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  photo.minFilter=THREE.LinearMipmapLinearFilter;
+  photo.magFilter=THREE.LinearFilter;
+  grassSurface.map=photo;
+  grassSurface.color.set(0xffffff);
+  grassSurface.needsUpdate=true;
+  document.getElementById('photoCredit').style.display='block';
+},undefined,()=>{
+  document.getElementById('photoCredit').textContent='Aerial photo unavailable · procedural terrain fallback active';
+});
 const fieldSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:soilTexture,roughness:1});
 const pathSurface=new THREE.MeshStandardMaterial({color:0xffffff,map:pathTexture,roughness:1});
 const grass=grassSurface,pathMat=pathSurface,wood=mat(0x855535),roof=mat(0x713f32),cream=mat(0xe2d5b5),dark=mat(0x30404a),leaf=mat(0x397849),gold=mat(0xd4a43d),cropMat=mat(0xc4a43d),metal=mat(0x526b72),white=mat(0xf1e9d5),windowMat=new THREE.MeshStandardMaterial({color:0x9ed0d9,roughness:.25,metalness:.08});
