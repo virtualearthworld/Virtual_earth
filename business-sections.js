@@ -24,6 +24,7 @@ function openDetail(el){
 document.addEventListener("click",e=>{
  const tab=e.target.closest(".tabs .tab");
  if(tab){
+  if(tab.dataset.veAssets)return;
   const label=clean(tab.textContent.replace(/[^\p{L}\p{N}& ]/gu,""));
   const match=sectionMap.find(([key,title])=>label.toLowerCase().includes(title.toLowerCase()));
   if(match){e.preventDefault();e.stopImmediatePropagation();location.href="business-section.html?business="+encodeURIComponent(name)+"&section="+match[0];return}
