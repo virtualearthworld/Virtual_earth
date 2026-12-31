@@ -83,4 +83,7 @@ $('photoViewerClose').addEventListener('click',()=>{$('photoViewer').classList.r
 $('photoViewer').addEventListener('click',e=>{if(e.target===$('photoViewer')){$('photoViewer').classList.remove('open');$('photoViewerImage').src=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('photoViewer').classList.remove('open');$('photoViewerImage').src=''}});
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=$('query').value.trim();if(q)searchPlace(q)});initMap();const params=new URLSearchParams(location.search),initial=params.get('q');$('query').value=initial||'';if(initial){const lat=params.get('lat'),lon=params.get('lon');if(lat&&lon){showPlace({name:initial,display_name:initial,lat,lon,type:'place'}).catch(()=>searchPlace(initial,params.get('destination')==='1'))}else searchPlace(initial,params.get('destination')==='1')}
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
