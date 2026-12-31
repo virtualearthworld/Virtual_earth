@@ -129,4 +129,7 @@ fee.append(feeTitle,feeText,pay,payNote);check.addEventListener("click",()=>{if(
 document.getElementById("refs").innerHTML='Ontario trade rules: <a href="https://www.skilledtradesontario.ca/about-trades/work-in-the-compulsory-trades/" target="_blank" rel="noopener">Skilled Trades Ontario — compulsory trades</a> · <a href="https://www.ontario.ca/page/compulsory-trades-and-enforcement" target="_blank" rel="noopener">Ontario — compulsory trades and enforcement</a> · <a href="https://www.skilledtradesontario.ca/certification/" target="_blank" rel="noopener">Certificate of Qualification information</a>';
 detail.classList.add("open");detail.scrollIntoView({behavior:"smooth",block:"start"});renderGrid(document.getElementById("search").value)}
 document.getElementById("search").addEventListener("input",e=>renderGrid(e.target.value));renderGrid();
-</script></body></html>
+</script>
+<script src="multiplayer-config.js"></script>
+<script src="multiplayer-client.js"></script>
+</body></html>
