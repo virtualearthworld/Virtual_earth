@@ -2025,7 +2025,9 @@ let simpleEmploymentSource="host";
 const VE_JOB_MARKETPLACE_KEY="VE_JOB_MARKETPLACE_V1";
 const VE_JOB_APPLICATIONS_KEY="VE_JOB_APPLICATIONS_V1";
 function simpleJobReward(category){const hostBase=category.effort==="physical"?15:category.effort==="desk"?5:10;return simpleEmploymentSource==="marketplace"?hostBase*2:hostBase;}
-function simpleReadMarketplaceJobs(){try{const rows=JSON.parse(localStorage.getItem(VE_JOB_MARKETPLACE_KEY)||"[]");return Array.isArray(rows)?rows.filter(j=>j&&j.status!=="closed"&&j.status!=="filled"):[]}catch(e){return[]}}
+function simpleReadMarketplaceJobs(){try{const rows=JSON.parse(localStorage.getItem(VE_JOB_MARKETPLACE_KEY)||"[]");const claims=JSON.parse(localStorage.getItem("VE_JOB_CLAIMS_V1")||"[]");return Array.isArray(rows)?rows.filter(j=>j&&j.title==="Staff Member"&&j.status!=="closed"&&j.status!=="filled"&&Number(j.openings===undefined?1:j.openings)>0&&!claims.includes(j.id)):[]}catch(e){return[]}}
+
+function simpleClaimMarketplaceJob(job){try{const rows=JSON.parse(localStorage.getItem(VE_JOB_MARKETPLACE_KEY)||"[]"),list=Array.isArray(rows)?rows:[],live=list.find(x=>x&&x.id===job.id);if(!live||live.status==="filled"||live.status==="closed")return false;const claims=JSON.parse(localStorage.getItem("VE_JOB_CLAIMS_V1")||"[]");if(claims.includes(live.id))return false;const available=Math.max(1,Number(live.openings===undefined?1:live.openings));if(available<1)return false;live.openings=available-1;if(live.openings===0)live.status="filled";live.lastAcceptedAt=new Date().toISOString();claims.push(live.id);localStorage.setItem(VE_JOB_MARKETPLACE_KEY,JSON.stringify(list));localStorage.setItem("VE_JOB_CLAIMS_V1",JSON.stringify(claims));Object.assign(job,live);return true}catch(e){return false}}
 function simpleRenderMarketplaceJobs(){
  const grid=document.getElementById("marketplaceJobListings"),status=document.getElementById("marketplaceJobsStatus");grid.innerHTML="";
  const jobs=simpleReadMarketplaceJobs();
@@ -2037,14 +2039,10 @@ function simpleRenderMarketplaceJobs(){
   const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),pay=document.createElement("small");
   title.textContent=job.title||((job.category||"Business")+" Job");
   meta.textContent=(job.businessName||"Virtual Earth Business")+" · "+(job.category||"General");
-  pay.textContent="Marketplace pay: "+(Number(job.payCoins)||0)+" coins";
+  pay.textContent="Marketplace pay: "+(Number(job.payCoins)||0)+" coins · "+(Number(job.openings)||1)+" position(s) available";
   info.append(title,meta,pay);card.append(icon,info);
   const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="Apply";
-  apply.addEventListener("click",()=>{
-   try{const apps=JSON.parse(localStorage.getItem(VE_JOB_APPLICATIONS_KEY)||"[]");const list=Array.isArray(apps)?apps:[];if(list.some(a=>a.jobId===job.id&&a.applicant==="player")){status.textContent="You have already applied for this vacancy.";return}
-    list.unshift({jobId:job.id||job.title,applicant:"player",businessId:job.businessId||"",businessName:job.businessName||"",category:job.category||"",appliedAt:new Date().toISOString(),status:"pending"});localStorage.setItem(VE_JOB_APPLICATIONS_KEY,JSON.stringify(list));status.textContent="Application submitted. The business hiring system will process it once connected.";apply.disabled=true;apply.textContent="Applied";
-   }catch(e){status.textContent="Could not save your application in this browser."}
-  });
+  apply.addEventListener("click",()=>{if(!simpleClaimMarketplaceJob(job)){status.textContent="This position has already been accepted or filled.";return}simpleSelectedMarketplaceJob=job;status.textContent="Staff position accepted from "+(job.businessName||"the business")+". Open its category to complete the work.";apply.disabled=true;apply.textContent="Accepted";simpleRenderMarketplaceCategories();});
   card.append(apply);grid.append(card);
  });
 }
@@ -2079,7 +2077,9 @@ function simpleRenderCategoryVacancies(category){
   info.append(title,meta,pay);card.append(document.createTextNode(job.icon||"💼"),info);
   const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Open this job";
   select.addEventListener("click",()=>{
+   if(!simpleClaimMarketplaceJob(job)){document.getElementById("simpleWorkStatus").textContent="This staff position has already been accepted or filled.";return}
    simpleSelectedMarketplaceJob=job;
+   simpleRenderMarketplaceCategories();simpleRenderCategoryVacancies(category);
    customerRenderOrders();
    document.getElementById("simpleWorkEmployer").textContent=job.businessName+" · "+job.title;
    document.getElementById("simpleWorkReward").textContent=(Number(job.payCoins)||simpleJobReward(simpleSelectedCategory))+" coins";
