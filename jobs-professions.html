@@ -2186,9 +2186,10 @@ function hostBuildTemplates(category){
  const templates=[];
  for(let i=0;i<50;i++){
   const scenario=HOST_ORDER_SCENARIOS[i%HOST_ORDER_SCENARIOS.length],batch=HOST_ORDER_BATCHES[Math.floor(i/10)];
-  const tasks=category.tasks.map((base,stage)=>{
+  const tasks=category.tasks.map((unused,stage)=>{
+   const base=category.tasks[(stage+(i%category.tasks.length))%category.tasks.length];
    const qty=1+((i+stage*2)%4),step=1+((i+stage)%3);
-   return {title:scenario[0]+" · "+base[0]+" ("+qty+" units)",description:scenario[1]+" "+base[1]+" Work quantity: "+qty+". Checkpoint "+step+" of 3.",quantity:qty};
+   return {title:batch+" "+scenario[0]+" · "+base[0]+" ("+qty+" units)",description:scenario[1]+" "+base[1]+" Work quantity: "+qty+". Checkpoint "+step+" of 3. Order variation "+(i+1)+" of 50.",quantity:qty};
   });
   templates.push({variant:i+1,batch,tasks});
  }
