@@ -31,11 +31,11 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");let certificateCategories=[];
-if(key==="learn"&&subcategory==="certifications"){document.getElementById("title").textContent="📜 Certifications";document.getElementById("intro").textContent="Choose a certification provider. Both providers cover the same business and profession categories; Host certificates cost exactly double the Marketplace price.";item.items=[["🏛️","Host","All industry and profession certificates. Price: 2 Virtual Earth Coins per certificate."],["🛒","Marketplace","The same industry and profession certificates. Price: 1 Virtual Earth Coin per certificate."]];}
+if(key==="learn"&&subcategory==="certifications"){document.getElementById("title").textContent="📜 Certifications";document.getElementById("intro").textContent="Choose a certification provider. Both providers offer the same business and profession categories. Certificate prices depend on the selected level.";item.items=[["🏛️","Host","All industry and profession certificates. Price: 2 Virtual Earth Coins per certificate."],["🛒","Marketplace","The same industry and profession certificates. Price: 1 Virtual Earth Coin per certificate."]];}
 if(key==="learn"&&(subcategory==="certifications-host"||subcategory==="certifications-marketplace")){
- const isHost=subcategory==="certifications-host",provider=isHost?"Host":"Marketplace",fee=isHost?2:1;
+ const isHost=subcategory==="certifications-host",provider=isHost?"Host":"Marketplace";
  document.getElementById("title").textContent=(isHost?"🏛️ ":"🛒 ")+provider+" Certifications";
- document.getElementById("intro").textContent="Choose a certificate matching a business industry or job profession. Every category is available from both providers. "+provider+" price: "+fee+" Virtual Earth Coin"+(fee===1?"":"s")+" per certificate.";
+ document.getElementById("intro").textContent="Choose a certificate matching a business industry or job profession. Every category is available from both providers. Choose Beginner, Advanced or Expert to see its price and 24-hour validity.";
  certificateCategories=[
  ["🏗️","Construction","Construction Certificate"],
  ["🌾","Farming & Agriculture","Farming Certificate"],
@@ -67,7 +67,7 @@ if(key==="learn"&&(subcategory==="certifications-host"||subcategory==="certifica
  ["⛏️","Mining & Natural Resources","Mining & Natural Resources Certificate"],
  ["🌲","Forestry & Timber","Forestry & Timber Certificate"]
  ];
- item.items=certificateCategories.map(c=>[c[0],c[1],c[2]+" · "+provider+" price: "+fee+" Virtual Earth Coin"+(fee===1?"":"s")+"."]);
+ item.items=certificateCategories.map(c=>[c[0],c[1],c[2]+" · Choose a level to view its price and 24-hour validity."]);
 
 }if(key==="learn"&&subcategory==="certification-level"){
  const provider=params.get("provider")==="host"?"Host":"Marketplace";
@@ -226,6 +226,7 @@ item.items.forEach(x=>{const isConstruction=key==="work"&&subcategory==="busines
   card.querySelector("#levelCertificateStatus").textContent="Certificate claimed successfully. "+selected.fee+" coins deducted. It will expire automatically in 24 hours.";
  });
  refreshCertificateCard();
+  setInterval(refreshCertificateCard,1000);
 }if(isCertificateCategory){
  const provider=subcategory==="certifications-host"?"host":"marketplace";
  const levels=[["beginner","🎓","Level 1","Beginner"],["advanced","🎓","Level 2","Advanced"],["expert","🎓","Level 3","Expert"]];
