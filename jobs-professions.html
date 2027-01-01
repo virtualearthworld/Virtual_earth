@@ -2257,7 +2257,7 @@ function hostLoadBatch(category){
   return Object.entries(o.needs).every(([key,qty])=>validConstructionKeys.has(key)&&Number(qty)===Number(totals[key]||0))&&Object.keys(totals).every(key=>Number(o.needs[key]||0)===totals[key]);
  }));
  const unfinished=Array.isArray(saved)?saved.filter(o=>o&&o.status!=="Completed"):[];
- const staleAccepted=unfinished.some(o=>o.status==="Accepted");
+ const staleAccepted=category.name==="Construction"&&unfinished.some(o=>o.status==="Accepted");
  if(staleAccepted){
   hostGenerateBatch(category);
   document.getElementById("hostOrderStatus").textContent="A previous unfinished order was cleared. Five fresh Host orders are ready to accept.";
