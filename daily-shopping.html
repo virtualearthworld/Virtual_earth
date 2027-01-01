@@ -16,20 +16,18 @@ main{max-width:1180px;margin:auto;padding:30px 16px 64px}.eyebrow{color:var(--ac
 <main>
 <section class="hero"><div class="hero-row"><div><div class="eyebrow">Daily Life · Shopping</div><h1>Shop for everyday life</h1><p style="max-width:690px;margin-bottom:0">Choose groceries to add food energy and nutrition to your daily log, or shop for clothes and footwear to improve your virtual character's comfort level. Workouts improve your stamina.</p></div><div class="wallet">🪙 Shared wallet<br><strong id="coinBalance">0</strong> coins</div></div>
 <div class="stats"><div class="stat">🍎 Calories received<br><strong id="caloriesTotal">0</strong> kcal</div><div class="stat">🛋️ Comfort points<br><strong id="comfortTotal">300</strong> pts</div><div class="stat">⚡ My Stamina<br><strong id="strengthTotal">0</strong> pts</div><div class="stat">🛍️ Items purchased<br><strong id="purchaseTotal">0</strong></div></div></section>
-<section class="folders" aria-label="Shopping departments">
-<button class="folder active" id="foodFolder" type="button"><div class="big">🛒</div><h2>Food &amp; Grocery</h2><p>Choose Host shopping or place orders with grocery stores and restaurants in the marketplace.</p></button>
-<button class="folder" id="clothesFolder" type="button"><div class="big">👟</div><h2>Clothing &amp; Footwear</h2><p>Shoes, shirts, pants, jackets and accessories. Purchases add virtual comfort points to your character.</p></button>
+<button id="shopBack" class="buy hidden" type="button" style="margin:18px 0">← Back</button>
+<section class="folders" id="departmentFolders" aria-label="Shopping departments">
+<button class="folder" id="foodFolder" type="button"><div class="big">🛒</div><h2>Food &amp; Grocery</h2><p>Food, ingredients and everyday groceries.</p></button>
+<button class="folder" id="clothesFolder" type="button"><div class="big">👟</div><h2>Footwear &amp; Clothes</h2><p>Shoes, shirts, pants, jackets and accessories.</p></button>
 </section>
-<section id="foodPurchaseOptions" class="panel" style="margin:18px 0">
-<h2>How would you like to buy food?</h2><p class="muted">Host shopping is immediate. Marketplace purchases create an order for a business to accept and fulfil.</p>
-<div class="folders" style="margin:12px 0">
-<button class="folder active" id="buyFromHost" type="button"><div class="big">🏠</div><h2>Buy from Host</h2><p>Immediate purchase. Host prices are higher.</p></button>
+<section id="foodPurchaseOptions" class="folders hidden" aria-label="Food purchasing options" style="margin:18px 0">
+<button class="folder" id="buyFromHost" type="button"><div class="big">🏠</div><h2>Buy from Host</h2><p>Shop immediately at Host prices.</p></button>
 <button class="folder" id="buyFromMarketplace" type="button"><div class="big">🏪</div><h2>Buy from Marketplace</h2><p>Place an order with a grocery store or restaurant.</p></button>
-</div>
-<div id="marketplaceFolders" class="folders hidden" style="margin:12px 0">
-<button class="folder active" id="marketplaceGroceries" type="button"><div class="big">🥕</div><h2>Buy Ingredients &amp; Groceries</h2><p>Order raw ingredients and groceries from Grocery Stores.</p></button>
-<button class="folder" id="marketplaceRestaurants" type="button"><div class="big">🍔</div><h2>Buy from Restaurants</h2><p>Order prepared burgers, pizza, salads and meals from restaurants.</p></button>
-</div>
+</section>
+<section id="marketplaceFolders" class="folders hidden" aria-label="Marketplace food categories" style="margin:18px 0">
+<button class="folder" id="marketplaceGroceries" type="button"><div class="big">🥕</div><h2>Buy Ingredients &amp; Groceries</h2><p>Place an order with a Grocery Store.</p></button>
+<button class="folder" id="marketplaceRestaurants" type="button"><div class="big">🍔</div><h2>Buy from Restaurants</h2><p>Place an order for burgers, pizza and prepared meals.</p></button>
 </section>
 <div class="toolbar"><div><div class="eyebrow" id="departmentEyebrow">Fresh market</div><h2 id="departmentTitle">Grocery &amp; Fresh Food</h2></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="search" type="search" placeholder="Search items..." aria-label="Search items"><select id="sort" aria-label="Sort items"><option value="featured">Featured</option><option value="price">Price: low to high</option><option value="high">Price: high to low</option></select></div></div>
 <div class="notice" id="status" role="status" aria-live="polite">Choose an item to purchase it with Virtual Earth coins. Food purchases add calories and nutrition to today's tracker; clothing purchases add virtual comfort points.</div>
@@ -93,7 +91,7 @@ const clothingItems=[
 {name:"Belt",icon:"🧷",group:"Accessories",price:3,comfort:1,detail:"A practical everyday accessory."}
 ];
 const progressKey="virtualEarthChallengeProgressV1",shoppingKey="virtualEarthDailyShoppingV1";
-let department="food",foodPurchaseMode="host",marketplaceType="groceries";
+let department="food",foodPurchaseMode="host",marketplaceType="groceries",shopStep="departments";
 function readWallet(){try{const p=JSON.parse(localStorage.getItem(progressKey))||{};p.coins=Math.max(0,Number(p.coins)||0);p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];return p}catch(e){return{coins:0,completed:[],transactions:[]}}}
 function readShopping(){try{const p=JSON.parse(localStorage.getItem(shoppingKey))||{};return{...p,calories:Number(p.calories)||0,energyCurrent:Number.isFinite(Number(p.energyCurrent))?Number(p.energyCurrent):Number(p.calories)||0,energyUpdatedAt:Number(p.energyUpdatedAt)||Date.now(),comfort:Number(p.comfort)||Number(p.strength)||0,workoutStrength:Number(p.workoutStrength)||0,strengthBoostUntil:Number(p.strengthBoostUntil)||0,homeGenerationUpdatedAt:Number(p.homeGenerationUpdatedAt)||Date.now(),ownedHomes:Array.isArray(p.ownedHomes)?p.ownedHomes:[],nutritionByDate:p.nutritionByDate&&typeof p.nutritionByDate==="object"?p.nutritionByDate:{},nutrientReserve:Array.isArray(p.nutrientReserve)?p.nutrientReserve:null,nutrientUpdatedAt:Number(p.nutrientUpdatedAt)||Date.now(),purchases:Array.isArray(p.purchases)?p.purchases:[],owned:Array.isArray(p.owned)?p.owned:[]}}catch(e){return{calories:0,energyCurrent:0,energyUpdatedAt:Date.now(),comfort:0,workoutStrength:0,strengthBoostUntil:0,homeGenerationUpdatedAt:Date.now(),ownedHomes:[],purchases:[],owned:[]}}}
 let wallet=readWallet(),shopping=readShopping();
@@ -102,6 +100,11 @@ function saveShopping(){localStorage.setItem(shoppingKey,JSON.stringify(shopping
 function renderHistory(){const el=document.getElementById("history");if(!shopping.purchases.length){el.textContent="No purchases yet. Your items will appear here.";return}el.innerHTML=shopping.purchases.slice(0,8).map(p=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span>'+p.icon+' '+p.name+' <small style="color:var(--muted)">· '+new Date(p.date).toLocaleDateString()+'</small></span><strong style="color:var(--accent)">−'+p.price+' coins</strong></div>').join("")}
 function renderProducts(){
  const q=document.getElementById("search").value.trim().toLowerCase(),sort=document.getElementById("sort").value,el=document.getElementById("products");
+ const departments=document.getElementById("departmentFolders"),methods=document.getElementById("foodPurchaseOptions"),marketFolders=document.getElementById("marketplaceFolders"),toolbar=document.querySelector(".toolbar"),status=document.getElementById("status"),history=document.getElementById("marketplaceOrderHistory").parentElement,back=document.getElementById("shopBack");
+ departments.classList.toggle("hidden",shopStep!=="departments");methods.classList.toggle("hidden",shopStep!=="methods");marketFolders.classList.toggle("hidden",shopStep!=="marketplace");
+ const showItems=shopStep==="items";toolbar.classList.toggle("hidden",!showItems);status.classList.toggle("hidden",!showItems);el.classList.toggle("hidden",!showItems);history.classList.toggle("hidden",!showItems||department==="clothes"||foodPurchaseMode!=="marketplace");back.classList.toggle("hidden",shopStep==="departments");
+ if(shopStep!=="items"){el.innerHTML="";return;}
+
  if(department==="clothes"){
   document.getElementById("marketplaceOrderHistory").parentElement.classList.add("hidden");
   let shown=clothingItems.filter(x=>(x.name+" "+x.group).toLowerCase().includes(q));if(sort==="price")shown.sort((a,b)=>a.price-b.price);if(sort==="high")shown.sort((a,b)=>b.price-a.price);
@@ -172,8 +175,11 @@ function renderMarketplaceOrders(){
  old.querySelectorAll("[data-host-fallback]").forEach(b=>b.addEventListener("click",()=>fallbackToHost(b.dataset.hostFallback)));
 }
 function message(t){document.getElementById("status").textContent=t}
-function setDepartment(d){department=d;document.getElementById("foodFolder").classList.toggle("active",d==="food");document.getElementById("clothesFolder").classList.toggle("active",d==="clothes");document.getElementById("foodPurchaseOptions").classList.toggle("hidden",d!=="food");document.getElementById("search").value="";renderProducts()}
-document.getElementById("foodFolder").addEventListener("click",()=>setDepartment("food"));document.getElementById("clothesFolder").addEventListener("click",()=>setDepartment("clothes"));document.getElementById("buyFromHost").addEventListener("click",()=>{foodPurchaseMode="host";renderProducts()});document.getElementById("buyFromMarketplace").addEventListener("click",()=>{foodPurchaseMode="marketplace";renderProducts()});document.getElementById("marketplaceGroceries").addEventListener("click",()=>{marketplaceType="groceries";renderProducts()});document.getElementById("marketplaceRestaurants").addEventListener("click",()=>{marketplaceType="restaurants";renderProducts()});document.getElementById("search").addEventListener("input",renderProducts);document.getElementById("sort").addEventListener("change",renderProducts);window.addEventListener("pageshow",refresh);window.addEventListener("storage",e=>{if([progressKey,shoppingKey,MARKET_ORDERS_KEY,GROCERY_ORDERS_KEY,RESTAURANT_ORDERS_KEY].includes(e.key))refresh()});refresh();
+function setDepartment(d){department=d;document.getElementById("search").value="";if(d==="food"){shopStep="methods"}else{shopStep="items";foodPurchaseMode="clothes"}renderProducts()}
+function setFoodMode(mode){foodPurchaseMode=mode;document.getElementById("search").value="";shopStep=mode==="marketplace"?"marketplace":"items";renderProducts()}
+function setMarketplaceType(type){marketplaceType=type;document.getElementById("search").value="";shopStep="items";renderProducts()}
+function goBackShop(){if(shopStep==="items"&&department==="food"){shopStep=foodPurchaseMode==="marketplace"?"marketplace":"methods"}else if(shopStep==="marketplace"){shopStep="methods"}else if(shopStep==="methods"){shopStep="departments"}else{shopStep="departments"}document.getElementById("search").value="";renderProducts()}
+document.getElementById("foodFolder").addEventListener("click",()=>setDepartment("food"));document.getElementById("clothesFolder").addEventListener("click",()=>setDepartment("clothes"));document.getElementById("buyFromHost").addEventListener("click",()=>setFoodMode("host"));document.getElementById("buyFromMarketplace").addEventListener("click",()=>setFoodMode("marketplace"));document.getElementById("marketplaceGroceries").addEventListener("click",()=>setMarketplaceType("groceries"));document.getElementById("marketplaceRestaurants").addEventListener("click",()=>setMarketplaceType("restaurants"));document.getElementById("shopBack").addEventListener("click",goBackShop);document.getElementById("search").addEventListener("input",renderProducts);document.getElementById("sort").addEventListener("change",renderProducts);window.addEventListener("pageshow",refresh);window.addEventListener("storage",e=>{if([progressKey,shoppingKey,MARKET_ORDERS_KEY,GROCERY_ORDERS_KEY,RESTAURANT_ORDERS_KEY].includes(e.key))refresh()});refresh();
 </script>
 <script src="multiplayer-config.js"></script>
 <script src="multiplayer-client.js"></script>
