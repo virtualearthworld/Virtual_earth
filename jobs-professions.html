@@ -193,6 +193,7 @@ body.game-mode{overflow:hidden}
 .simple-work-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #jobCategoryPanel,#professionBrowser,#taskPanel,#constructionToolPanel{display:none!important}
 @media(max-width:600px){.simple-work-stats{grid-template-columns:1fr}.simple-work-heading{align-items:flex-start}.simple-work-icon{width:58px;height:58px;font-size:2.2rem}.simple-work-task{align-items:flex-start;flex-wrap:wrap}.simple-work-task button{margin-left:46px}}
+.host-material-thumb{width:38px;height:34px;object-fit:contain;flex:0 0 38px;border-radius:7px;background:#ffffff10;padding:2px}.host-basket-thumb{width:28px;height:26px;object-fit:contain;border-radius:5px;background:#ffffff10;padding:2px}.host-material-dispatch .stock button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 9px}.host-material-dispatch .basket-material{gap:6px;padding:4px 7px;font-size:.78rem}.host-material-dispatch .basket-material button{min-width:28px;padding:3px 7px}
 .marketplace-category{transition:border-color .18s,background .18s,transform .18s}.marketplace-category:hover{transform:translateY(-2px)}.marketplace-category.marketplace-hiring{border:2px solid #77e2c1;background:linear-gradient(135deg,#174b43,#17364b);box-shadow:0 0 0 1px #77e2c133,0 8px 20px #0003}.marketplace-category.marketplace-hiring small{color:#9ff2d2;font-weight:800}
 </style></head><body><main class="wrap">
 <a href="category.html?category=work">← Back to Work &amp; Earn</a><div class="wallet">🪙 <strong id="balance">0</strong> pocket coins <span style="color:var(--muted)">· Bank: <strong id="bankBalance">0</strong></span></div><div style="clear:both"></div>
@@ -2255,8 +2256,14 @@ function hostLoadBatch(category){
   for(const task of o.tasks){if(!task||task.item!==constructionLabels[task.key]||!validConstructionKeys.has(task.key)||Number(task.quantity)<=0)return false;totals[task.key]=(totals[task.key]||0)+Number(task.quantity)}
   return Object.entries(o.needs).every(([key,qty])=>validConstructionKeys.has(key)&&Number(qty)===Number(totals[key]||0))&&Object.keys(totals).every(key=>Number(o.needs[key]||0)===totals[key]);
  }));
- if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")&&hasCurrentConstructionFormat){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");const active=hostOrderBatch.find(o=>o.status==="Accepted");hostActiveOrderId=active?active.id:null;hostActiveTasks=active&&Array.isArray(active.completedTasks)?active.completedTasks.slice():[];hostMaterialBasket=active&&active.basket&&typeof active.basket==="object"?{...active.basket}:{};hostRenderOrders()}
- else hostGenerateBatch(category);
+ const unfinished=Array.isArray(saved)?saved.filter(o=>o&&o.status!=="Completed"):[];
+ const staleAccepted=unfinished.some(o=>o.status==="Accepted");
+ if(staleAccepted){
+  hostGenerateBatch(category);
+  document.getElementById("hostOrderStatus").textContent="A previous unfinished order was cleared. Five fresh Host orders are ready to accept.";
+ }else if(unfinished.length&&hasCurrentConstructionFormat){
+  hostOrderBatch=unfinished;hostActiveOrderId=null;hostActiveTasks=[];hostMaterialBasket={};hostRenderOrders();
+ }else hostGenerateBatch(category);
 }
 function hostRenderOrders(){
  const list=document.getElementById("hostOrderList"),count=document.getElementById("hostOrderCount"),active=hostOrderBatch.find(o=>o.id===hostActiveOrderId);
@@ -2304,9 +2311,9 @@ function hostRenderPreparation(order){
   const stock=document.getElementById("hostDispatchStock"),basket=document.getElementById("hostDispatchBasket"),needs=order.needs||{};
   const validKeys=new Set(catalogItems.map(x=>x.key));
   if(!Object.keys(needs).length||Object.keys(needs).some(k=>!validKeys.has(k))||order.tasks.some(t=>!t.key||!validKeys.has(t.key)||!Number(t.quantity))){document.getElementById("hostOrderStatus").textContent="This saved order uses an older material list. Refresh Orders to generate a compatible construction order.";document.getElementById("hostFulfillOrder").disabled=true;stock.innerHTML="";basket.innerHTML="";return;}
-  stock.innerHTML=catalogItems.map(item=>'<button type="button" draggable="true" data-host-material="'+item.key+'"><img class="material-thumb" src="'+item.image+'" alt="'+item.label+'" loading="lazy"><span>'+item.label+'<br><small>Host stock: Unlimited</small></span></button>').join("");
+  stock.innerHTML=catalogItems.map(item=>'<button type="button" draggable="true" data-host-material="'+item.key+'"><img class="host-material-thumb" src="'+item.image+'" alt="'+item.label+'" loading="lazy"><span>'+item.label+'<br><small>Host stock: Unlimited</small></span></button>').join("");
   stock.querySelectorAll("[data-host-material]").forEach(btn=>{btn.addEventListener("click",()=>hostAddMaterial(btn.dataset.hostMaterial));btn.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",btn.dataset.hostMaterial))});
-  basket.innerHTML=Object.entries(needs).map(([key,required])=>'<span class="basket-material"><img src="'+pics[key]+'" alt="'+(labels[key]||key)+'"><span>'+(labels[key]||key)+' × '+(hostMaterialBasket[key]||0)+' / '+required+'</span><button type="button" class="choice" data-host-remove="'+key+'" '+(!(hostMaterialBasket[key]>0)?'disabled':'')+'>−</button></span>').join("")||'<span class="muted">No materials required.</span>';
+  basket.innerHTML=Object.entries(needs).map(([key,required])=>'<span class="basket-material"><img class="host-basket-thumb" src="'+pics[key]+'" alt="'+(labels[key]||key)+'"><span>'+(labels[key]||key)+' × '+(hostMaterialBasket[key]||0)+' / '+required+'</span><button type="button" class="choice" data-host-remove="'+key+'" '+(!(hostMaterialBasket[key]>0)?'disabled':'')+'>−</button></span>').join("")||'<span class="muted">No materials required.</span>';
   basket.querySelectorAll("[data-host-remove]").forEach(btn=>btn.addEventListener("click",()=>hostRemoveMaterial(btn.dataset.hostRemove)));
   document.getElementById("hostBasketText").textContent="Add the exact quantities listed on the order ticket to this dispatch basket.";
   const total=Object.values(needs).reduce((sum,n)=>sum+Number(n||0),0),packed=Object.entries(needs).reduce((sum,[key])=>sum+(Number(hostMaterialBasket[key])||0),0);
