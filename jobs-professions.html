@@ -17,13 +17,18 @@
 .lab-action.correct{border-color:var(--accent);background:#16443e}.lab-feedback{min-height:25px;color:var(--gold);margin:10px 0 0}
 .lab-coin{display:inline-flex;align-items:center;gap:7px;border:1px solid #806b39;border-radius:999px;padding:5px 10px;color:var(--gold);font-weight:800;font-size:.85rem}
 @media(max-width:600px){.plumbing-scene{min-height:160px}.lab-actions{grid-template-columns:1fr 1fr}}
- .customer-order-mode > .simple-work-stats,.customer-order-mode > h3,.customer-order-mode > #simpleWorkTasks,.customer-order-mode > #simpleWorkStatus,.customer-order-mode > .simple-work-actions{display:none!important}
+ .customer-order-mode > .simple-work-stats,.customer-order-mode > h3,.customer-order-mode > #simpleWorkTasks,.customer-order-mode > #simpleWorkStatus,.customer-order-mode > .simple-work-actions,.host-order-mode > .simple-work-stats,.host-order-mode > h3,.host-order-mode > #simpleWorkTasks,.host-order-mode > #simpleWorkStatus,.host-order-mode > .simple-work-actions{display:none!important}
+.host-order-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
+.host-order-toolbar button{white-space:nowrap}
+.host-order-mode #hostOrderWork{display:block}
+.host-order-mode #hostOrderWork.hidden{display:none}
 .customer-order-work{margin:16px 0;padding:16px;border:1px solid #42647a;border-radius:16px;background:linear-gradient(145deg,#102b40,#0b1d2d)}
 .customer-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.customer-order-heading h3{margin:4px 0}.customer-order-count{white-space:nowrap;padding:6px 10px;border-radius:99px;background:#183e43;color:#77e2c1;font-size:.75rem;font-weight:900}
 .customer-order-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}.customer-order-card{padding:13px;border:1px solid #38566d;border-radius:13px;background:#132d43}.customer-order-card h4{margin:5px 0}.customer-order-card p{margin:4px 0;color:#b8cddd;font-size:.84rem}.customer-order-card .primary{margin-top:8px}
 .customer-preparation{margin-top:16px;padding:15px;border:1px solid #3b6b78;border-radius:14px;background:#0c2233}.customer-supply-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.customer-supply{border:1px solid #45677e;border-radius:11px;background:#17364a;color:#eef8ff;padding:10px;cursor:pointer;text-align:left}.customer-supply:disabled{opacity:.4;cursor:not-allowed}.customer-supply strong,.customer-supply small{display:block}.customer-supply small{color:#b8cddd;margin-top:4px}.customer-basket{padding:12px;border:1px dashed #6e8da2;border-radius:12px;background:#091a2a}.customer-basket-items{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.customer-basket-items span{padding:6px 9px;border-radius:8px;background:#1b4055;font-size:.82rem}
 @media(max-width:600px){.customer-order-work{padding:11px}.customer-preparation{padding:10px}.customer-order-heading{align-items:flex-start}}
 
+.host-order-task{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #38566d;border-radius:11px;background:#132d43}.host-order-task.done{border-color:#77e2c1;background:#123b36}.host-order-task .step{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#0a1b2a;color:#77e2c1;font-weight:900}.host-order-task p{margin:4px 0 0;color:#b8cddd;font-size:.84rem}.host-order-task button{margin-left:auto;white-space:nowrap}.host-order-card .tag{display:inline-block;margin-bottom:6px}
 
 .puzzle-board{margin-top:14px;padding:14px;border:1px solid #35536b;border-radius:15px;background:linear-gradient(145deg,#0c1d2d,#142f45)}
 .puzzle-slots,.puzzle-pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -218,6 +223,18 @@ body.game-mode{overflow:hidden}
 <section class="panel hidden" id="simpleWorkDashboard">
 <button type="button" class="choice" id="simpleJobsBack">← All job categories</button>
 <div class="simple-work-heading"><div><div class="tag">VIRTUAL EARTH · WORK SHIFT</div><h2 id="simpleWorkTitle">Category Jobs</h2><p class="muted" id="simpleWorkIntro"></p></div><div class="simple-work-icon" id="simpleWorkIcon">🏗️</div></div>
+<div id="hostOrderWork" class="customer-order-work hidden">
+ <div class="customer-order-heading"><div><div class="tag">VIRTUAL EARTH HOST · LIVE WORK ORDERS</div><h3 id="hostOrderTitle">Available host orders</h3><p class="muted" id="hostOrderIntro">Choose one order, complete its tasks, then fulfill it.</p></div><span class="customer-order-count" id="hostOrderCount">5 available</span></div>
+ <div class="host-order-toolbar"><span class="muted" id="hostOrderPoolInfo">50 unique order patterns in this category</span><button type="button" class="choice" id="hostRefreshOrders">↻ Refresh Orders</button></div>
+ <div id="hostOrderList" class="customer-order-list"></div>
+ <div id="hostOrderPreparation" class="customer-preparation hidden">
+  <div class="customer-order-heading"><div><div class="tag">ACCEPTED HOST ORDER</div><h3 id="hostPreparationTitle">Complete host order</h3><p class="muted" id="hostPreparationMeta"></p></div><span class="customer-order-count" id="hostPreparationProgress">0 / 3</span></div>
+  <p class="muted">Complete each task in sequence. When all tasks are finished, fulfill the order to receive your Host reward.</p>
+  <div id="hostTaskList" class="simple-work-tasks"></div>
+  <div class="customer-basket"><button type="button" class="primary" id="hostFulfillOrder" disabled>Fulfill Order &amp; Claim Coins</button></div>
+  <p class="status" id="hostOrderStatus" aria-live="polite"></p>
+ </div>
+</div>
 <div id="marketplaceVacancies" class="marketplace-vacancies hidden"></div>
 <div id="customerOrderWork" class="customer-order-work hidden">
  <div class="customer-order-heading"><div><div class="tag">LIVE BUSINESS ORDERS</div><h3 id="customerOrderTitle">Customer orders</h3><p class="muted" id="customerOrderIntro">Select an open business vacancy to view its customer orders.</p></div><span class="customer-order-count" id="customerOrderCount">0 open</span></div>
@@ -2145,9 +2162,118 @@ document.getElementById("customerFulfill").addEventListener("click",()=>{
  customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden");document.getElementById("customerOrderStatus").textContent="Order fulfilled! "+reward+" coins have been paid to your player wallet. Business sales and points were credited to "+config.businessName+".";
  customerRenderOrders();document.getElementById("simpleWorkStatus").textContent="Customer order completed. +"+reward+" coins added to your wallet.";
 });
+
+const VE_HOST_ORDERS_KEY="VE_HOST_ORDERS_V1";
+const VE_HOST_ORDER_COUNTER_KEY="VE_HOST_ORDER_COUNTER_V1";
+const HOST_ORDER_SCENARIOS=[
+ ["Priority dispatch","Complete this priority work ticket and verify the hand-off."],
+ ["Scheduled service","Follow the scheduled service request and record each checkpoint."],
+ ["Bulk assignment","Handle this larger batch carefully and confirm the quantities."],
+ ["Express request","Complete the express request and check the result before closing."],
+ ["Custom customer request","Follow the customer's custom instructions and confirm the finished work."],
+ ["Quality-control ticket","Focus on accuracy and complete the required quality checks."],
+ ["Stock replenishment","Prepare the requested materials and confirm the stock movement."],
+ ["Urgent support call","Resolve the support request and record the service outcome."],
+ ["Routine daily order","Complete the regular daily assignment and close the work record."],
+ ["Premium service order","Complete the premium service steps and verify customer satisfaction."]
+];
+const HOST_ORDER_BATCHES=["Morning","Afternoon","Evening","Overtime","Special"];
+let hostOrderBatch=[],hostActiveOrderId=null,hostActiveTasks=[];
+function hostOrderStorageKey(category){return VE_HOST_ORDERS_KEY+":"+category.name}
+function hostOrderCounterKey(category){return VE_HOST_ORDER_COUNTER_KEY+":"+category.name}
+function hostReadJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}catch(e){return fallback}}
+function hostBuildTemplates(category){
+ const templates=[];
+ for(let i=0;i<50;i++){
+  const scenario=HOST_ORDER_SCENARIOS[i%HOST_ORDER_SCENARIOS.length],batch=HOST_ORDER_BATCHES[Math.floor(i/10)];
+  const tasks=category.tasks.map((base,stage)=>{
+   const qty=1+((i+stage*2)%4),step=1+((i+stage)%3);
+   return {title:scenario[0]+" · "+base[0]+" ("+qty+" units)",description:scenario[1]+" "+base[1]+" Work quantity: "+qty+". Checkpoint "+step+" of 3.",quantity:qty};
+  });
+  templates.push({variant:i+1,batch,tasks});
+ }
+ return templates;
+}
+function hostGenerateBatch(category){
+ const templates=hostBuildTemplates(category),counter=Number(hostReadJson(hostOrderCounterKey(category),0))||0;
+ const next=[];for(let i=0;i<5;i++){const variant=(counter+i)%50,template=templates[variant];next.push({id:category.name+"-"+(variant+1)+"-"+Date.now()+"-"+i,variant:variant+1,batch:template.batch,tasks:template.tasks,status:"New",createdAt:new Date().toISOString()})}
+ localStorage.setItem(hostOrderCounterKey(category),JSON.stringify((counter+5)%50));hostOrderBatch=next;hostActiveOrderId=null;hostActiveTasks=[];
+ localStorage.setItem(hostOrderStorageKey(category),JSON.stringify(hostOrderBatch));hostRenderOrders();
+}
+function hostLoadBatch(category){
+ const saved=hostReadJson(hostOrderStorageKey(category),[]);
+ if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");hostActiveOrderId=null;hostActiveTasks=[];hostRenderOrders()}
+ else hostGenerateBatch(category);
+}
+function hostRenderOrders(){
+ const list=document.getElementById("hostOrderList"),count=document.getElementById("hostOrderCount"),active=hostOrderBatch.find(o=>o.id===hostActiveOrderId);
+ list.innerHTML="";count.textContent=hostOrderBatch.length+" available";
+ document.getElementById("hostOrderTitle").textContent=simpleSelectedCategory.name+" · Host Orders";
+ document.getElementById("hostOrderIntro").textContent="Five fresh orders are supplied by the Virtual Earth Host. Accept one, complete it, then take another.";
+ document.getElementById("hostOrderPoolInfo").textContent="50 different task combinations · "+simpleSelectedCategory.name;
+ document.getElementById("hostRefreshOrders").disabled=!!active;
+ hostOrderBatch.forEach((order,index)=>{
+  const card=document.createElement("article");card.className="customer-order-card";
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=order.status==="Accepted"?"IN PROGRESS":"NEW HOST ORDER";
+  const title=document.createElement("h4");title.textContent="Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" batch";
+  const meta=document.createElement("p");meta.textContent=order.tasks.length+" tasks · "+order.tasks.reduce((n,t)=>n+t.quantity,0)+" work units · Host reward "+simpleJobReward(simpleSelectedCategory)+" coins";
+  const summary=document.createElement("p");summary.textContent=order.tasks.map(t=>t.title).join(" → ");
+  const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent=order.status==="Accepted"?"Continue order":"Accept order";
+  btn.disabled=!!active&&active.id!==order.id;
+  btn.addEventListener("click",()=>hostAcceptOrder(order.id));
+  card.append(tag,title,meta,summary,btn);list.append(card);
+ });
+ if(active)hostRenderPreparation(active);
+ else document.getElementById("hostOrderPreparation").classList.add("hidden");
+ document.getElementById("hostOrderCount").textContent=hostOrderBatch.length+" available";
+}
+function hostAcceptOrder(id){
+ if(hostActiveOrderId&&hostActiveOrderId!==id)return;
+ const order=hostOrderBatch.find(o=>o.id===id);if(!order)return;
+ order.status="Accepted";hostActiveOrderId=id;hostActiveTasks=Array.isArray(order.completedTasks)?order.completedTasks.slice():[];
+ localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderOrders();
+ document.getElementById("hostOrderStatus").textContent="Order accepted. Complete the three tasks below, then fulfill the order.";
+}
+function hostRenderPreparation(order){
+ const panel=document.getElementById("hostOrderPreparation");panel.classList.remove("hidden");
+ document.getElementById("hostPreparationTitle").textContent="Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" work order";
+ document.getElementById("hostPreparationMeta").textContent=simpleSelectedCategory.name+" · Virtual Earth Host · Reward "+simpleJobReward(simpleSelectedCategory)+" coins";
+ const list=document.getElementById("hostTaskList");list.innerHTML="";
+ order.tasks.forEach((task,index)=>{
+  const done=hostActiveTasks.includes(index),row=document.createElement("div");row.className="host-order-task"+(done?" done":"");
+  const step=document.createElement("span");step.className="step";step.textContent=done?"✓":String(index+1);
+  const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");
+  title.textContent=task.title;desc.textContent=task.description;copy.append(title,desc);
+  const button=document.createElement("button");button.type="button";button.className=done?"choice":"primary";button.textContent=done?"Completed":index===hostActiveTasks.length?"Complete task":"Locked";button.disabled=done||index!==hostActiveTasks.length;
+  button.addEventListener("click",()=>hostCompleteTask(index));row.append(step,copy,button);list.append(row);
+ });
+ document.getElementById("hostPreparationProgress").textContent=hostActiveTasks.length+" / "+order.tasks.length;
+ document.getElementById("hostFulfillOrder").disabled=hostActiveTasks.length!==order.tasks.length;
+}
+function hostCompleteTask(index){
+ const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||index!==hostActiveTasks.length||hostActiveTasks.includes(index))return;
+ const prefix=simpleEffortPrefix(simpleSelectedCategory.effort);if(!veConsumeWork(prefix))return;
+ hostActiveTasks.push(index);order.completedTasks=hostActiveTasks.slice();localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderPreparation(order);
+ document.getElementById("hostOrderStatus").textContent=hostActiveTasks.length===order.tasks.length?"All tasks completed. Fulfill the order to claim your Host reward.":"Task completed. Continue to the next task.";
+}
+function hostFulfillOrder(){
+ const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||hostActiveTasks.length!==order.tasks.length)return;
+ const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
+ const reward=simpleJobReward(simpleSelectedCategory),date=new Date().toISOString(),role=simpleSelectedCategory.name+" · Host Order #"+order.variant,id="host-order-"+Date.now();
+ p.completed.push(id);creditCoins(p,reward);
+ p.jobTaskRecords.unshift({id,role,industry:simpleSelectedCategory.name,employer:"Virtual Earth Host",mode:"host",coins:reward,date,orderVariant:order.variant,tasks:order.tasks.map(t=>t.title)});
+ p.transactions.unshift({type:"job-task",description:"Fulfilled "+role,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});
+ save(p);refresh();
+ order.status="Completed";order.completedAt=date;hostOrderBatch=hostOrderBatch.filter(o=>o.id!==order.id);hostActiveOrderId=null;hostActiveTasks=[];
+ localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));
+ document.getElementById("hostOrderStatus").textContent="Order fulfilled! +"+reward+" Virtual Earth coins added to your wallet. Accept another order or refresh for five new ones.";
+ document.getElementById("hostOrderPreparation").classList.add("hidden");hostRenderOrders();
+}
+
 function simpleOpenCategory(index){
  simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];document.getElementById("simpleWorkDashboard").classList.toggle("customer-order-mode",simpleEmploymentSource==="marketplace"&&!!CUSTOMER_ORDER_CONFIG[simpleSelectedCategory.name]);
- simpleSelectedMarketplaceJob=null;
+ document.getElementById("simpleWorkDashboard").classList.toggle("host-order-mode",simpleEmploymentSource==="host");
+ simpleSelectedMarketplaceJob=null;hostActiveOrderId=null;hostActiveTasks=[];
  document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
  document.getElementById("simpleWorkTitle").textContent=simpleSelectedCategory.name+" Jobs";
  document.getElementById("simpleWorkIntro").textContent=simpleSelectedCategory.intro;
@@ -2158,6 +2284,7 @@ function simpleOpenCategory(index){
  customerWorkOrder=null;customerWorkBasket={};customerRenderOrders();
  document.getElementById("simpleWorkStatus").textContent="Complete the three work activities in order. Each completed activity uses your character's work resources.";
  document.getElementById("simpleWorkClaim").disabled=true;simpleRenderTasks();
+ if(simpleEmploymentSource==="host"){document.getElementById("hostOrderWork").classList.remove("hidden");hostLoadBatch(simpleSelectedCategory)}else{document.getElementById("hostOrderWork").classList.add("hidden");}
 }
 function simpleRenderTasks(){
  const list=document.getElementById("simpleWorkTasks");list.innerHTML="";
@@ -2188,8 +2315,10 @@ document.getElementById("openHostJobs").addEventListener("click",()=>{simpleEmpl
 document.getElementById("openMarketplaceJobs").addEventListener("click",()=>{simpleEmploymentSource="marketplace";document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("marketplaceJobsHub").classList.remove("hidden");simpleRenderMarketplaceCategories()});
 document.getElementById("hostJobsBack").addEventListener("click",()=>{document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
 document.getElementById("marketplaceJobsBack").addEventListener("click",()=>{document.getElementById("marketplaceJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
-document.getElementById("simpleJobsBack").addEventListener("click",()=>{customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden");document.getElementById("customerOrderWork").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null;simpleSelectedMarketplaceJob=null;document.getElementById("marketplaceVacancies").classList.add("hidden")});
+document.getElementById("simpleJobsBack").addEventListener("click",()=>{customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden");document.getElementById("customerOrderWork").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById("hostOrderWork").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null;hostActiveOrderId=null;hostActiveTasks=[];simpleSelectedMarketplaceJob=null;document.getElementById("marketplaceVacancies").classList.add("hidden")});
 document.getElementById("simpleWorkClaim").addEventListener("click",simpleClaimShift);
+document.getElementById("hostRefreshOrders").addEventListener("click",()=>{if(simpleEmploymentSource==="host"&&simpleSelectedCategory&&!hostActiveOrderId)hostGenerateBatch(simpleSelectedCategory)});
+document.getElementById("hostFulfillOrder").addEventListener("click",hostFulfillOrder);
 document.getElementById("simpleWorkReset").addEventListener("click",()=>{if(simpleSelectedCategory){const index=SIMPLE_JOB_CATEGORIES.indexOf(simpleSelectedCategory);simpleOpenCategory(index)}});
 simpleRenderCategories();
 </script>
