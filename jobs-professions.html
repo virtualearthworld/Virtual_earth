@@ -182,11 +182,26 @@ body.game-mode{overflow:hidden}
 <p class="muted">VIRTUAL EARTH · JOBS &amp; PROFESSIONS</p><h1>Find a job. Choose who you work for.</h1><p class="muted">Explore professions across the economy, select a role, and complete a practical two-step work challenge just like the Business &amp; Commerce simulations.</p>
 <section class="panel"><h2>🚘 Personal vehicles</h2><p class="muted">Use your own active taxi, delivery van or truck to complete matching transport work. Fuel and vehicle condition are tracked in your garage. If you do not have a suitable personal vehicle, the employer supplies one.</p><a href="vehicle-garage.html">Open Vehicle Garage · Buy, refuel or service vehicles →</a></section>\n<section class="panel" id="workVitalsPanel"><h2>🧍 Work readiness</h2><p class="muted">Work uses your existing character calories and water, plus a stamina meter. Physical jobs use more energy than desk jobs. One shared stamina meter powers all work. Home comfort and clothing improve recovery, while higher stamina reduces calorie burn.</p><div class="options"><div class="choice">🍎 Calories <strong id="workCalories">—</strong><small>Work energy</small></div><div class="choice">💧 Water <strong id="workWater">—</strong><small>Hydration reserve</small></div><div class="choice">⚡ Stamina <strong id="workStamina">—</strong><small id="workStaminaRecovery">Home and clothing affect recovery</small></div><div class="choice">🧼 Hygiene <strong id="workHygiene">—</strong><small>Home and clothing recovery</small></div></div><p class="status" id="workVitalsStatus" aria-live="polite">Your character's work readiness will update as you work.</p><a href="daily-homes.html">Open Daily Life to replenish food and water or manage your home →</a></section>
 <section class="panel" id="constructionToolPanel"><h2>🧰 Construction Tool Kit</h2><p class="muted">Construction trades require their own tools. Buy items individually, maintain their condition, and use the same inventory in construction business contracts.</p><a href="construction-toolkit.html">Open Construction Tool Shop →</a></section>
-<section class="panel"><h2>Choose your employment type</h2><div class="options"><button class="choice selected" id="hostMode">🏢 Work for the Host <strong>Variable reward by work type</strong></button><button class="choice" id="privateMode">🏠 Work for a Private Owner <strong>Higher private-contract reward</strong></button></div><label id="ownerWrap" class="hidden">Private owner / employer name<input id="ownerName" class="field" placeholder="Enter the private owner's name"></label><p class="muted" id="modeNote">You are applying to work for the Virtual Earth host.</p></section>
-<section class="panel" id="simpleJobsHub">
-<h2>Jobs by Business Category</h2>
-<p class="muted">Choose an industry to start a work shift. Each category has its own work activities and rewards—no separate trade or profession lists.</p>
+<section class="panel" id="jobSourceHub">
+<h2>Choose where to get a job</h2>
+<p class="muted">Jobs are grouped by the same business categories used throughout Virtual Earth.</p>
+<div class="options">
+<button type="button" class="choice" id="openHostJobs">🏢 Get a Job from Host <strong>Host-paid work · lower coin reward</strong></button>
+<button type="button" class="choice" id="openMarketplaceJobs">🌐 Get a Job from Marketplace <strong>Business vacancies · higher coin reward</strong></button>
+</div>
+</section>
+<section class="panel hidden" id="simpleJobsHub">
+<button type="button" class="choice" id="hostJobsBack">← Job sources</button>
+<h2>Host Jobs by Business Category</h2>
+<p class="muted">Choose the business category you want to work in. Host jobs will use the matching category's work system.</p>
 <div id="simpleJobCategoryGrid" class="simple-job-grid"></div>
+</section>
+<section class="panel hidden" id="marketplaceJobsHub">
+<button type="button" class="choice" id="marketplaceJobsBack">← Job sources</button>
+<h2>Marketplace Job Board</h2>
+<p class="muted">Open vacancies posted by Virtual Earth businesses. Marketplace work pays more than equivalent Host work.</p>
+<div id="marketplaceJobListings" class="simple-job-grid"></div>
+<p class="status" id="marketplaceJobsStatus" aria-live="polite">Business vacancies will appear here when businesses publish job openings.</p>
 </section>
 <section class="panel hidden" id="simpleWorkDashboard">
 <button type="button" class="choice" id="simpleJobsBack">← All job categories</button>
@@ -1964,19 +1979,45 @@ const SIMPLE_JOB_CATEGORIES=[
 ];
 let simpleSelectedCategory=null,simpleTaskDone=[false,false,false];
 function simpleEffortPrefix(effort){return effort==="physical"?"farmWorker":effort==="desk"?"accountant":"chef";}
-function simpleJobReward(category){const base=category.effort==="physical"?15:category.effort==="desk"?5:10;return document.getElementById("privateMode").classList.contains("selected")?Math.ceil(base*1.4):base;}
+let simpleEmploymentSource="host";
+const VE_JOB_MARKETPLACE_KEY="VE_JOB_MARKETPLACE_V1";
+const VE_JOB_APPLICATIONS_KEY="VE_JOB_APPLICATIONS_V1";
+function simpleJobReward(category){const hostBase=category.effort==="physical"?15:category.effort==="desk"?5:10;return simpleEmploymentSource==="marketplace"?hostBase*2:hostBase;}
+function simpleReadMarketplaceJobs(){try{const rows=JSON.parse(localStorage.getItem(VE_JOB_MARKETPLACE_KEY)||"[]");return Array.isArray(rows)?rows.filter(j=>j&&j.status!=="closed"&&j.status!=="filled"):[]}catch(e){return[]}}
+function simpleRenderMarketplaceJobs(){
+ const grid=document.getElementById("marketplaceJobListings"),status=document.getElementById("marketplaceJobsStatus");grid.innerHTML="";
+ const jobs=simpleReadMarketplaceJobs();
+ if(!jobs.length){status.textContent="No business vacancies have been posted yet. When a business publishes an opening, it will appear here under its matching category.";return}
+ status.textContent=jobs.length+" open marketplace "+(jobs.length===1?"vacancy":"vacancies")+".";
+ jobs.forEach(job=>{
+  const card=document.createElement("article");card.className="simple-job-card";card.style.cursor="default";
+  const icon=document.createElement("span");icon.className="simple-job-icon";icon.textContent=job.icon||"💼";
+  const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),pay=document.createElement("small");
+  title.textContent=job.title||((job.category||"Business")+" Job");
+  meta.textContent=(job.businessName||"Virtual Earth Business")+" · "+(job.category||"General");
+  pay.textContent="Marketplace pay: "+(Number(job.payCoins)||0)+" coins";
+  info.append(title,meta,pay);card.append(icon,info);
+  const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="Apply";
+  apply.addEventListener("click",()=>{
+   try{const apps=JSON.parse(localStorage.getItem(VE_JOB_APPLICATIONS_KEY)||"[]");const list=Array.isArray(apps)?apps:[];if(list.some(a=>a.jobId===job.id&&a.applicant==="player")){status.textContent="You have already applied for this vacancy.";return}
+    list.unshift({jobId:job.id||job.title,applicant:"player",businessId:job.businessId||"",businessName:job.businessName||"",category:job.category||"",appliedAt:new Date().toISOString(),status:"pending"});localStorage.setItem(VE_JOB_APPLICATIONS_KEY,JSON.stringify(list));status.textContent="Application submitted. The business hiring system will process it once connected.";apply.disabled=true;apply.textContent="Applied";
+   }catch(e){status.textContent="Could not save your application in this browser."}
+  });
+  card.append(apply);grid.append(card);
+ });
+}
 function simpleRenderCategories(){
  const grid=document.getElementById("simpleJobCategoryGrid");grid.innerHTML="";
  SIMPLE_JOB_CATEGORIES.forEach((category,index)=>{const b=document.createElement("button");b.type="button";b.className="simple-job-card";b.innerHTML='<span class="simple-job-icon">'+category.icon+'</span><span><strong>'+category.name+' Jobs</strong><small>Open work dashboard →</small></span>';b.addEventListener("click",()=>simpleOpenCategory(index));grid.appendChild(b)});
 }
 function simpleOpenCategory(index){
  simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];
- document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
+ document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
  document.getElementById("simpleWorkTitle").textContent=simpleSelectedCategory.name+" Jobs";
  document.getElementById("simpleWorkIntro").textContent=simpleSelectedCategory.intro;
  document.getElementById("simpleWorkIcon").textContent=simpleSelectedCategory.icon;
  document.getElementById("simpleWorkReward").textContent=simpleJobReward(simpleSelectedCategory)+" coins";
- document.getElementById("simpleWorkEmployer").textContent=document.getElementById("privateMode").classList.contains("selected")?"Private owner":"Virtual Earth Host";
+ document.getElementById("simpleWorkEmployer").textContent=simpleEmploymentSource==="marketplace"?"Marketplace Business":"Virtual Earth Host";
  document.getElementById("simpleWorkStatus").textContent="Complete the three work activities in order. Each completed activity uses your character's work resources.";
  document.getElementById("simpleWorkClaim").disabled=true;simpleRenderTasks();
 }
@@ -1996,21 +2037,22 @@ function simpleCompleteActivity(index){
 function simpleClaimShift(){
  if(!simpleSelectedCategory||!simpleTaskDone.every(Boolean))return;
  const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
- const privateMode=document.getElementById("privateMode").classList.contains("selected");
- const employer=privateMode?(document.getElementById("ownerName").value.trim()||"Private Virtual Earth Employer"):"Virtual Earth Host";
+ const employer=simpleEmploymentSource==="marketplace"?"Marketplace Business":"Virtual Earth Host";
  const reward=simpleJobReward(simpleSelectedCategory),date=new Date().toISOString(),role=simpleSelectedCategory.name+" Jobs",id="industry-job-"+Date.now();
  p.completed.push(id);creditCoins(p,reward);
- p.jobTaskRecords.unshift({id,role,industry:simpleSelectedCategory.name,employer,mode:privateMode?"private":"host",coins:reward,date});
+ p.jobTaskRecords.unshift({id,role,industry:simpleSelectedCategory.name,employer,mode:simpleEmploymentSource,coins:reward,date});
  p.transactions.unshift({type:"job-task",description:role+" shift for "+employer,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});
  save(p);document.getElementById("simpleWorkStatus").textContent="Shift completed! +"+reward+" Virtual Earth coins added to your wallet.";
  document.getElementById("simpleWorkClaim").disabled=true;document.getElementById("simpleWorkReset").textContent="Start another shift";
  refresh();
 }
-document.getElementById("simpleJobsBack").addEventListener("click",()=>{document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById("simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null});
+document.getElementById("openHostJobs").addEventListener("click",()=>{simpleEmploymentSource="host";document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.remove("hidden")});
+document.getElementById("openMarketplaceJobs").addEventListener("click",()=>{simpleEmploymentSource="marketplace";document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("marketplaceJobsHub").classList.remove("hidden");simpleRenderMarketplaceJobs()});
+document.getElementById("hostJobsBack").addEventListener("click",()=>{document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
+document.getElementById("marketplaceJobsBack").addEventListener("click",()=>{document.getElementById("marketplaceJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
+document.getElementById("simpleJobsBack").addEventListener("click",()=>{document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null});
 document.getElementById("simpleWorkClaim").addEventListener("click",simpleClaimShift);
 document.getElementById("simpleWorkReset").addEventListener("click",()=>{if(simpleSelectedCategory){const index=SIMPLE_JOB_CATEGORIES.indexOf(simpleSelectedCategory);simpleOpenCategory(index)}});
-document.getElementById("hostMode").addEventListener("click",()=>{document.getElementById("simpleWorkEmployer").textContent="Virtual Earth Host";if(simpleSelectedCategory)document.getElementById("simpleWorkReward").textContent=simpleJobReward(simpleSelectedCategory)+" coins"});
-document.getElementById("privateMode").addEventListener("click",()=>{document.getElementById("simpleWorkEmployer").textContent="Private owner";if(simpleSelectedCategory)document.getElementById("simpleWorkReward").textContent=simpleJobReward(simpleSelectedCategory)+" coins"});
 simpleRenderCategories();
 </script>
 <script src="multiplayer-config.js"></script>
