@@ -17,6 +17,7 @@
 .lab-action.correct{border-color:var(--accent);background:#16443e}.lab-feedback{min-height:25px;color:var(--gold);margin:10px 0 0}
 .lab-coin{display:inline-flex;align-items:center;gap:7px;border:1px solid #806b39;border-radius:999px;padding:5px 10px;color:var(--gold);font-weight:800;font-size:.85rem}
 @media(max-width:600px){.plumbing-scene{min-height:160px}.lab-actions{grid-template-columns:1fr 1fr}}
+ .customer-order-mode > .simple-work-stats,.customer-order-mode > h3,.customer-order-mode > #simpleWorkTasks,.customer-order-mode > #simpleWorkStatus,.customer-order-mode > .simple-work-actions{display:none!important}
 .customer-order-work{margin:16px 0;padding:16px;border:1px solid #42647a;border-radius:16px;background:linear-gradient(145deg,#102b40,#0b1d2d)}
 .customer-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.customer-order-heading h3{margin:4px 0}.customer-order-count{white-space:nowrap;padding:6px 10px;border-radius:99px;background:#183e43;color:#77e2c1;font-size:.75rem;font-weight:900}
 .customer-order-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}.customer-order-card{padding:13px;border:1px solid #38566d;border-radius:13px;background:#132d43}.customer-order-card h4{margin:5px 0}.customer-order-card p{margin:4px 0;color:#b8cddd;font-size:.84rem}.customer-order-card .primary{margin-top:8px}
@@ -2083,7 +2084,7 @@ function customerBusinessAccount(config){const data=customerRead("virtualEarthBu
 function customerSaveAccount(data,account,config){data.accounts[config.businessId]=account;localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify(data))}
 function customerRenderOrders(){
  const config=customerOrderConfig(),root=document.getElementById("customerOrderWork");if(!config||simpleEmploymentSource!=="marketplace"){root.classList.add("hidden");return}
- root.classList.remove("hidden");document.getElementById("customerOrderTitle").textContent=config.businessName+" · Customer Orders";
+ root.classList.remove("hidden");document.getElementById("customerOrderTitle").textContent=config.businessName+" · Customer Orders";if(!simpleSelectedMarketplaceJob){document.getElementById("customerOrderIntro").textContent="Choose one of the published business vacancies above to start handling customer orders.";document.getElementById("customerOrderCount").textContent="Select a job";document.getElementById("customerOrderList").innerHTML='<p class="muted">Select a posted position above. Its customer orders and preparation tasks will appear here.</p>';document.getElementById("customerPreparation").classList.add("hidden");return}
  document.getElementById("customerOrderIntro").textContent="Accept a real customer order from this business, prepare its required stock, then fulfill it to earn your marketplace shift reward.";
  const orders=customerRead(config.ordersKey,[]),open=Array.isArray(orders)?orders.filter(o=>o&&o.status!=="Completed"):[];
  document.getElementById("customerOrderCount").textContent=open.length+" open";
@@ -2145,7 +2146,7 @@ document.getElementById("customerFulfill").addEventListener("click",()=>{
  customerRenderOrders();document.getElementById("simpleWorkStatus").textContent="Customer order completed. +"+reward+" coins added to your wallet.";
 });
 function simpleOpenCategory(index){
- simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];
+ simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];document.getElementById("simpleWorkDashboard").classList.toggle("customer-order-mode",simpleEmploymentSource==="marketplace"&&!!CUSTOMER_ORDER_CONFIG[simpleSelectedCategory.name]);
  simpleSelectedMarketplaceJob=null;
  document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
  document.getElementById("simpleWorkTitle").textContent=simpleSelectedCategory.name+" Jobs";
