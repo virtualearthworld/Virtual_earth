@@ -234,10 +234,11 @@ body.game-mode{overflow:hidden}
  <div id="hostOrderPreparation" class="customer-preparation hidden">
   <div class="customer-order-heading"><div><div class="tag">ACCEPTED HOST ORDER</div><h3 id="hostPreparationTitle">Complete host order</h3><p class="muted" id="hostPreparationMeta"></p></div><span class="customer-order-count" id="hostPreparationProgress">0 / 3</span></div>
   <p class="muted">Complete each task in sequence. When all tasks are finished, fulfill the order to receive your Host reward.</p>
-  <div class="two host-material-dispatch">
-   <div><h4>Available Host supplies</h4><p class="muted">Select materials from this list just like the Construction business inventory. Host supplies are unlimited and do not reduce your stock.</p><div id="hostDispatchStock" class="stock"></div></div>
+  <div class="two host-material-dispatch" id="hostConstructionDispatch">
+   <div><h4>Available Host supplies</h4><p class="muted">Select materials from the same inventory catalogue used by the Construction business. Host supplies are unlimited and do not reduce your stock.</p><div id="hostDispatchStock" class="stock"></div></div>
    <div><h4>Dispatch basket</h4><div class="dropzone"><strong>Materials selected for this order</strong><p class="muted" id="hostBasketText">Select the requested materials.</p><div id="hostDispatchBasket"></div></div><button type="button" class="primary" id="hostFulfillOrder" disabled>Fulfill Order &amp; Claim Coins</button></div>
   </div>
+  <div id="hostTaskList" class="simple-work-tasks hidden"></div>
   <p class="status" id="hostOrderStatus" aria-live="polite"></p>
  </div>
 </div>
@@ -2282,6 +2283,8 @@ function hostAcceptOrder(id){
 function hostRenderPreparation(order){
  const panel=document.getElementById("hostOrderPreparation");panel.classList.remove("hidden");
  const isConstruction=simpleSelectedCategory.name==="Construction";
+ document.getElementById("hostConstructionDispatch").classList.toggle("hidden",!isConstruction);
+ document.getElementById("hostTaskList").classList.toggle("hidden",isConstruction);
  document.getElementById("hostPreparationTitle").textContent=isConstruction?"Order #"+String(order.variant).padStart(2,"0")+" · Construction materials to pack":"Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" work order";
  document.getElementById("hostPreparationMeta").textContent=simpleSelectedCategory.name+" · Virtual Earth Host · Worker reward "+hostWorkerReward(simpleSelectedCategory)+" coins · Unlimited Host supplies";
  const intro=panel.querySelector(":scope > p.muted");
