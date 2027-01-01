@@ -2041,7 +2041,7 @@ function simpleRenderMarketplaceJobs(){
   meta.textContent=(job.businessName||"Virtual Earth Business")+" · "+(job.category||"General");
   pay.textContent="Marketplace pay: "+(Number(job.payCoins)||0)+" coins · "+(Number(job.openings)||1)+" position(s) available";
   info.append(title,meta,pay);card.append(icon,info);
-  const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="Apply";
+  const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="Accept position";
   apply.addEventListener("click",()=>{if(!simpleClaimMarketplaceJob(job)){status.textContent="This position has already been accepted or filled.";return}simpleSelectedMarketplaceJob=job;status.textContent="Staff position accepted from "+(job.businessName||"the business")+". Open its category to complete the work.";apply.disabled=true;apply.textContent="Accepted";simpleRenderMarketplaceCategories();});
   card.append(apply);grid.append(card);
  });
@@ -2054,7 +2054,7 @@ function simpleRenderMarketplaceCategories(){
  const grid=document.getElementById("marketplaceJobCategoryGrid");grid.innerHTML="";
  const jobs=simpleReadMarketplaceJobs();
  SIMPLE_JOB_CATEGORIES.forEach((category,index)=>{
-  const count=jobs.filter(job=>job.category===category.name).length;
+  const count=jobs.filter(job=>job.category===category.name).reduce((total,job)=>total+Math.max(1,Number(job.openings)||1),0);
   const b=document.createElement("button");b.type="button";
   b.className="simple-job-card marketplace-category"+(count?" marketplace-hiring":"");
   b.setAttribute("aria-label",category.name+" Jobs · "+count+" open vacancies");
@@ -2075,7 +2075,7 @@ function simpleRenderCategoryVacancies(category){
   const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),pay=document.createElement("small");
   title.textContent=job.title+" · Open position";meta.textContent=job.businessName+" · "+job.category;pay.textContent="Marketplace shift reward: "+(Number(job.payCoins)||0)+" coins";
   info.append(title,meta,pay);card.append(document.createTextNode(job.icon||"💼"),info);
-  const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Open this job";
+  const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Accept position & start";
   select.addEventListener("click",()=>{
    if(!simpleClaimMarketplaceJob(job)){document.getElementById("simpleWorkStatus").textContent="This staff position has already been accepted or filled.";return}
    simpleSelectedMarketplaceJob=job;
