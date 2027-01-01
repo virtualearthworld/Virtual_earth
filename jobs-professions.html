@@ -184,7 +184,7 @@ body.game-mode{overflow:hidden}
 .simple-work-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #jobCategoryPanel,#professionBrowser,#taskPanel,#constructionToolPanel{display:none!important}
 @media(max-width:600px){.simple-work-stats{grid-template-columns:1fr}.simple-work-heading{align-items:flex-start}.simple-work-icon{width:58px;height:58px;font-size:2.2rem}.simple-work-task{align-items:flex-start;flex-wrap:wrap}.simple-work-task button{margin-left:46px}}
-.marketplace-demo-notice{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0;padding:14px;border:1px solid #477c69;border-radius:13px;background:linear-gradient(120deg,#153d37,#102b38);color:#eafff5}.marketplace-demo-notice strong{color:#8df0bd}.marketplace-demo-notice span{padding:5px 9px;border:1px solid #4c806e;border-radius:99px;background:#0b2928;font-weight:750}.marketplace-demo-notice small{flex-basis:100%;color:#b8d4ce}.marketplace-unavailable{opacity:.48;cursor:not-allowed}.marketplace-unavailable:disabled{filter:saturate(.45)}
+.marketplace-category{transition:border-color .18s,background .18s,transform .18s}.marketplace-category:hover{transform:translateY(-2px)}.marketplace-category.marketplace-hiring{border:2px solid #77e2c1;background:linear-gradient(135deg,#174b43,#17364b);box-shadow:0 0 0 1px #77e2c133,0 8px 20px #0003}.marketplace-category.marketplace-hiring small{color:#9ff2d2;font-weight:800}
 </style></head><body><main class="wrap">
 <a href="category.html?category=work">← Back to Work &amp; Earn</a><div class="wallet">🪙 <strong id="balance">0</strong> pocket coins <span style="color:var(--muted)">· Bank: <strong id="bankBalance">0</strong></span></div><div style="clear:both"></div>
 <p class="muted">VIRTUAL EARTH · JOBS &amp; PROFESSIONS</p><h1>Jobs &amp; Professions</h1><p class="muted">Check your work readiness, then choose whether to work for the Virtual Earth Host or apply through the business marketplace.</p>
@@ -211,10 +211,9 @@ body.game-mode{overflow:hidden}
 <section class="panel hidden" id="marketplaceJobsHub">
 <button type="button" class="choice" id="marketplaceJobsBack">← Job sources</button>
 <h2>Marketplace Jobs by Business Category</h2>
-<p class="muted">Choose a category to see its work activities. Marketplace hiring is currently open for these demo categories only:</p>
-<div class="marketplace-demo-notice" role="status"><strong>🟢 Hiring for demo</strong><span>🍽️ Restaurant &amp; Food</span><span>🌾 Farming &amp; Agriculture</span><small>All other categories are visible for reference but are not accepting marketplace applications yet.</small></div>
+<p class="muted">Choose a business category to see live vacancies published by its business owners. Categories with open positions are highlighted automatically.</p>
 <div id="marketplaceJobCategoryGrid" class="simple-job-grid"></div>
-<p class="status" id="marketplaceJobsStatus" aria-live="polite">Select Restaurant or Farming to start a marketplace work shift.</p>
+<p class="status" id="marketplaceJobsStatus" aria-live="polite">Live business vacancies will appear under their matching categories as soon as a business owner presses Hire.</p>
 </section>
 <section class="panel hidden" id="simpleWorkDashboard">
 <button type="button" class="choice" id="simpleJobsBack">← All job categories</button>
@@ -2038,13 +2037,14 @@ function simpleRenderCategories(){
 }
 function simpleRenderMarketplaceCategories(){
  const grid=document.getElementById("marketplaceJobCategoryGrid");grid.innerHTML="";
- const hiringCategories=["Restaurant & Food","Farming & Agriculture"];
+ const jobs=simpleReadMarketplaceJobs();
  SIMPLE_JOB_CATEGORIES.forEach((category,index)=>{
-  const hiring=hiringCategories.includes(category.name),b=document.createElement("button");
-  b.type="button";b.className="simple-job-card"+(hiring?" marketplace-hiring":" marketplace-unavailable");
-  b.disabled=!hiring;
-  b.innerHTML='<span class="simple-job-icon">'+category.icon+'</span><span><strong>'+category.name+' Jobs</strong><small>'+(hiring?"🟢 Hiring for demo · Open work dashboard →":"Not hiring in demo · Coming later")+'</small></span>';
-  if(hiring)b.addEventListener("click",()=>simpleOpenCategory(index));
+  const count=jobs.filter(job=>job.category===category.name).length;
+  const b=document.createElement("button");b.type="button";
+  b.className="simple-job-card marketplace-category"+(count?" marketplace-hiring":"");
+  b.setAttribute("aria-label",category.name+" Jobs · "+count+" open vacancies");
+  b.innerHTML='<span class="simple-job-icon">'+category.icon+'</span><span><strong>'+category.name+' Jobs</strong><small>'+(count?"🟢 "+count+" live "+(count===1?"vacancy":"vacancies")+" · Open category →":"No open vacancies right now · Open category →")+'</small></span>';
+  b.addEventListener("click",()=>simpleOpenCategory(index));
   grid.appendChild(b);
  });
 }
@@ -2054,19 +2054,19 @@ function simpleRenderCategoryVacancies(category){
  panel.classList.remove("hidden");
  const jobs=simpleReadMarketplaceJobs().filter(j=>j.category===category.name);
  panel.innerHTML="<h3>Business vacancies in this category</h3>";
- if(!jobs.length){panel.innerHTML+='<p class="muted">This category is hiring for the demo, but no specific role has been posted yet. Open the business dashboard and choose Post vacancy beside a role to publish it here.</p>';return}
+ if(!jobs.length){panel.innerHTML+='<p class="muted">There are no open positions in this category yet. When a business owner presses Hire, the position will appear here automatically.</p>';return}
  jobs.forEach(job=>{
   const card=document.createElement("article");card.className="simple-job-card";
   const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),pay=document.createElement("small");
   title.textContent=job.title+" · Open position";meta.textContent=job.businessName+" · "+job.category;pay.textContent="Marketplace shift reward: "+(Number(job.payCoins)||0)+" coins";
   info.append(title,meta,pay);card.append(document.createTextNode(job.icon||"💼"),info);
-  const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Select this job";
+  const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Open this job";
   select.addEventListener("click",()=>{
    simpleSelectedMarketplaceJob=job;
    customerRenderOrders();
    document.getElementById("simpleWorkEmployer").textContent=job.businessName+" · "+job.title;
    document.getElementById("simpleWorkReward").textContent=(Number(job.payCoins)||simpleJobReward(simpleSelectedCategory))+" coins";
-   document.getElementById("simpleWorkStatus").textContent="Selected "+job.title+" at "+job.businessName+". Complete the work activities, then claim the marketplace shift reward.";
+   document.getElementById("simpleWorkStatus").textContent="You are working for "+job.businessName+" as "+job.title+". Complete the business work shown below to earn the marketplace reward.";
    panel.querySelectorAll("button").forEach(button=>{button.textContent=button===select?"Selected":"Select this job"});
   });
   card.append(select);panel.append(card);
