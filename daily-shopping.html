@@ -103,12 +103,13 @@ function renderHistory(){const el=document.getElementById("history");if(!shoppin
 function renderProducts(){
  const q=document.getElementById("search").value.trim().toLowerCase(),sort=document.getElementById("sort").value,el=document.getElementById("products");
  if(department==="clothes"){
+  document.getElementById("marketplaceOrderHistory").parentElement.classList.add("hidden");
   let shown=clothingItems.filter(x=>(x.name+" "+x.group).toLowerCase().includes(q));if(sort==="price")shown.sort((a,b)=>a.price-b.price);if(sort==="high")shown.sort((a,b)=>b.price-a.price);
   document.getElementById("foodPurchaseOptions").classList.add("hidden");document.getElementById("departmentEyebrow").textContent="Style & footwear";document.getElementById("departmentTitle").textContent="Clothing & Footwear";
   el.innerHTML=shown.map(x=>{const owned=shopping.owned.includes(x.name);return '<article class="product"><div class="visual">'+x.icon+'</div><div class="body"><div class="eyebrow">'+x.group+'</div><h3>'+x.name+'</h3><p>'+x.detail+'</p><div class="meta"><span class="tag">+'+x.comfort+' comfort pts</span><span class="tag">virtual character boost</span></div><div class="price">🪙 '+x.price+' coins</div><button class="buy" data-item="'+x.name.replace(/"/g,"&quot;")+'" '+(owned?"disabled":"")+'>'+(owned?"✓ Owned":"Buy item")+'</button></div></article>'}).join("")||'<div class="notice">No matching items.</div>';
   el.querySelectorAll("button[data-item]").forEach(b=>b.addEventListener("click",()=>purchase(b.dataset.item)));return;
  }
- document.getElementById("foodPurchaseOptions").classList.remove("hidden");
+ document.getElementById("marketplaceOrderHistory").parentElement.classList.remove("hidden");document.getElementById("foodPurchaseOptions").classList.remove("hidden");
  document.getElementById("buyFromHost").classList.toggle("active",foodPurchaseMode==="host");document.getElementById("buyFromMarketplace").classList.toggle("active",foodPurchaseMode==="marketplace");document.getElementById("marketplaceFolders").classList.toggle("hidden",foodPurchaseMode!=="marketplace");
  document.getElementById("marketplaceGroceries").classList.toggle("active",marketplaceType==="groceries");document.getElementById("marketplaceRestaurants").classList.toggle("active",marketplaceType==="restaurants");
  if(foodPurchaseMode==="host"){
