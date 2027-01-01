@@ -2240,7 +2240,8 @@ function hostGenerateBatch(category){
 }
 function hostLoadBatch(category){
  const saved=hostReadJson(hostOrderStorageKey(category),[]);
- if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");const active=hostOrderBatch.find(o=>o.status==="Accepted");hostActiveOrderId=active?active.id:null;hostActiveTasks=active&&Array.isArray(active.completedTasks)?active.completedTasks.slice():[];hostRenderOrders()}
+ const hasCurrentConstructionFormat=category.name!=="Construction"||(Array.isArray(saved)&&saved.filter(o=>o&&o.status!=="Completed").every(o=>Array.isArray(o.tasks)&&o.tasks.length>0&&o.tasks.every(t=>t&&t.item&&Number(t.quantity)>0)));
+ if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")&&hasCurrentConstructionFormat){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");const active=hostOrderBatch.find(o=>o.status==="Accepted");hostActiveOrderId=active?active.id:null;hostActiveTasks=active&&Array.isArray(active.completedTasks)?active.completedTasks.slice():[];hostRenderOrders()}
  else hostGenerateBatch(category);
 }
 function hostRenderOrders(){
