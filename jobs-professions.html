@@ -2307,7 +2307,7 @@ function simpleOpenCategory(index){
  document.getElementById("simpleWorkDashboard").classList.toggle("host-order-mode",simpleEmploymentSource==="host");
  simpleSelectedMarketplaceJob=null;hostActiveOrderId=null;hostActiveTasks=[];marketplaceActiveOrderId=null;marketplaceActiveTasks=[];
  if(simpleEmploymentSource==="marketplace"){try{const saved=JSON.parse(localStorage.getItem("VE_ACTIVE_MARKETPLACE_JOB_V1")||"null");if(saved&&saved.category===simpleSelectedCategory.name)simpleSelectedMarketplaceJob=saved}catch(e){}}
- document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
+ document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("marketplaceJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
  document.getElementById("simpleWorkTitle").textContent=simpleSelectedCategory.name+" Jobs";
  document.getElementById("simpleWorkIntro").textContent=simpleSelectedCategory.intro;
  document.getElementById("simpleWorkIcon").textContent=simpleSelectedCategory.icon;
