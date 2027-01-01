@@ -17,6 +17,12 @@
 .lab-action.correct{border-color:var(--accent);background:#16443e}.lab-feedback{min-height:25px;color:var(--gold);margin:10px 0 0}
 .lab-coin{display:inline-flex;align-items:center;gap:7px;border:1px solid #806b39;border-radius:999px;padding:5px 10px;color:var(--gold);font-weight:800;font-size:.85rem}
 @media(max-width:600px){.plumbing-scene{min-height:160px}.lab-actions{grid-template-columns:1fr 1fr}}
+.customer-order-work{margin:16px 0;padding:16px;border:1px solid #42647a;border-radius:16px;background:linear-gradient(145deg,#102b40,#0b1d2d)}
+.customer-order-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.customer-order-heading h3{margin:4px 0}.customer-order-count{white-space:nowrap;padding:6px 10px;border-radius:99px;background:#183e43;color:#77e2c1;font-size:.75rem;font-weight:900}
+.customer-order-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}.customer-order-card{padding:13px;border:1px solid #38566d;border-radius:13px;background:#132d43}.customer-order-card h4{margin:5px 0}.customer-order-card p{margin:4px 0;color:#b8cddd;font-size:.84rem}.customer-order-card .primary{margin-top:8px}
+.customer-preparation{margin-top:16px;padding:15px;border:1px solid #3b6b78;border-radius:14px;background:#0c2233}.customer-supply-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.customer-supply{border:1px solid #45677e;border-radius:11px;background:#17364a;color:#eef8ff;padding:10px;cursor:pointer;text-align:left}.customer-supply:disabled{opacity:.4;cursor:not-allowed}.customer-supply strong,.customer-supply small{display:block}.customer-supply small{color:#b8cddd;margin-top:4px}.customer-basket{padding:12px;border:1px dashed #6e8da2;border-radius:12px;background:#091a2a}.customer-basket-items{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.customer-basket-items span{padding:6px 9px;border-radius:8px;background:#1b4055;font-size:.82rem}
+@media(max-width:600px){.customer-order-work{padding:11px}.customer-preparation{padding:10px}.customer-order-heading{align-items:flex-start}}
+
 
 .puzzle-board{margin-top:14px;padding:14px;border:1px solid #35536b;border-radius:15px;background:linear-gradient(145deg,#0c1d2d,#142f45)}
 .puzzle-slots,.puzzle-pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -213,6 +219,17 @@ body.game-mode{overflow:hidden}
 <button type="button" class="choice" id="simpleJobsBack">← All job categories</button>
 <div class="simple-work-heading"><div><div class="tag">VIRTUAL EARTH · WORK SHIFT</div><h2 id="simpleWorkTitle">Category Jobs</h2><p class="muted" id="simpleWorkIntro"></p></div><div class="simple-work-icon" id="simpleWorkIcon">🏗️</div></div>
 <div id="marketplaceVacancies" class="marketplace-vacancies hidden"></div>
+<div id="customerOrderWork" class="customer-order-work hidden">
+ <div class="customer-order-heading"><div><div class="tag">LIVE BUSINESS ORDERS</div><h3 id="customerOrderTitle">Customer orders</h3><p class="muted" id="customerOrderIntro">Select an open business vacancy to view its customer orders.</p></div><span class="customer-order-count" id="customerOrderCount">0 open</span></div>
+ <div id="customerOrderList" class="customer-order-list"></div>
+ <div id="customerPreparation" class="customer-preparation hidden">
+  <div class="customer-order-heading"><div><div class="tag">ORDER PREPARATION</div><h3 id="customerPreparationTitle">Prepare customer order</h3><p class="muted" id="customerPreparationMeta"></p></div><span class="customer-order-count" id="customerPreparationProgress">0 / 0</span></div>
+  <p class="muted">Accept the order first. Then add the required ingredients or farm supplies to the preparation basket and fulfill the order.</p>
+  <div class="customer-supply-grid" id="customerSupplyGrid"></div>
+  <div class="customer-basket"><strong>Preparation basket</strong><div id="customerBasketItems" class="customer-basket-items"></div><button type="button" class="primary" id="customerFulfill" disabled>Fulfill customer order</button></div>
+  <p class="status" id="customerOrderStatus" aria-live="polite"></p>
+ </div>
+</div>
 <div class="simple-work-stats"><div><small>SHIFT PROGRESS</small><strong id="simpleWorkProgress">0 / 3</strong></div><div><small>REWARD</small><strong id="simpleWorkReward">10 coins</strong></div><div><small>EMPLOYMENT</small><strong id="simpleWorkEmployer">Virtual Earth Host</strong></div></div>
 <h3>Work activities</h3>
 <div id="simpleWorkTasks" class="simple-work-tasks"></div>
@@ -2045,6 +2062,7 @@ function simpleRenderCategoryVacancies(category){
   const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Select this job";
   select.addEventListener("click",()=>{
    simpleSelectedMarketplaceJob=job;
+   customerRenderOrders();
    document.getElementById("simpleWorkEmployer").textContent=job.businessName+" · "+job.title;
    document.getElementById("simpleWorkReward").textContent=(Number(job.payCoins)||simpleJobReward(simpleSelectedCategory))+" coins";
    document.getElementById("simpleWorkStatus").textContent="Selected "+job.title+" at "+job.businessName+". Complete the work activities, then claim the marketplace shift reward.";
@@ -2053,6 +2071,79 @@ function simpleRenderCategoryVacancies(category){
   card.append(select);panel.append(card);
  });
 }
+
+const CUSTOMER_ORDER_CONFIG={
+ "Farming & Agriculture":{ordersKey:"veFarmOrdersV1",inventoryKey:"veFarmInventoryV1",businessId:"industry:Agriculture & Farming",businessName:"Agriculture & Farming",pay:30,items:{seeds:"Seed bags",feed:"Animal feed",fertilizer:"Fertilizer bags",produce:"Fresh produce crates",grain:"Grain sacks",eggs:"Egg cartons",milk:"Milk crates"},icons:{seeds:"🌱",feed:"🌾",fertilizer:"🪴",produce:"🥬",grain:"🌾",eggs:"🥚",milk:"🥛"}},
+ "Restaurant & Food":{ordersKey:"veRestaurantOrdersV1",inventoryKey:"veRestaurantInventoryV1",businessId:"core:Restaurant Business",businessName:"Restaurant Business",pay:20,items:{carrots:"Carrots",cabbage:"Cabbage",tomatoes:"Tomatoes",lettuce:"Lettuce",buns:"Burger buns",patty:"Veggie patties",cheese:"Cheese"},icons:{carrots:"🥕",cabbage:"🥬",tomatoes:"🍅",lettuce:"🥬",buns:"🍞",patty:"🍔",cheese:"🧀"}}
+};
+let customerWorkOrder=null,customerWorkBasket={};
+function customerRead(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}catch(e){return fallback}}
+function customerOrderConfig(){return simpleSelectedCategory&&CUSTOMER_ORDER_CONFIG[simpleSelectedCategory.name]||null}
+function customerBusinessAccount(config){const data=customerRead("virtualEarthBusinessAccountsV1",{accounts:{}});data.accounts=data.accounts||{};let account=data.accounts[config.businessId];if(!account)account={coins:0,businessPoints:0,transactions:[],completedOrders:0};return{data,account}}
+function customerSaveAccount(data,account,config){data.accounts[config.businessId]=account;localStorage.setItem("virtualEarthBusinessAccountsV1",JSON.stringify(data))}
+function customerRenderOrders(){
+ const config=customerOrderConfig(),root=document.getElementById("customerOrderWork");if(!config||simpleEmploymentSource!=="marketplace"){root.classList.add("hidden");return}
+ root.classList.remove("hidden");document.getElementById("customerOrderTitle").textContent=config.businessName+" · Customer Orders";
+ document.getElementById("customerOrderIntro").textContent="Accept a real customer order from this business, prepare its required stock, then fulfill it to earn your marketplace shift reward.";
+ const orders=customerRead(config.ordersKey,[]),open=Array.isArray(orders)?orders.filter(o=>o&&o.status!=="Completed"):[];
+ document.getElementById("customerOrderCount").textContent=open.length+" open";
+ const list=document.getElementById("customerOrderList");list.innerHTML="";
+ if(!open.length){list.innerHTML='<p class="muted">There are no open customer orders right now. New orders posted by the business will appear here.</p>'}
+ open.forEach(order=>{
+  const card=document.createElement("article");card.className="customer-order-card";
+  const title=document.createElement("h4");title.textContent=order.item||"Customer order";
+  const meta=document.createElement("p");meta.textContent="Order "+order.id+" · "+(order.customer||"Customer")+" · "+(Number(order.qty)||1)+" items";
+  const needs=document.createElement("p");needs.textContent="Required: "+Object.entries(order.needs||{}).map(([k,v])=>(config.items[k]||k)+" × "+v).join(", ");
+  const state=document.createElement("span");state.className="tag";state.textContent=order.status==="Accepted"?"IN PREPARATION":"NEW ORDER";
+  const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent=order.status==="Accepted"?"Continue preparation":"Accept order";
+  btn.addEventListener("click",()=>customerAcceptOrder(order.id));
+  card.append(state,title,meta,needs,btn);list.append(card);
+ });
+ if(customerWorkOrder){const current=orders.find(o=>o.id===customerWorkOrder.id);if(!current||current.status==="Completed"){customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden")}else customerRenderPreparation(current,config)}
+}
+function customerAcceptOrder(id){
+ const config=customerOrderConfig();if(!config)return;const orders=customerRead(config.ordersKey,[]),order=orders.find(o=>o&&o.id===id);if(!order)return;
+ if(order.status==="New"){order.status="Accepted";order.basket={};localStorage.setItem(config.ordersKey,JSON.stringify(orders))}
+ customerWorkOrder=order;customerWorkBasket=order.basket&&typeof order.basket==="object"?{...order.basket}:{};
+ customerRenderPreparation(order,config);customerRenderOrders();
+}
+function customerRenderPreparation(order,config){
+ const panel=document.getElementById("customerPreparation");panel.classList.remove("hidden");
+ document.getElementById("customerPreparationTitle").textContent="Prepare: "+(order.item||"Customer order");
+ document.getElementById("customerPreparationMeta").textContent="Order "+order.id+" · "+(order.customer||"Customer")+" · Business revenue "+(Number(order.revenue)||0)+" coins";
+ const inventory=customerRead(config.inventoryKey,{}),grid=document.getElementById("customerSupplyGrid");grid.innerHTML="";
+ Object.entries(order.needs||{}).forEach(([key,required])=>{
+  const button=document.createElement("button");button.type="button";button.className="customer-supply";
+  const added=Number(customerWorkBasket[key])||0,stock=Number(inventory[key])||0;
+  button.innerHTML="<strong>"+(config.icons[key]||"📦")+" "+(config.items[key]||key)+"</strong><small>Need "+required+" · Added "+added+" · Stock "+stock+"</small>";
+  button.disabled=added>=Number(required)||stock<=0;
+  button.addEventListener("click",()=>customerAddSupply(key));grid.append(button);
+ });
+ document.getElementById("customerBasketItems").innerHTML=Object.entries(customerWorkBasket).map(([k,v])=>"<span>"+(config.icons[k]||"📦")+" "+(config.items[k]||k)+" × "+v+"</span>").join("")||'<span class="muted">Your preparation basket is empty.</span>';
+ const total=Object.values(order.needs||{}).reduce((a,n)=>a+Number(n||0),0),added=Object.values(customerWorkBasket).reduce((a,n)=>a+Number(n||0),0);
+ document.getElementById("customerPreparationProgress").textContent=added+" / "+total;
+ document.getElementById("customerFulfill").disabled=!Object.entries(order.needs||{}).every(([k,v])=>(Number(customerWorkBasket[k])||0)>=Number(v));
+}
+function customerAddSupply(key){
+ const config=customerOrderConfig();if(!config||!customerWorkOrder)return;
+ const orders=customerRead(config.ordersKey,[]),order=orders.find(o=>o&&o.id===customerWorkOrder.id);if(!order)return;
+ const required=Number(order.needs[key])||0;if((Number(customerWorkBasket[key])||0)>=required)return;
+ const inventory=customerRead(config.inventoryKey,{});if((Number(inventory[key])||0)<=0){document.getElementById("customerOrderStatus").textContent="Out of "+(config.items[key]||key)+". The business must restock before this order can be completed.";return}
+ inventory[key]--;customerWorkBasket[key]=(Number(customerWorkBasket[key])||0)+1;order.basket={...customerWorkBasket};
+ localStorage.setItem(config.inventoryKey,JSON.stringify(inventory));localStorage.setItem(config.ordersKey,JSON.stringify(orders));customerWorkOrder=order;customerRenderPreparation(order,config);
+}
+document.getElementById("customerFulfill").addEventListener("click",()=>{
+ const config=customerOrderConfig();if(!config||!customerWorkOrder)return;
+ const orders=customerRead(config.ordersKey,[]),order=orders.find(o=>o&&o.id===customerWorkOrder.id);
+ if(!order||order.status!=="Accepted"||!Object.entries(order.needs||{}).every(([k,v])=>(Number(customerWorkBasket[k])||0)>=Number(v))){document.getElementById("customerOrderStatus").textContent="Complete all required preparation items before fulfilling this order.";return}
+ if(order.workerCompletedBy){document.getElementById("customerOrderStatus").textContent="This order has already been fulfilled by another worker.";return}
+ order.status="Completed";order.workerCompletedBy="player";order.workerCompletedAt=new Date().toISOString();delete order.basket;
+ localStorage.setItem(config.ordersKey,JSON.stringify(orders));
+ const business=customerBusinessAccount(config),account=business.account;account.coins=(Number(account.coins)||0)+(Number(order.revenue)||0);account.businessPoints=(Number(account.businessPoints)||0)+Number(order.pointsReward||5);account.completedOrders=(Number(account.completedOrders)||0)+1;account.transactions=Array.isArray(account.transactions)?account.transactions:[];account.transactions.unshift({id:"worker-order-"+Date.now(),title:"Customer order "+order.id+" · "+order.item,amount:Number(order.revenue)||0,date:new Date().toISOString()});customerSaveAccount(business.data,account,config);
+ const p=read(),reward=Number(simpleSelectedMarketplaceJob&&simpleSelectedMarketplaceJob.payCoins)||config.pay;creditCoins(p,reward);p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];const date=new Date().toISOString();p.jobTaskRecords.unshift({id:"marketplace-order-"+Date.now(),role:simpleSelectedMarketplaceJob?simpleSelectedMarketplaceJob.title:config.businessName+" order fulfilment",industry:config.businessName,employer:config.businessName,mode:"marketplace",businessId:config.businessId,coins:reward,date,orderId:order.id});p.transactions.unshift({type:"job-task",description:"Fulfilled "+order.item+" for "+config.businessName,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});save(p);refresh();
+ customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden");document.getElementById("customerOrderStatus").textContent="Order fulfilled! "+reward+" coins have been paid to your player wallet. Business sales and points were credited to "+config.businessName+".";
+ customerRenderOrders();document.getElementById("simpleWorkStatus").textContent="Customer order completed. +"+reward+" coins added to your wallet.";
+});
 function simpleOpenCategory(index){
  simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];
  simpleSelectedMarketplaceJob=null;
@@ -2063,6 +2154,7 @@ function simpleOpenCategory(index){
  document.getElementById("simpleWorkReward").textContent=simpleJobReward(simpleSelectedCategory)+" coins";
  document.getElementById("simpleWorkEmployer").textContent=simpleEmploymentSource==="marketplace"?"Marketplace Business":"Virtual Earth Host";
  simpleRenderCategoryVacancies(simpleSelectedCategory);
+ customerWorkOrder=null;customerWorkBasket={};customerRenderOrders();
  document.getElementById("simpleWorkStatus").textContent="Complete the three work activities in order. Each completed activity uses your character's work resources.";
  document.getElementById("simpleWorkClaim").disabled=true;simpleRenderTasks();
 }
@@ -2095,7 +2187,7 @@ document.getElementById("openHostJobs").addEventListener("click",()=>{simpleEmpl
 document.getElementById("openMarketplaceJobs").addEventListener("click",()=>{simpleEmploymentSource="marketplace";document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("marketplaceJobsHub").classList.remove("hidden");simpleRenderMarketplaceCategories()});
 document.getElementById("hostJobsBack").addEventListener("click",()=>{document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
 document.getElementById("marketplaceJobsBack").addEventListener("click",()=>{document.getElementById("marketplaceJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
-document.getElementById("simpleJobsBack").addEventListener("click",()=>{document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null;simpleSelectedMarketplaceJob=null;document.getElementById("marketplaceVacancies").classList.add("hidden")});
+document.getElementById("simpleJobsBack").addEventListener("click",()=>{customerWorkOrder=null;customerWorkBasket={};document.getElementById("customerPreparation").classList.add("hidden");document.getElementById("customerOrderWork").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null;simpleSelectedMarketplaceJob=null;document.getElementById("marketplaceVacancies").classList.add("hidden")});
 document.getElementById("simpleWorkClaim").addEventListener("click",simpleClaimShift);
 document.getElementById("simpleWorkReset").addEventListener("click",()=>{if(simpleSelectedCategory){const index=SIMPLE_JOB_CATEGORIES.indexOf(simpleSelectedCategory);simpleOpenCategory(index)}});
 simpleRenderCategories();
