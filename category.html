@@ -30,13 +30,13 @@ const params=new URLSearchParams(location.search);const key=params.get("category
 if(!item){document.getElementById("title").textContent="Choose a Virtual Earth category";document.getElementById("intro").textContent="Return home and choose one of the main categories to enter its experience.";}
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
-const list=document.getElementById("activities");const subcategory=params.get("subcategory");
+const list=document.getElementById("activities");const subcategory=params.get("subcategory");let certificateCategories=[];
 if(key==="learn"&&subcategory==="certifications"){document.getElementById("title").textContent="📜 Certifications";document.getElementById("intro").textContent="Choose a certification provider. Both providers cover the same business and profession categories; Host certificates cost exactly double the Marketplace price.";item.items=[["🏛️","Host","All industry and profession certificates. Price: 2 Virtual Earth Coins per certificate."],["🛒","Marketplace","The same industry and profession certificates. Price: 1 Virtual Earth Coin per certificate."]];}
 if(key==="learn"&&(subcategory==="certifications-host"||subcategory==="certifications-marketplace")){
  const isHost=subcategory==="certifications-host",provider=isHost?"Host":"Marketplace",fee=isHost?2:1;
  document.getElementById("title").textContent=(isHost?"🏛️ ":"🛒 ")+provider+" Certifications";
  document.getElementById("intro").textContent="Choose a certificate matching a business industry or job profession. Every category is available from both providers. "+provider+" price: "+fee+" Virtual Earth Coin"+(fee===1?"":"s")+" per certificate.";
- const certificateCategories=[
+ certificateCategories=[
  ["🏗️","Construction","Construction Certificate"],
  ["🌾","Farming & Agriculture","Farming Certificate"],
  ["🍽️","Restaurant & Food","Food Service & Hospitality Certificate"],
