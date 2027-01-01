@@ -2208,12 +2208,25 @@ function hostOrderCounterKey(category){return VE_HOST_ORDER_COUNTER_KEY+":"+cate
 function hostReadJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}catch(e){return fallback}}
 function hostBuildTemplates(category){
  const templates=[];
+ if(category&&category.name==="Construction"){
+  const materials=["Screwdrivers","Safety glasses","Drywall sheets","Lumber packs","Framing bundles","Concrete bags","Roofing bundles","Windows","Tool kits","Measuring tapes"];
+  for(let i=0;i<50;i++){
+   const batch=HOST_ORDER_BATCHES[Math.floor(i/10)],offset=i%materials.length;
+   const tasks=[];
+   for(let n=0;n<4;n++){
+    const material=materials[(offset+n*3)%materials.length],quantity=1+((i+n*2)%3);
+    tasks.push({title:"Pack "+quantity+" "+material.toLowerCase(),description:"Pick and pack exactly "+quantity+" "+material.toLowerCase()+" for this construction site order. Host supplies are unlimited; your personal and business stock will not be changed.",item:material,quantity});
+   }
+   templates.push({variant:i+1,batch,tasks});
+  }
+  return templates;
+ }
  for(let i=0;i<50;i++){
   const scenario=HOST_ORDER_SCENARIOS[i%HOST_ORDER_SCENARIOS.length],batch=HOST_ORDER_BATCHES[Math.floor(i/10)];
   const tasks=category.tasks.map((unused,stage)=>{
    const base=category.tasks[(stage+(i%category.tasks.length))%category.tasks.length];
    const step=1+((i+stage)%3);
-   return {title:batch+" "+scenario[0]+" · "+base[0],description:scenario[1]+" "+base[1]+" Complete the listed work using the Host's unlimited job supplies. Checkpoint "+step+" of 3. Order variation "+(i+1)+" of 50."};
+   return {title:batch+" "+scenario[0]+" · "+base[0],description:scenario[1]+" "+base[1]+" Complete the listed work using the Host's unlimited job supplies. Checkpoint "+step+" of 3."};
   });
   templates.push({variant:i+1,batch,tasks});
  }
@@ -2234,7 +2247,7 @@ function hostRenderOrders(){
  const list=document.getElementById("hostOrderList"),count=document.getElementById("hostOrderCount"),active=hostOrderBatch.find(o=>o.id===hostActiveOrderId);
  list.innerHTML="";count.textContent=hostOrderBatch.length+" available";
  document.getElementById("hostOrderTitle").textContent=simpleSelectedCategory.name+" · Host Orders";
- document.getElementById("hostOrderIntro").textContent="Accept a Host work order, complete its three category-specific tasks using unlimited Host supplies, then fulfill it. Your own inventory is not used.";
+ document.getElementById("hostOrderIntro").textContent=simpleSelectedCategory.name==="Construction"?"Accept a construction order, pack every listed material in the exact quantity, then fulfill it. Host supplies are unlimited; your own inventory is untouched.":"Accept a Host work order, complete its category-specific tasks using unlimited Host supplies, then fulfill it. Your own inventory is not used.";
  document.getElementById("hostOrderPoolInfo").textContent="50 different task combinations · "+simpleSelectedCategory.name;
  document.getElementById("hostRefreshOrders").disabled=!!active;
  hostOrderBatch.forEach((order,index)=>{
@@ -2242,7 +2255,7 @@ function hostRenderOrders(){
   const tag=document.createElement("span");tag.className="tag";tag.textContent=order.status==="Accepted"?"IN PROGRESS":"NEW HOST ORDER";
   const title=document.createElement("h4");title.textContent="Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" batch";
   const meta=document.createElement("p");meta.textContent=order.tasks.length+" tasks · Unlimited Host supplies · Worker reward "+hostWorkerReward(simpleSelectedCategory)+" coins";
-  const summary=document.createElement("p");summary.textContent=order.tasks.map(t=>t.title).join(" → ");
+  const summary=document.createElement("p");summary.textContent=order.tasks.map(t=>t.title).join(" · ");
   const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent=order.status==="Accepted"?"Continue order":"Accept order";
   btn.disabled=!!active&&active.id!==order.id;
   btn.addEventListener("click",()=>hostAcceptOrder(order.id));
@@ -2257,29 +2270,32 @@ function hostAcceptOrder(id){
  const order=hostOrderBatch.find(o=>o.id===id);if(!order)return;
  order.status="Accepted";hostActiveOrderId=id;hostActiveTasks=Array.isArray(order.completedTasks)?order.completedTasks.slice():[];
  localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderOrders();
- document.getElementById("hostOrderStatus").textContent="Order accepted. Complete the three tasks below, then fulfill the order.";
+ document.getElementById("hostOrderStatus").textContent=simpleSelectedCategory.name==="Construction"?"Order accepted. Pack the exact quantities listed below, then fulfill the order.":"Order accepted. Complete the tasks below, then fulfill the order.";
 }
 function hostRenderPreparation(order){
  const panel=document.getElementById("hostOrderPreparation");panel.classList.remove("hidden");
- document.getElementById("hostPreparationTitle").textContent="Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" work order";
+ const isConstruction=simpleSelectedCategory.name==="Construction";
+ document.getElementById("hostPreparationTitle").textContent=isConstruction?"Order #"+String(order.variant).padStart(2,"0")+" · Construction materials to pack":"Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" work order";
  document.getElementById("hostPreparationMeta").textContent=simpleSelectedCategory.name+" · Virtual Earth Host · Worker reward "+hostWorkerReward(simpleSelectedCategory)+" coins · Unlimited Host supplies";
+ const instruction=document.querySelector("#hostOrderPreparation > p.muted");
+ if(instruction)instruction.textContent=isConstruction?"Pack each requested item in the exact quantity shown. Select Pack item when the quantity is ready. No personal or business inventory is used.":"Complete each task in sequence. When all tasks are finished, fulfill the order to receive your Host reward.";
  const list=document.getElementById("hostTaskList");list.innerHTML="";
  order.tasks.forEach((task,index)=>{
   const done=hostActiveTasks.includes(index),row=document.createElement("div");row.className="host-order-task"+(done?" done":"");
   const step=document.createElement("span");step.className="step";step.textContent=done?"✓":String(index+1);
   const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");
-  title.textContent=task.title;desc.textContent=task.description;copy.append(title,desc);
-  const button=document.createElement("button");button.type="button";button.className=done?"choice":"primary";button.textContent=done?"Completed":index===hostActiveTasks.length?"Complete task":"Locked";button.disabled=done||index!==hostActiveTasks.length;
+  title.textContent=task.title;desc.textContent=isConstruction?"Required quantity: "+task.quantity+" · Host stock: unlimited":task.description;copy.append(title,desc);
+  const button=document.createElement("button");button.type="button";button.className=done?"choice":"primary";button.textContent=done?(isConstruction?"Packed":"Completed"):index===hostActiveTasks.length?(isConstruction?"Pack item":"Complete task"):"Locked";button.disabled=done||index!==hostActiveTasks.length;
   button.addEventListener("click",()=>hostCompleteTask(index));row.append(step,copy,button);list.append(row);
  });
- document.getElementById("hostPreparationProgress").textContent=hostActiveTasks.length+" / "+order.tasks.length;
+ document.getElementById("hostPreparationProgress").textContent=hostActiveTasks.length+" / "+order.tasks.length+" "+(isConstruction?"items packed":"tasks");
  document.getElementById("hostFulfillOrder").disabled=hostActiveTasks.length!==order.tasks.length;
 }
 function hostCompleteTask(index){
  const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||index!==hostActiveTasks.length||hostActiveTasks.includes(index))return;
  const prefix=simpleEffortPrefix(simpleSelectedCategory.effort);if(!veConsumeWork(prefix))return;
  hostActiveTasks.push(index);order.completedTasks=hostActiveTasks.slice();localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderPreparation(order);
- document.getElementById("hostOrderStatus").textContent=hostActiveTasks.length===order.tasks.length?"All tasks completed. Fulfill the order to claim your Host reward.":"Task completed. Continue to the next task.";
+ document.getElementById("hostOrderStatus").textContent=hostActiveTasks.length===order.tasks.length?(simpleSelectedCategory.name==="Construction"?"All materials packed. Fulfill the order to receive your Host coins.":"All tasks completed. Fulfill the order to claim your Host reward."):(simpleSelectedCategory.name==="Construction"?"Item packed. Continue packing the remaining materials.":"Task completed. Continue to the next task.");
 }
 function hostFulfillOrder(){
  const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||hostActiveTasks.length!==order.tasks.length)return;
