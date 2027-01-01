@@ -112,8 +112,8 @@ function renderProducts(){
   el.innerHTML=shown.map(x=>{const owned=shopping.owned.includes(x.name);return '<article class="product"><div class="visual">'+x.icon+'</div><div class="body"><div class="eyebrow">'+x.group+'</div><h3>'+x.name+'</h3><p>'+x.detail+'</p><div class="meta"><span class="tag">+'+x.comfort+' comfort pts</span><span class="tag">virtual character boost</span></div><div class="price">🪙 '+x.price+' coins</div><button class="buy" data-item="'+x.name.replace(/"/g,"&quot;")+'" '+(owned?"disabled":"")+'>'+(owned?"✓ Owned":"Buy item")+'</button></div></article>'}).join("")||'<div class="notice">No matching items.</div>';
   el.querySelectorAll("button[data-item]").forEach(b=>b.addEventListener("click",()=>purchase(b.dataset.item)));return;
  }
- document.getElementById("marketplaceOrderHistory").parentElement.classList.remove("hidden");document.getElementById("foodPurchaseOptions").classList.remove("hidden");
- document.getElementById("buyFromHost").classList.toggle("active",foodPurchaseMode==="host");document.getElementById("buyFromMarketplace").classList.toggle("active",foodPurchaseMode==="marketplace");document.getElementById("marketplaceFolders").classList.toggle("hidden",foodPurchaseMode!=="marketplace");
+ document.getElementById("marketplaceOrderHistory").parentElement.classList.remove("hidden");
+ document.getElementById("buyFromHost").classList.toggle("active",foodPurchaseMode==="host");document.getElementById("buyFromMarketplace").classList.toggle("active",foodPurchaseMode==="marketplace");
  document.getElementById("marketplaceGroceries").classList.toggle("active",marketplaceType==="groceries");document.getElementById("marketplaceRestaurants").classList.toggle("active",marketplaceType==="restaurants");
  if(foodPurchaseMode==="host"){
   document.getElementById("departmentEyebrow").textContent="Virtual Earth Host";document.getElementById("departmentTitle").textContent="Buy Food from Host";
