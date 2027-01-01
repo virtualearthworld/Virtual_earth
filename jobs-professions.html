@@ -212,6 +212,7 @@ body.game-mode{overflow:hidden}
 <section class="panel hidden" id="simpleWorkDashboard">
 <button type="button" class="choice" id="simpleJobsBack">← All job categories</button>
 <div class="simple-work-heading"><div><div class="tag">VIRTUAL EARTH · WORK SHIFT</div><h2 id="simpleWorkTitle">Category Jobs</h2><p class="muted" id="simpleWorkIntro"></p></div><div class="simple-work-icon" id="simpleWorkIcon">🏗️</div></div>
+<div id="marketplaceVacancies" class="marketplace-vacancies hidden"></div>
 <div class="simple-work-stats"><div><small>SHIFT PROGRESS</small><strong id="simpleWorkProgress">0 / 3</strong></div><div><small>REWARD</small><strong id="simpleWorkReward">10 coins</strong></div><div><small>EMPLOYMENT</small><strong id="simpleWorkEmployer">Virtual Earth Host</strong></div></div>
 <h3>Work activities</h3>
 <div id="simpleWorkTasks" class="simple-work-tasks"></div>
@@ -1984,6 +1985,7 @@ const SIMPLE_JOB_CATEGORIES=[
  {name:"Forestry & Timber",icon:"🌲",effort:"physical",intro:"Complete a forestry and timber work shift.",tasks:[["Inspect the forest site","Check the work area, trees and safety requirements."],["Complete forestry work","Carry out the assigned planting, maintenance or timber task."],["Check the timber","Measure and record the completed forestry output."]]}
 ];
 let simpleSelectedCategory=null,simpleTaskDone=[false,false,false];
+let simpleSelectedMarketplaceJob=null;
 function simpleEffortPrefix(effort){return effort==="physical"?"farmWorker":effort==="desk"?"accountant":"chef";}
 let simpleEmploymentSource="host";
 const VE_JOB_MARKETPLACE_KEY="VE_JOB_MARKETPLACE_V1";
@@ -2028,14 +2030,39 @@ function simpleRenderMarketplaceCategories(){
   grid.appendChild(b);
  });
 }
+function simpleRenderCategoryVacancies(category){
+ const panel=document.getElementById("marketplaceVacancies");
+ if(simpleEmploymentSource!=="marketplace"){panel.classList.add("hidden");panel.innerHTML="";return}
+ panel.classList.remove("hidden");
+ const jobs=simpleReadMarketplaceJobs().filter(j=>j.category===category.name);
+ panel.innerHTML="<h3>Business vacancies in this category</h3>";
+ if(!jobs.length){panel.innerHTML+='<p class="muted">This category is hiring for the demo, but no specific role has been posted yet. Open the business dashboard and choose Post vacancy beside a role to publish it here.</p>';return}
+ jobs.forEach(job=>{
+  const card=document.createElement("article");card.className="simple-job-card";
+  const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small"),pay=document.createElement("small");
+  title.textContent=job.title+" · Open position";meta.textContent=job.businessName+" · "+job.category;pay.textContent="Marketplace shift reward: "+(Number(job.payCoins)||0)+" coins";
+  info.append(title,meta,pay);card.append(document.createTextNode(job.icon||"💼"),info);
+  const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Select this job";
+  select.addEventListener("click",()=>{
+   simpleSelectedMarketplaceJob=job;
+   document.getElementById("simpleWorkEmployer").textContent=job.businessName+" · "+job.title;
+   document.getElementById("simpleWorkReward").textContent=(Number(job.payCoins)||simpleJobReward(simpleSelectedCategory))+" coins";
+   document.getElementById("simpleWorkStatus").textContent="Selected "+job.title+" at "+job.businessName+". Complete the work activities, then claim the marketplace shift reward.";
+   panel.querySelectorAll("button").forEach(button=>{button.textContent=button===select?"Selected":"Select this job"});
+  });
+  card.append(select);panel.append(card);
+ });
+}
 function simpleOpenCategory(index){
  simpleSelectedCategory=SIMPLE_JOB_CATEGORIES[index];simpleTaskDone=[false,false,false];
+ simpleSelectedMarketplaceJob=null;
  document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("simpleWorkDashboard").classList.remove("hidden");
  document.getElementById("simpleWorkTitle").textContent=simpleSelectedCategory.name+" Jobs";
  document.getElementById("simpleWorkIntro").textContent=simpleSelectedCategory.intro;
  document.getElementById("simpleWorkIcon").textContent=simpleSelectedCategory.icon;
  document.getElementById("simpleWorkReward").textContent=simpleJobReward(simpleSelectedCategory)+" coins";
  document.getElementById("simpleWorkEmployer").textContent=simpleEmploymentSource==="marketplace"?"Marketplace Business":"Virtual Earth Host";
+ simpleRenderCategoryVacancies(simpleSelectedCategory);
  document.getElementById("simpleWorkStatus").textContent="Complete the three work activities in order. Each completed activity uses your character's work resources.";
  document.getElementById("simpleWorkClaim").disabled=true;simpleRenderTasks();
 }
@@ -2068,7 +2095,7 @@ document.getElementById("openHostJobs").addEventListener("click",()=>{simpleEmpl
 document.getElementById("openMarketplaceJobs").addEventListener("click",()=>{simpleEmploymentSource="marketplace";document.getElementById("jobSourceHub").classList.add("hidden");document.getElementById("marketplaceJobsHub").classList.remove("hidden");simpleRenderMarketplaceCategories()});
 document.getElementById("hostJobsBack").addEventListener("click",()=>{document.getElementById("simpleJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
 document.getElementById("marketplaceJobsBack").addEventListener("click",()=>{document.getElementById("marketplaceJobsHub").classList.add("hidden");document.getElementById("jobSourceHub").classList.remove("hidden")});
-document.getElementById("simpleJobsBack").addEventListener("click",()=>{document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null});
+document.getElementById("simpleJobsBack").addEventListener("click",()=>{document.getElementById("simpleWorkDashboard").classList.add("hidden");document.getElementById(simpleEmploymentSource==="marketplace"?"marketplaceJobsHub":"simpleJobsHub").classList.remove("hidden");simpleSelectedCategory=null;simpleSelectedMarketplaceJob=null;document.getElementById("marketplaceVacancies").classList.add("hidden")});
 document.getElementById("simpleWorkClaim").addEventListener("click",simpleClaimShift);
 document.getElementById("simpleWorkReset").addEventListener("click",()=>{if(simpleSelectedCategory){const index=SIMPLE_JOB_CATEGORIES.indexOf(simpleSelectedCategory);simpleOpenCategory(index)}});
 simpleRenderCategories();
