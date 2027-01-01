@@ -234,8 +234,10 @@ body.game-mode{overflow:hidden}
  <div id="hostOrderPreparation" class="customer-preparation hidden">
   <div class="customer-order-heading"><div><div class="tag">ACCEPTED HOST ORDER</div><h3 id="hostPreparationTitle">Complete host order</h3><p class="muted" id="hostPreparationMeta"></p></div><span class="customer-order-count" id="hostPreparationProgress">0 / 3</span></div>
   <p class="muted">Complete each task in sequence. When all tasks are finished, fulfill the order to receive your Host reward.</p>
-  <div id="hostTaskList" class="simple-work-tasks"></div>
-  <div class="customer-basket"><button type="button" class="primary" id="hostFulfillOrder" disabled>Fulfill Order &amp; Claim Coins</button></div>
+  <div class="two host-material-dispatch">
+   <div><h4>Available Host supplies</h4><p class="muted">Select materials from this list just like the Construction business inventory. Host supplies are unlimited and do not reduce your stock.</p><div id="hostDispatchStock" class="stock"></div></div>
+   <div><h4>Dispatch basket</h4><div class="dropzone"><strong>Materials selected for this order</strong><p class="muted" id="hostBasketText">Select the requested materials.</p><div id="hostDispatchBasket"></div></div><button type="button" class="primary" id="hostFulfillOrder" disabled>Fulfill Order &amp; Claim Coins</button></div>
+  </div>
   <p class="status" id="hostOrderStatus" aria-live="polite"></p>
  </div>
 </div>
@@ -2202,7 +2204,7 @@ const HOST_ORDER_SCENARIOS=[
  ["Premium service order","Complete the premium service steps and verify customer satisfaction."]
 ];
 const HOST_ORDER_BATCHES=["Morning","Afternoon","Evening","Overtime","Special"];
-let hostOrderBatch=[],hostActiveOrderId=null,hostActiveTasks=[];
+let hostOrderBatch=[],hostActiveOrderId=null,hostActiveTasks=[],hostMaterialBasket={};
 function hostOrderStorageKey(category){return VE_HOST_ORDERS_KEY+":"+category.name}
 function hostOrderCounterKey(category){return VE_HOST_ORDER_COUNTER_KEY+":"+category.name}
 function hostReadJson(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}catch(e){return fallback}}
@@ -2212,12 +2214,14 @@ function hostBuildTemplates(category){
   const materials=["Screwdrivers","Safety glasses","Drywall sheets","Lumber packs","Framing bundles","Concrete bags","Roofing bundles","Windows","Tool kits","Measuring tapes"];
   for(let i=0;i<50;i++){
    const batch=HOST_ORDER_BATCHES[Math.floor(i/10)],offset=i%materials.length;
-   const tasks=[];
+   const tasks=[],needs={};
+   const keys=["tools","tools","drywall","lumber","framing","concrete","roofing","windows","tools","tools"];
    for(let n=0;n<4;n++){
-    const material=materials[(offset+n*3)%materials.length],quantity=1+((i+n*2)%3);
-    tasks.push({title:"Pack "+quantity+" "+material.toLowerCase(),description:"Pick and pack exactly "+quantity+" "+material.toLowerCase()+" for this construction site order. Host supplies are unlimited; your personal and business stock will not be changed.",item:material,quantity});
+    const material=materials[(offset+n*3)%materials.length],quantity=1+((i+n*2)%3),key=keys[(offset+n*3)%keys.length];
+    needs[key]=(needs[key]||0)+quantity;
+    tasks.push({title:"Pack "+quantity+" "+material.toLowerCase(),description:"Select this material from the Host supply list and add the required quantity to the dispatch basket.",item:material,quantity,key});
    }
-   templates.push({variant:i+1,batch,tasks});
+   templates.push({variant:i+1,batch,tasks,needs});
   }
   return templates;
  }
@@ -2241,7 +2245,7 @@ function hostGenerateBatch(category){
 function hostLoadBatch(category){
  const saved=hostReadJson(hostOrderStorageKey(category),[]);
  const hasCurrentConstructionFormat=category.name!=="Construction"||(Array.isArray(saved)&&saved.filter(o=>o&&o.status!=="Completed").every(o=>Array.isArray(o.tasks)&&o.tasks.length>0&&o.tasks.every(t=>t&&t.item&&Number(t.quantity)>0)));
- if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")&&hasCurrentConstructionFormat){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");const active=hostOrderBatch.find(o=>o.status==="Accepted");hostActiveOrderId=active?active.id:null;hostActiveTasks=active&&Array.isArray(active.completedTasks)?active.completedTasks.slice():[];hostRenderOrders()}
+ if(Array.isArray(saved)&&saved.some(o=>o&&o.status!=="Completed")&&hasCurrentConstructionFormat){hostOrderBatch=saved.filter(o=>o&&o.status!=="Completed");const active=hostOrderBatch.find(o=>o.status==="Accepted");hostActiveOrderId=active?active.id:null;hostActiveTasks=active&&Array.isArray(active.completedTasks)?active.completedTasks.slice():[];hostMaterialBasket=active&&active.basket&&typeof active.basket==="object"?{...active.basket}:{};hostRenderOrders()}
  else hostGenerateBatch(category);
 }
 function hostRenderOrders(){
@@ -2269,7 +2273,7 @@ function hostRenderOrders(){
 function hostAcceptOrder(id){
  if(hostActiveOrderId&&hostActiveOrderId!==id)return;
  const order=hostOrderBatch.find(o=>o.id===id);if(!order)return;
- order.status="Accepted";hostActiveOrderId=id;hostActiveTasks=Array.isArray(order.completedTasks)?order.completedTasks.slice():[];
+ order.status="Accepted";hostActiveOrderId=id;hostActiveTasks=Array.isArray(order.completedTasks)?order.completedTasks.slice():[];hostMaterialBasket=order.basket&&typeof order.basket==="object"?{...order.basket}:{};
  localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderOrders();
  document.getElementById("hostOrderStatus").textContent=simpleSelectedCategory.name==="Construction"?"Order accepted. Pack the exact quantities listed below, then fulfill the order.":"Order accepted. Complete the tasks below, then fulfill the order.";
 }
@@ -2278,19 +2282,38 @@ function hostRenderPreparation(order){
  const isConstruction=simpleSelectedCategory.name==="Construction";
  document.getElementById("hostPreparationTitle").textContent=isConstruction?"Order #"+String(order.variant).padStart(2,"0")+" · Construction materials to pack":"Order #"+String(order.variant).padStart(2,"0")+" · "+order.batch+" work order";
  document.getElementById("hostPreparationMeta").textContent=simpleSelectedCategory.name+" · Virtual Earth Host · Worker reward "+hostWorkerReward(simpleSelectedCategory)+" coins · Unlimited Host supplies";
- const instruction=document.querySelector("#hostOrderPreparation > p.muted");
- if(instruction)instruction.textContent=isConstruction?"Pack each requested item in the exact quantity shown. Select Pack item when the quantity is ready. No personal or business inventory is used.":"Complete each task in sequence. When all tasks are finished, fulfill the order to receive your Host reward.";
+ if(isConstruction){
+  document.querySelector("#hostOrderPreparation > p.muted")?.remove();
+  const labels={lumber:"Lumber packs",drywall:"Drywall sheets",concrete:"Concrete bags",framing:"Framing bundles",roofing:"Roofing bundles",windows:"Windows",tools:"Tool kits"};
+  const pics={lumber:"https://framerusercontent.com/images/zNlfeeG9AfDj94tDC7NzqqywUA.png?height=2048&width=2048",drywall:"https://images.squarespace-cdn.com/content/v1/69305a3762003a5a1fe77eb3/f3d32327-97ff-421c-b132-0f418b7cf128/ChatGPT%2BImage%2BJan%2B16%2C%2B2026%2C%2B11_08_18%2BAM.png",concrete:"https://images.thdstatic.com/productImages/c0ec4d1e-783e-4814-8bd9-1966af2c4824/svn/quikrete-concrete-64_1000.jpg",framing:"https://18lumber.com/wp-content/uploads/2022/11/Metal-Stud.jpeg",roofing:"https://www.bestroofingsupply.store/wp-content/uploads/2023/03/Tamko-shingles-package-04.jpg",windows:"https://static.wixstatic.com/media/866e7c_432581a46c4a4b35b9c332ed1c97fa35~mv2.png/v1/fill/w_1178%2Ch_1010%2Cal_c/866e7c_432581a46c4a4b35b9c332ed1c97fa35~mv2.png",tools:"https://www.jiomart.com/images/product/original/rv72oqalc4/stanley-142-pieces-professional-mixed-tool-set-with-kitbox-stmt98109-1-product-images-orv72oqalc4-p596643978-2-202212261257.jpg?im=Resize%3D%28420%2C420%29"};
+  const stock=document.getElementById("hostDispatchStock"),basket=document.getElementById("hostDispatchBasket");
+  stock.innerHTML=Object.entries(labels).map(([key,label])=>'<button type="button" data-host-material="'+key+'"><img class="material-thumb" src="'+pics[key]+'" alt="'+label+'"><span>'+label+'<br><small>Host stock: Unlimited</small></span></button>').join("");
+  stock.querySelectorAll("[data-host-material]").forEach(btn=>btn.addEventListener("click",()=>hostAddMaterial(btn.dataset.hostMaterial)));
+  const needs=order.needs||{};
+  basket.innerHTML=Object.entries(needs).map(([key,required])=>'<span class="basket-material"><img src="'+pics[key]+'" alt="'+(labels[key]||key)+'"><span>'+(labels[key]||key)+' · '+(hostMaterialBasket[key]||0)+' / '+required+'</span><button type="button" class="choice" data-host-remove="'+key+'" '+(!(hostMaterialBasket[key]>0)?'disabled':'')+'>−</button></span>').join("");
+  basket.querySelectorAll("[data-host-remove]").forEach(btn=>btn.addEventListener("click",()=>hostRemoveMaterial(btn.dataset.hostRemove)));
+  document.getElementById("hostBasketText").textContent="Select the materials and quantities shown in this order. Required: "+Object.entries(needs).map(([k,v])=>v+" "+labels[k]).join(", ")+".";
+  const complete=Object.entries(needs).every(([key,qty])=>(Number(hostMaterialBasket[key])||0)===Number(qty));
+  document.getElementById("hostPreparationProgress").textContent=Object.entries(needs).reduce((n,[k])=>n+(Number(hostMaterialBasket[k])||0),0)+" / "+Object.values(needs).reduce((a,n)=>a+Number(n),0)+" packed";
+  document.getElementById("hostFulfillOrder").disabled=!complete;
+  return;
+ }
  const list=document.getElementById("hostTaskList");list.innerHTML="";
- order.tasks.forEach((task,index)=>{
-  const done=hostActiveTasks.includes(index),row=document.createElement("div");row.className="host-order-task"+(done?" done":"");
-  const step=document.createElement("span");step.className="step";step.textContent=done?"✓":String(index+1);
-  const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");
-  title.textContent=task.title;desc.textContent=isConstruction?"Required quantity: "+task.quantity+" · Host stock: unlimited":task.description;copy.append(title,desc);
-  const button=document.createElement("button");button.type="button";button.className=done?"choice":"primary";button.textContent=done?(isConstruction?"Packed":"Completed"):index===hostActiveTasks.length?(isConstruction?"Pack item":"Complete task"):"Locked";button.disabled=done||index!==hostActiveTasks.length;
-  button.addEventListener("click",()=>hostCompleteTask(index));row.append(step,copy,button);list.append(row);
- });
- document.getElementById("hostPreparationProgress").textContent=hostActiveTasks.length+" / "+order.tasks.length+" "+(isConstruction?"items packed":"tasks");
+ order.tasks.forEach((task,index)=>{const done=hostActiveTasks.includes(index),row=document.createElement("div");row.className="host-order-task"+(done?" done":"");const step=document.createElement("span");step.className="step";step.textContent=done?"✓":String(index+1);const copy=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");title.textContent=task.title;desc.textContent=task.description;copy.append(title,desc);const button=document.createElement("button");button.type="button";button.className=done?"choice":"primary";button.textContent=done?"Completed":index===hostActiveTasks.length?"Complete task":"Locked";button.disabled=done||index!==hostActiveTasks.length;button.addEventListener("click",()=>hostCompleteTask(index));row.append(step,copy,button);list.append(row);});
+ document.getElementById("hostPreparationProgress").textContent=hostActiveTasks.length+" / "+order.tasks.length;
  document.getElementById("hostFulfillOrder").disabled=hostActiveTasks.length!==order.tasks.length;
+}
+function hostAddMaterial(key){
+ const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order)return;
+ const required=Number(order.needs&&order.needs[key])||0,current=Number(hostMaterialBasket[key])||0;
+ if(current>=required)return;
+ hostMaterialBasket[key]=current+1;order.basket={...hostMaterialBasket};
+ localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderPreparation(order);
+}
+function hostRemoveMaterial(key){
+ const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order)return;
+ hostMaterialBasket[key]=Math.max(0,(Number(hostMaterialBasket[key])||0)-1);order.basket={...hostMaterialBasket};
+ localStorage.setItem(hostOrderStorageKey(simpleSelectedCategory),JSON.stringify(hostOrderBatch));hostRenderPreparation(order);
 }
 function hostCompleteTask(index){
  const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||index!==hostActiveTasks.length||hostActiveTasks.includes(index))return;
@@ -2299,7 +2322,9 @@ function hostCompleteTask(index){
  document.getElementById("hostOrderStatus").textContent=hostActiveTasks.length===order.tasks.length?(simpleSelectedCategory.name==="Construction"?"All materials packed. Fulfill the order to receive your Host coins.":"All tasks completed. Fulfill the order to claim your Host reward."):(simpleSelectedCategory.name==="Construction"?"Item packed. Continue packing the remaining materials.":"Task completed. Continue to the next task.");
 }
 function hostFulfillOrder(){
- const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order||hostActiveTasks.length!==order.tasks.length)return;
+ const order=hostOrderBatch.find(o=>o.id===hostActiveOrderId);if(!order)return;
+ if(simpleSelectedCategory.name==="Construction"&&!Object.entries(order.needs||{}).every(([key,qty])=>(Number(hostMaterialBasket[key])||0)===Number(qty)))return;
+ if(simpleSelectedCategory.name!=="Construction"&&hostActiveTasks.length!==order.tasks.length)return;
  const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
  const reward=hostWorkerReward(simpleSelectedCategory),date=new Date().toISOString(),role=simpleSelectedCategory.name+" · Host Order #"+order.variant,id="host-order-"+Date.now();
  p.completed.push(id);creditCoins(p,reward);
