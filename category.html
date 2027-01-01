@@ -31,7 +31,44 @@ if(!item){document.getElementById("title").textContent="Choose a Virtual Earth c
 else{
 document.title="Virtual Earth — "+item.title;document.getElementById("title").textContent=item.icon+" "+item.title;document.getElementById("intro").textContent=item.intro;
 const list=document.getElementById("activities");const subcategory=params.get("subcategory");
-if(key==="learn"&&subcategory==="certifications"){document.getElementById("title").textContent="📜 Certifications";document.getElementById("intro").textContent="Choose where you want to explore certifications.";item.items=[["🏛️","Host","Explore certifications provided by the Virtual Earth Host."],["🛒","Marketplace","Explore certifications offered by marketplace providers."]];}if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
+if(key==="learn"&&subcategory==="certifications"){document.getElementById("title").textContent="📜 Certifications";document.getElementById("intro").textContent="Choose a certification provider. Both providers cover the same business and profession categories; Host certificates cost exactly double the Marketplace price.";item.items=[["🏛️","Host","All industry and profession certificates. Price: 2 Virtual Earth Coins per certificate."],["🛒","Marketplace","The same industry and profession certificates. Price: 1 Virtual Earth Coin per certificate."]];}
+if(key==="learn"&&(subcategory==="certifications-host"||subcategory==="certifications-marketplace")){
+ const isHost=subcategory==="certifications-host",provider=isHost?"Host":"Marketplace",fee=isHost?2:1;
+ document.getElementById("title").textContent=(isHost?"🏛️ ":"🛒 ")+provider+" Certifications";
+ document.getElementById("intro").textContent="Choose a certificate matching a business industry or job profession. Every category is available from both providers. "+provider+" price: "+fee+" Virtual Earth Coin"+(fee===1?"":"s")+" per certificate.";
+ const certificateCategories=[
+ ["🏗️","Construction","Construction Certificate"],
+ ["🌾","Farming & Agriculture","Farming Certificate"],
+ ["🍽️","Restaurant & Food","Food Service & Hospitality Certificate"],
+ ["🛒","Grocery Stores","Grocery Operations Certificate"],
+ ["🏭","Manufacturing & Production","Manufacturing & Production Certificate"],
+ ["🛍️","Retail & Shopping","Retail Operations Certificate"],
+ ["💼","Professional & Business Services","Professional Services Certificate"],
+ ["🏥","Healthcare & Wellness","Healthcare & Wellness Certificate"],
+ ["🎓","Education & Training","Education & Training Certificate"],
+ ["🚚","Transportation & Automotive","Transportation & Automotive Certificate"],
+ ["💻","Technology & Digital Businesses","Technology & Digital Skills Certificate"],
+ ["🎥","Media, Marketing & Entertainment","Media & Marketing Certificate"],
+ ["🧰","Cleaning, Maintenance & Home Services","Cleaning & Property Maintenance Certificate"],
+ ["🏦","Banking, Finance & Insurance","Finance & Insurance Operations Certificate"],
+ ["⚖️","Legal & Compliance Services","Legal Services & Compliance Certificate"],
+ ["🔧","Automotive Repair & Services","Automotive Service Certificate"],
+ ["💇","Beauty & Personal Care","Beauty & Personal Care Certificate"],
+ ["🏋️","Sports & Fitness","Sports & Fitness Coaching Certificate"],
+ ["🧳","Travel, Tourism & Recreation","Travel & Tourism Operations Certificate"],
+ ["☀️","Energy & Renewable Resources","Energy & Renewable Resources Certificate"],
+ ["📦","Wholesale, Distribution & Trading","Wholesale & Distribution Certificate"],
+ ["🏘️","Real Estate & Property Management","Real Estate & Property Management Certificate"],
+ ["🧸","Childcare & Early Learning","Childcare & Early Learning Certificate"],
+ ["🐾","Pet Care & Veterinary Services","Pet Care & Veterinary Services Certificate"],
+ ["🛡️","Security & Safety Services","Security & Safety Services Certificate"],
+ ["♻️","Waste Management & Recycling","Waste Management & Recycling Certificate"],
+ ["📡","Telecommunications & Connectivity","Telecommunications & Connectivity Certificate"],
+ ["⛏️","Mining & Natural Resources","Mining & Natural Resources Certificate"],
+ ["🌲","Forestry & Timber","Forestry & Timber Certificate"]
+ ];
+ item.items=certificateCategories.map(c=>[c[0],c[1],c[2]+" · "+provider+" price: "+fee+" Virtual Earth Coin"+(fee===1?"":"s")+"."]);
+}if(key==="work"&&subcategory==="banking"){document.getElementById("title").textContent="🏦 Banking & Finance";document.getElementById("intro").textContent="Choose the Virtual Earth Host Bank or a Private Bank. The Host Bank connects to your Virtual Earth wallet for deposits, withdrawals, account records, lending and repayments.";item.items=[["🏦","Host Bank","The Virtual Earth-operated bank: view total funds, outstanding loans, account holders, and manage deposits and lending."],["🏛️","Private Bank","A separate private-bank area. Its account and lending rules will be added in a later stage."]];}
 if(key==="work"&&subcategory==="business"){
 document.getElementById("title").textContent="🏪 Business & Commerce";
 document.getElementById("intro").textContent="Explore 29 business industries. Open a business, manage customer requests, source supplies, build your team and grow your independent business.";
