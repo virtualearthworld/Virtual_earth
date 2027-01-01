@@ -2195,7 +2195,7 @@ function customerAddSupply(key){
 document.getElementById("customerFulfill").addEventListener("click",()=>{
  const config=customerOrderConfig();if(!config||!customerWorkOrder)return;
  const orders=customerRead(config.ordersKey,[]),order=orders.find(o=>o&&o.id===customerWorkOrder.id);
- if(!order||order.status!=="Accepted"||!Object.entries(order.needs||{}).every(([k,v])=>(Number(customerWorkBasket[k])||0)>=Number(v))){document.getElementById("customerOrderStatus").textContent="Complete all required preparation items before fulfilling this order.";return}
+ if(!order||order.status!=="Accepted"||order.acceptedBy!=="marketplace-worker"||!Object.entries(order.needs||{}).every(([k,v])=>(Number(customerWorkBasket[k])||0)>=Number(v))){document.getElementById("customerOrderStatus").textContent="Complete all required preparation items before fulfilling this order.";return}
  if(order.workerCompletedBy){document.getElementById("customerOrderStatus").textContent="This order has already been fulfilled by another worker.";return}
  order.status="Completed";order.workerCompletedBy="player";order.workerCompletedAt=new Date().toISOString();applyMarketplaceFoodDelivery(order);delete order.basket;
  localStorage.setItem(config.ordersKey,JSON.stringify(orders));
