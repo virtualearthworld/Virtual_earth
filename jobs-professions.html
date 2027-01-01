@@ -2041,8 +2041,8 @@ function simpleRenderMarketplaceJobs(){
   meta.textContent=(job.businessName||"Virtual Earth Business")+" · "+(job.category||"General");
   pay.textContent="Marketplace pay: "+(Number(job.payCoins)||0)+" coins · "+(Number(job.openings)||1)+" position(s) available";
   info.append(title,meta,pay);card.append(icon,info);
-  const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="Accept position";
-  apply.addEventListener("click",()=>{if(!simpleClaimMarketplaceJob(job)){status.textContent="This position has already been accepted or filled.";return}simpleSelectedMarketplaceJob=job;status.textContent="Staff position accepted from "+(job.businessName||"the business")+". Open its category to complete the work.";apply.disabled=true;apply.textContent="Accepted";simpleRenderMarketplaceCategories();});
+  const apply=document.createElement("button");apply.type="button";apply.className="primary";apply.textContent="View category";
+  apply.addEventListener("click",()=>{const index=SIMPLE_JOB_CATEGORIES.findIndex(category=>category.name===job.category);if(index>=0)simpleOpenCategory(index);});
   card.append(apply);grid.append(card);
  });
 }
