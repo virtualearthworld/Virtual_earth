@@ -2082,10 +2082,10 @@ function simpleCompleteActivity(index){
 function simpleClaimShift(){
  if(!simpleSelectedCategory||!simpleTaskDone.every(Boolean))return;
  const p=read();p.completed=Array.isArray(p.completed)?p.completed:[];p.transactions=Array.isArray(p.transactions)?p.transactions:[];p.jobTaskRecords=Array.isArray(p.jobTaskRecords)?p.jobTaskRecords:[];
- const employer=simpleEmploymentSource==="marketplace"?"Marketplace Business":"Virtual Earth Host";
- const reward=simpleJobReward(simpleSelectedCategory),date=new Date().toISOString(),role=simpleSelectedCategory.name+" Jobs",id="industry-job-"+Date.now();
+ const employer=simpleEmploymentSource==="marketplace"?(simpleSelectedMarketplaceJob?simpleSelectedMarketplaceJob.businessName:"Marketplace Business"):"Virtual Earth Host";
+ const reward=simpleEmploymentSource==="marketplace"&&simpleSelectedMarketplaceJob?Number(simpleSelectedMarketplaceJob.payCoins)||simpleJobReward(simpleSelectedCategory):simpleJobReward(simpleSelectedCategory),date=new Date().toISOString(),role=simpleSelectedMarketplaceJob?simpleSelectedMarketplaceJob.title:simpleSelectedCategory.name+" Jobs",id="industry-job-"+Date.now();
  p.completed.push(id);creditCoins(p,reward);
- p.jobTaskRecords.unshift({id,role,industry:simpleSelectedCategory.name,employer,mode:simpleEmploymentSource,coins:reward,date});
+ p.jobTaskRecords.unshift({id,role,industry:simpleSelectedCategory.name,employer,mode:simpleEmploymentSource,jobId:simpleSelectedMarketplaceJob?simpleSelectedMarketplaceJob.id:null,businessId:simpleSelectedMarketplaceJob?simpleSelectedMarketplaceJob.businessId:null,coins:reward,date});
  p.transactions.unshift({type:"job-task",description:role+" shift for "+employer,amount:reward,date,balanceAfter:p.coins,bankAfter:p.bankCoins||0});
  save(p);document.getElementById("simpleWorkStatus").textContent="Shift completed! +"+reward+" Virtual Earth coins added to your wallet.";
  document.getElementById("simpleWorkClaim").disabled=true;document.getElementById("simpleWorkReset").textContent="Start another shift";
