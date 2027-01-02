@@ -43,7 +43,7 @@ footer{border-top:1px solid #ffffff16;padding:22px 20px;text-align:center;color:
 <button class="system-card" type="button" data-action="daily"><span class="emoji">🏠</span><h3>Daily Life</h3><p>Live your virtual day: home, food, shopping, healthcare, and everyday services.</p><span class="system-state">Live & manage daily life</span></button>
 <button class="system-card" type="button" data-action="entertainment"><span class="emoji">🎮</span><h3>Entertainment &amp; Relaxation</h3><p>Play games, watch shows, enjoy videos and music, browse photos, and unwind.</p><span class="system-state">Explore entertainment activities</span></button>
 <button class="system-card" type="button" data-action="work"><span class="emoji">💼</span><h3>Work & Earn</h3><p>Find a job, build a career, start a business, provide services, and manage your money.</p><span class="system-state">Explore work subcategories</span></button>
-<button class="system-card" type="button" data-action="explore"><span class="emoji">🌍</span><h3>Explore & Travel</h3><p>Discover countries and cities, visit places, and travel around the virtual world.</p><span class="system-state">Location explorer available</span></button>
+<button class="system-card" type="button" data-action="explore"><span class="emoji">🌍</span><h3>Sports &amp; Recreation</h3><p>Play real-world sports, practise skills, enjoy recreation and enter competitions.</p><span class="system-state">Explore sporting activities</span></button>
 <button class="system-card" type="button" data-action="learn"><span class="emoji">🎓</span><h3>Learn & Grow</h3><p>Go to school or university, take courses, learn skills, and develop a profession.</p><span class="system-state">Education included</span></button>
 <button class="system-card" type="button" data-action="connect"><span class="emoji">🤝</span><h3>Connect & Create</h3><p>Meet people, join communities, share photos and videos, and create content.</p><span class="system-state">Creator preview available</span></button>
 </div>
@@ -82,51 +82,7 @@ footer{border-top:1px solid #ffffff16;padding:22px 20px;text-align:center;color:
 <div id="systemDetails" class="system-details" aria-live="polite"><h3 id="systemDetailsTitle">Start with what you want to do</h3><p id="systemDetailsText">Choose a category to see its activities and subcategories. For example, Work & Earn connects jobs, businesses, banking, and finance rather than treating them as unrelated parts of the world.</p><div id="systemSubcategories" class="subcategories"></div></div>
 </section>
 
-<div id="exploreTravelFolder" hidden>
 
-<section id="discoverEarthExperience" style="margin:28px 0 34px">
-  <div class="section-head">
-    <div><div class="eyebrow">Visual discovery</div><h2>Discover Earth</h2><p style="margin:0">Browse photos, places, nature, architecture, and stories from around the world.</p></div>
-  </div>
-  <iframe src="discover.html" title="Discover Earth visual place explorer" loading="lazy" style="display:block;width:100%;height:1450px;border:1px solid var(--line);border-radius:18px;background:var(--panel)"></iframe>
-</section>
-
-
-<section id="destinationJourney" style="margin-top:34px">
-  <div class="section-head"><div><div class="eyebrow">Step-by-step discovery</div><h2>Discover Earth</h2><p style="margin:0">Explore continents, countries, regions, cities, maps, and real-world destinations here.</p></div></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
-    <label style="display:grid;gap:8px;color:var(--muted);font-size:.9rem">1. Continent
-      <select id="continentSelect" class="search" style="width:100%"><option value="">Choose a continent</option></select>
-    </label>
-    <label style="display:grid;gap:8px;color:var(--muted);font-size:.9rem">2. Country
-      <select id="countrySelect" class="search" style="width:100%" disabled><option value="">Choose a country</option></select>
-    </label>
-    <label style="display:grid;gap:8px;color:var(--muted);font-size:.9rem">3. Province / state / region
-      <select id="regionSelect" class="search" style="width:100%" disabled><option value="">Choose a region</option></select>
-    </label>
-    <label style="display:grid;gap:8px;color:var(--muted);font-size:.9rem">4. City / destination
-      <select id="citySelect" class="search" style="width:100%" disabled><option value="">Choose a city</option></select>
-    </label>
-  </div>
-  <div class="actions"><button class="action" id="openDestination" type="button" disabled>Explore selected destination</button><button class="action secondary" id="resetDestination" type="button">Start over</button></div>
-  <p id="journeyStatus" style="margin:10px 0 0;font-size:.9rem">Start by choosing a continent.</p>
-</section>
-
-<section id="legacyExplorer" hidden>
-<div class="section-head"><div><h2>Choose a region</h2><p style="margin:0">Select a continent to begin exploring.</p></div><input id="search" class="search" type="search" placeholder="Search continents…" aria-label="Search continents"></div>
-<div id="regions" class="grid">
-<button class="card" data-name="Africa" data-desc="Explore countries, cities, and destinations across Africa."><span class="emoji">🌍</span><h3>Africa</h3><p>Countries, cities, and destinations.</p></button>
-<button class="card" data-name="Asia" data-desc="Explore the many countries, cultures, and cities of Asia."><span class="emoji">🏯</span><h3>Asia</h3><p>A vast region of places to discover.</p></button>
-<button class="card" data-name="Europe" data-desc="Explore historic cities and destinations across Europe."><span class="emoji">🏰</span><h3>Europe</h3><p>Historic places and modern cities.</p></button>
-<button class="card" data-name="North America" data-desc="Begin with Canada, the United States, Mexico, and more."><span class="emoji">🏙️</span><h3>North America</h3><p>Canada, the United States, Mexico, and more.</p></button>
-<button class="card" data-name="South America" data-desc="Explore countries, landscapes, and cities in South America."><span class="emoji">🌿</span><h3>South America</h3><p>Landscapes, cities, and cultures.</p></button>
-<button class="card" data-name="Oceania" data-desc="Explore Australia, New Zealand, and Pacific island destinations."><span class="emoji">🏝️</span><h3>Oceania</h3><p>Australia and Pacific island destinations.</p></button>
-</div>
-<div style="margin-top:18px"><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="placeSearch" class="search" style="flex:1;min-width:220px;max-width:none" type="search" placeholder="Search countries and cities, e.g. India or Tokyo" aria-label="Search countries and cities"><button class="action" id="globalSearchBtn" type="button">Search worldwide</button></div><p style="font-size:.82rem;margin:8px 0 0">Search all countries, cities, neighbourhoods, streets, and landmarks worldwide.</p><div id="placeResults" class="grid" style="margin-top:12px"></div></div>
-<div id="detail" class="detail" aria-live="polite"><p id="breadcrumb" style="margin:0 0 8px;font-size:.82rem;color:var(--accent)">Earth › Choose a region</p><h2 id="detailTitle">Explore a region</h2><p id="detailText"></p><div class="actions"><button class="action" id="exploreBtn">Explore countries</button><button class="action secondary" id="saveBtn">Save destination</button></div><div id="places" class="grid" style="margin-top:18px"></div><div id="mapPanel"><h3 id="mapHeading">Interactive world map</h3><div id="worldMap" role="application" aria-label="Interactive map"></div><p id="mapCaption">Choose a country or city to center the map on that place. Map tiles © OpenStreetMap contributors.</p></div><div id="savedPanel" style="margin-top:18px"></div><p id="status" style="margin-bottom:0"></p></div>
-</section>
-<p class="note">Foundation preview: choose a continent, explore sample countries and cities, and save places in this browser. The globe uses NASA Blue Marble satellite-based imagery; accurate interactive maps are a later stage. Accurate interactive maps, accounts, the virtual economy, and multiplayer features are later stages.</p>
-</div>
 </main>
 <footer>Virtual Earth · Early foundation build</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -152,188 +108,16 @@ document.getElementById("worldSystems").scrollIntoView({behavior:"smooth",block:
 const cards=[...document.querySelectorAll('.card')];
 let selected=null, currentLevel='region';
 const detail=document.getElementById('detail'),title=document.getElementById('detailTitle'),desc=document.getElementById('detailText'),breadcrumb=document.getElementById('breadcrumb'),status=document.getElementById('status'),places=document.getElementById('places'),exploreBtn=document.getElementById('exploreBtn'),saveBtn=document.getElementById('saveBtn'),savedPanel=document.getElementById('savedPanel');
-const placeCoords={
-  'Africa':[0,20],'Asia':[34,100],'Europe':[50,15],'North America':[45,-100],'South America':[-15,-60],'Oceania':[-20,135],
-  'Nigeria':[9.08,8.68],'Lagos':[6.52,3.38],'Abuja':[9.06,7.49],'Kano':[12.00,8.52],
-  'Egypt':[26.82,30.80],'Cairo':[30.04,31.24],'Alexandria':[31.20,29.92],'Giza':[29.99,31.13],
-  'South Africa':[-30.56,22.94],'Cape Town':[-33.92,18.42],'Johannesburg':[-26.20,28.04],'Durban':[-29.86,31.02],
-  'Kenya':[0.02,37.91],'Nairobi':[-1.29,36.82],'Mombasa':[-4.04,39.67],
-  'India':[22.35,78.67],'Delhi':[28.61,77.21],'Mumbai':[19.08,72.88],'Bengaluru':[12.97,77.59],
-  'China':[35.86,104.20],'Beijing':[39.90,116.40],'Shanghai':[31.23,121.47],'Shenzhen':[22.54,114.06],
-  'Japan':[36.20,138.25],'Tokyo':[35.68,139.69],'Osaka':[34.69,135.50],'Kyoto':[35.01,135.77],
-  'United Arab Emirates':[23.42,53.85],'Dubai':[25.20,55.27],'Abu Dhabi':[24.45,54.65],
-  'United Kingdom':[55.38,-3.44],'London':[51.51,-0.13],'Manchester':[53.48,-2.24],'Edinburgh':[55.95,-3.19],
-  'France':[46.23,2.21],'Paris':[48.86,2.35],'Lyon':[45.76,4.84],'Marseille':[43.30,5.37],
-  'Germany':[51.17,10.45],'Berlin':[52.52,13.40],'Munich':[48.14,11.58],'Hamburg':[53.55,9.99],
-  'Italy':[41.87,12.57],'Rome':[41.90,12.50],'Milan':[45.46,9.19],'Venice':[45.44,12.32],
-  'Canada':[56.13,-106.35],'Toronto':[43.65,-79.38],'Vancouver':[49.28,-123.12],'Montreal':[45.50,-73.57],
-  'United States':[39.83,-98.58],'New York':[40.71,-74.01],'Los Angeles':[34.05,-118.24],'Chicago':[41.88,-87.63],
-  'Mexico':[23.63,-102.55],'Mexico City':[19.43,-99.13],'Guadalajara':[20.67,-103.35],'Monterrey':[25.69,-100.32],
-  'Brazil':[-14.24,-51.93],'São Paulo':[-23.55,-46.63],'Rio de Janeiro':[-22.91,-43.17],'Brasília':[-15.79,-47.88],
-  'Argentina':[-38.42,-63.62],'Buenos Aires':[-34.60,-58.38],'Córdoba':[-31.42,-64.19],
-  'Colombia':[4.57,-74.30],'Bogotá':[4.71,-74.07],'Medellín':[6.25,-75.56],
-  'Peru':[-9.19,-75.02],'Lima':[-12.05,-77.04],'Cusco':[-13.53,-71.97],
-  'Australia':[-25.27,133.78],'Sydney':[-33.87,151.21],'Melbourne':[-37.81,144.96],'Brisbane':[-27.47,153.03],
-  'New Zealand':[-40.90,174.89],'Auckland':[-36.85,174.76],'Wellington':[-41.29,174.78],'Christchurch':[-43.53,172.64],
-  'Fiji':[-17.71,178.07],'Suva':[-18.14,178.44],'Nadi':[-17.78,177.42]
-};
-let worldMap=null, mapMarker=null;
-function updateMap(label, fallback){
-  const target=placeCoords[label]||placeCoords[fallback]||[20,0];
-  const panel=document.getElementById('mapPanel');
-  document.getElementById('mapHeading').textContent='Map view: '+label;
-  document.getElementById('mapCaption').textContent='Centered on '+label+'. Drag to explore and use +/− to zoom. Map tiles © OpenStreetMap contributors.';
-  if(!window.L){document.getElementById('mapCaption').textContent='The interactive map library could not load. Check your internet connection.';return;}
-  if(!worldMap){
-    worldMap=L.map('worldMap').setView(target,placeCoords[label]? (label.length<4?3:label===fallback?5:11):2);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(worldMap);
-  }else{
-    worldMap.setView(target, label===fallback?5: (placeCoords[label]? (label.length<4?4:11):2),{animate:true});
-  }
-  if(mapMarker)mapMarker.remove();
-  mapMarker=L.marker(target).addTo(worldMap).bindPopup(label).openPopup();
-  setTimeout(()=>worldMap.invalidateSize(),100);
-}
-const destinationData={
-'Africa':{'Nigeria':['Lagos','Abuja','Kano'],'Egypt':['Cairo','Alexandria','Giza'],'South Africa':['Cape Town','Johannesburg','Durban'],'Kenya':['Nairobi','Mombasa']},
-'Asia':{'India':['Delhi','Mumbai','Bengaluru'],'China':['Beijing','Shanghai','Shenzhen'],'Japan':['Tokyo','Osaka','Kyoto'],'United Arab Emirates':['Dubai','Abu Dhabi']},
-'Europe':{'United Kingdom':['London','Manchester','Edinburgh'],'France':['Paris','Lyon','Marseille'],'Germany':['Berlin','Munich','Hamburg'],'Italy':['Rome','Milan','Venice']},
-'North America':{'Canada':['Toronto','Vancouver','Montreal','Niagara Falls'],'United States':['New York','Los Angeles','Chicago'],'Mexico':['Mexico City','Guadalajara','Monterrey']},
-'South America':{'Brazil':['São Paulo','Rio de Janeiro','Brasília'],'Argentina':['Buenos Aires','Córdoba'],'Colombia':['Bogotá','Medellín'],'Peru':['Lima','Cusco']},
-'Oceania':{'Australia':['Sydney','Melbourne','Brisbane'],'New Zealand':['Auckland','Wellington','Christchurch'],'Fiji':['Suva','Nadi']}
-};
-function showSaved(){let saved=[];try{saved=JSON.parse(localStorage.getItem('virtualEarthSaved')||'[]')}catch{}savedPanel.innerHTML='<h3>Saved destinations in this browser</h3>'+(saved.length?'<p>'+saved.map(x=>'📍 '+escapeHtml(x)).join(' · ')+'</p>':'<p>No saved places yet. Choose a place and press “Save destination”.</p>')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderOptions(items,level){places.innerHTML='';items.forEach(item=>{const b=document.createElement('button');b.className='card';b.innerHTML='<span class="emoji">'+(level==='country'?'🗺️':'📍')+'</span><h3></h3><p>'+(level==='country'?'Explore cities and destinations':'Select this city as your destination')+'</p>';b.querySelector('h3').textContent=item;b.addEventListener('click',()=>{if(level==='city'&&item==='Niagara Falls'&&selected.country==='Canada'){window.location.href='niagara-falls.html';return}if(level==='country'){selected={name:item,continent:selected.continent,country:item,desc:'Explore cities in '+item+'.'};currentLevel='cityList';breadcrumb.textContent='Earth › '+selected.continent+' › '+item;title.textContent=item;desc.textContent='Choose a city to continue.';updateMap(item,item);exploreBtn.textContent='Back to countries';saveBtn.disabled=false;renderOptions(destinationData[selected.continent][item]||[], 'city')}else{selected={name:item,continent:selected.continent,country:selected.country,city:item,desc:item+', '+selected.country};currentLevel='city';breadcrumb.textContent='Earth › '+selected.continent+' › '+selected.country+' › '+item;title.textContent=item;desc.textContent='Destination: '+item+', '+selected.country+'.';updateMap(item,item);status.textContent='You selected '+item+'. This is a sample destination; detailed maps will be added in a later stage.';places.innerHTML='';exploreBtn.textContent='Back to cities';saveBtn.disabled=false}});places.appendChild(b)})}
-cards.forEach(card=>card.addEventListener('click',()=>{selected={name:card.dataset.name,continent:card.dataset.name,desc:card.dataset.desc};currentLevel='region';breadcrumb.textContent='Earth › '+selected.name;title.textContent=selected.name;desc.textContent=selected.desc;updateMap(selected.name);status.textContent='';places.innerHTML='';exploreBtn.textContent='Explore countries';saveBtn.disabled=false;detail.classList.add('open');showSaved();detail.scrollIntoView({behavior:'smooth',block:'nearest'})}));
-document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();cards.forEach(c=>c.hidden=!c.dataset.name.toLowerCase().includes(q))});
-exploreBtn.addEventListener('click',()=>{
-  if(!selected)return;
-  if(currentLevel==='city'){
-    currentLevel='cityList';
-    title.textContent=selected.country;
-    breadcrumb.textContent='Earth › '+selected.continent+' › '+selected.country;
-    desc.textContent='Choose a city to continue.';
-    renderOptions(destinationData[selected.continent]?.[selected.country]||[],'city');
-    exploreBtn.textContent='Back to countries';
-    status.textContent='';
-    return;
-  }
-  if(currentLevel==='cityList'){
-    currentLevel='countryList';
-    selected={name:selected.continent,continent:selected.continent,desc:'Choose a country.'};
-    title.textContent=selected.continent;
-    breadcrumb.textContent='Earth › '+selected.continent;
-    desc.textContent='Choose a country to explore sample cities.';
-    renderOptions(Object.keys(destinationData[selected.continent]||{}),'country');
-    exploreBtn.textContent='Back to regions';
-    status.textContent='';
-    return;
-  }
-  if(currentLevel==='countryList'){
-    detail.classList.remove('open');
-    places.innerHTML='';
-    status.textContent='';
-    currentLevel='region';
-    selected=null;
-    return;
-  }
-  currentLevel='countryList';
-  title.textContent=selected.continent;
-  breadcrumb.textContent='Earth › '+selected.continent;
-  desc.textContent='Choose a country to explore sample cities.';
-  renderOptions(Object.keys(destinationData[selected.continent]||{}),'country');
-  exploreBtn.textContent='Back to regions';
-  status.textContent='Sample locations for this early build.';
-});
-saveBtn.addEventListener('click',()=>{if(!selected)return;const place=selected.city?selected.city+', '+selected.country:(selected.country||selected.name);let saved=[];try{saved=JSON.parse(localStorage.getItem('virtualEarthSaved')||'[]')}catch{}if(!saved.includes(place))saved.push(place);localStorage.setItem('virtualEarthSaved',JSON.stringify(saved));status.textContent='Saved '+place+' in this browser.';showSaved()});
-
-// Search across the sample countries and cities.
-const placeSearch = document.getElementById('placeSearch');
-const placeResults = document.getElementById('placeResults');
-document.getElementById('globalSearchBtn').addEventListener('click',()=>{const q=placeSearch.value.trim();if(q)window.location.href='place-explorer.html?q='+encodeURIComponent(q)});
-placeSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=placeSearch.value.trim();if(q)window.location.href='place-explorer.html?q='+encodeURIComponent(q)}});
-placeSearch.addEventListener('input', () => {
-  const q = placeSearch.value.trim().toLowerCase();
-  placeResults.innerHTML = '';
-  if (!q) return;
-  const matches = [];
-  Object.entries(destinationData).forEach(([continent, countries]) => {
-    Object.entries(countries).forEach(([country, cities]) => {
-      if (country.toLowerCase().includes(q)) matches.push({label:country, country, continent, kind:'Country'});
-      cities.forEach(city => {
-        if (city.toLowerCase().includes(q)) matches.push({label:city, country, continent, kind:'City'});
-      });
-    });
-  });
-  matches.slice(0, 12).forEach(item => {
-    const button = document.createElement('button');
-    button.className = 'card';
-    const heading = document.createElement('h3');
-    heading.textContent = item.label;
-    const info = document.createElement('p');
-    info.textContent = item.kind + ' · ' + item.country + ' · ' + item.continent;
-    button.append(heading, info);
-    button.addEventListener('click', () => {
-      if (item.kind === 'City' && item.label === 'Niagara Falls' && item.country === 'Canada') { window.location.href = 'niagara-falls.html'; return; }
-      selected = {name:item.label, continent:item.continent, country:item.country, city:item.kind === 'City' ? item.label : null};
-      currentLevel = item.kind === 'City' ? 'city' : 'cityList';
-      breadcrumb.textContent = item.kind === 'City' ? 'Earth › ' + item.continent + ' › ' + item.country + ' › ' + item.label : 'Earth › ' + item.continent + ' › ' + item.country;
-      updateMap(item.label,item.country);
-      title.textContent = item.label;
-      desc.textContent = item.kind === 'City' ? 'Destination: ' + item.label + ', ' + item.country + '.' : 'Country selected. Choose a city from the list below.';
-      status.textContent = item.kind === 'City' ? 'You selected ' + item.label + '. This is a sample destination; detailed maps will be added in a later stage.' : '';
-      detail.classList.add('open');
-      renderOptions(item.kind === 'Country' ? (destinationData[item.continent][item.country] || []) : [], 'city');
-      exploreBtn.textContent = item.kind === 'City' ? 'Back to cities' : 'Back to countries';
-      showSaved();
-      detail.scrollIntoView({behavior:'smooth', block:'nearest'});
-    });
-    placeResults.appendChild(button);
-  });
-  if (!matches.length) {
-    const empty = document.createElement('p');
-    empty.textContent = 'No matching sample country or city. Try another search.';
-    placeResults.appendChild(empty);
-  }
-});
-showSaved();
-
-const continentSelect=document.getElementById('continentSelect');
-const countrySelect=document.getElementById('countrySelect');
-const regionSelect=document.getElementById('regionSelect');
-const citySelect=document.getElementById('citySelect');
-const journeyStatus=document.getElementById('journeyStatus');
-const openDestination=document.getElementById('openDestination');
-const continentNames=['Africa','Antarctica','Asia','Europe','North America','Oceania','South America'];
-let worldCountries=[];
-let regionCache={};
-let cityCache={};
-function fillSelect(select,placeholder,items){select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;select.appendChild(first);items.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;select.appendChild(o)});select.disabled=items.length===0}
-function resetAfter(level){if(level<=1)fillSelect(countrySelect,'Choose a country',[]);if(level<=2)fillSelect(regionSelect,'Choose a province / state / region',[]);if(level<=3)fillSelect(citySelect,'Choose a city / destination',[]);openDestination.disabled=true}
-fillSelect(continentSelect,'Choose a continent',continentNames);
-function normalizedCountryName(name){const aliases={'United States of America':'United States','Russian Federation':'Russia','Türkiye':'Turkey','Republic of Korea':'South Korea','Korea, Republic of':'South Korea','Viet Nam':'Vietnam','Czechia':'Czech Republic','Côte d’Ivoire':'Ivory Coast','Côte d\'Ivoire':'Ivory Coast','Congo':'Republic of the Congo','Democratic Republic of the Congo':'Democratic Republic of the Congo'};return aliases[name]||name}
-async function postLocation(path,payload){const response=await fetch('https://countriesnow.space/api/v0.1/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!response.ok)throw new Error('Location service returned '+response.status);const json=await response.json();if(json.error)throw new Error(json.msg||'Location data unavailable');return json.data}
-async function loadWorldCountries(){journeyStatus.textContent='Loading worldwide country data…';try{const response=await fetch('https://restcountries.com/v3.1/all?fields=name,continents');if(!response.ok)throw new Error('Country service unavailable');const data=await response.json();worldCountries=data.map(c=>({name:c.name?.common,continents:c.continents||[]})).filter(c=>c.name&&c.continents.length);continentSelect.disabled=false;journeyStatus.textContent='Worldwide country data loaded. Choose a continent to begin.'}catch(error){worldCountries=Object.entries(destinationData).flatMap(([continent,countries])=>Object.keys(countries).map(name=>({name,continents:[continent]})));continentSelect.disabled=false;journeyStatus.textContent='Using built-in location data because worldwide data could not be loaded. Choose a continent to begin.'}}
-continentSelect.addEventListener('change',()=>{resetAfter(1);const countries=worldCountries.filter(c=>c.continents.includes(continentSelect.value)).map(c=>c.name).sort((a,b)=>a.localeCompare(b));fillSelect(countrySelect,'Choose a country',countries);journeyStatus.textContent=countries.length?'Choose a country in '+continentSelect.value+'.':'No country list available for this continent.'});
-countrySelect.addEventListener('change',async()=>{resetAfter(2);if(!countrySelect.value)return;const country=countrySelect.value;journeyStatus.textContent='Loading provinces, states, and regions for '+country+'…';try{let regions=regionCache[country];if(!regions){const data=await postLocation('countries/states',{country:normalizedCountryName(country)});regions=(data.states||[]).map(s=>typeof s==='string'?s:s.name).filter(Boolean).sort((a,b)=>a.localeCompare(b));regionCache[country]=regions}if(regions.length){fillSelect(regionSelect,'Choose a province / state / region',regions);journeyStatus.textContent='Choose a province, state, or region in '+country+'.'}else{fillSelect(regionSelect,'Choose an area', ['All cities in '+country]);journeyStatus.textContent='No state list was provided; choose “All cities” to browse available cities.'}}catch(error){fillSelect(regionSelect,'Choose an area',['All cities in '+country]);journeyStatus.textContent='Regional data was unavailable for this country. Choose “All cities” to try its city list.'}});
-regionSelect.addEventListener('change',async()=>{fillSelect(citySelect,'Choose a city / destination',[]);openDestination.disabled=true;if(!regionSelect.value)return;const country=countrySelect.value;const region=regionSelect.value;journeyStatus.textContent='Loading cities…';try{let cities;if(region.startsWith('All cities in ')){if(!cityCache[country]){const data=await postLocation('countries/cities',{country:normalizedCountryName(country)});cityCache[country]=Array.isArray(data)?data:[]}cities=cityCache[country]}else{const key=country+'|'+region;if(!cityCache[key]){const data=await postLocation('countries/state/cities',{country:normalizedCountryName(country),state:region});cityCache[key]=Array.isArray(data)?data:[]}cities=cityCache[key]}cities=[...new Set(cities.map(c=>typeof c==='string'?c:c.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));fillSelect(citySelect,'Choose a city / destination',cities);journeyStatus.textContent=cities.length?'Loaded '+cities.length.toLocaleString()+' city options. Choose your destination.':'No cities were returned for this area. Try the worldwide search below.'}catch(error){journeyStatus.textContent='Could not load city data for this area. Try the worldwide search below.'}});
-citySelect.addEventListener('change',()=>{openDestination.disabled=!citySelect.value;journeyStatus.textContent=citySelect.value?'Selected path: '+continentSelect.value+' › '+countrySelect.value+' › '+regionSelect.value+' › '+citySelect.value+'.':''});
-openDestination.addEventListener('click',()=>{if(!citySelect.value)return;const city=citySelect.value;if(city.toLowerCase()==='niagara falls'&&countrySelect.value==='Canada'){window.location.href='niagara-falls.html';return}const sameAsRegion=city.trim().toLowerCase()===regionSelect.value.trim().toLowerCase();const query=sameAsRegion?city+', '+countrySelect.value:city+', '+regionSelect.value+', '+countrySelect.value;window.location.href='place-explorer.html?q='+encodeURIComponent(query)+'&destination=1'});
-document.getElementById('resetDestination').addEventListener('click',()=>{continentSelect.value='';resetAfter(1);journeyStatus.textContent='Choose a continent to begin.'});
-loadWorldCountries();
-
 const veCategories=[
 {id:"daily",category:"Daily Life",title:"Visit Daily Life",description:"Open the Daily Life category and explore its activities.",reward:5},
 {id:"entertainment",category:"Entertainment & Relaxation",title:"Visit Entertainment & Relaxation",description:"Open the entertainment category and explore its activities.",reward:5},
 {id:"work",category:"Work & Earn",title:"Visit Work & Earn",description:"Open the work and earning category and explore its activities.",reward:5},
-{id:"explore",category:"Explore & Travel",title:"Visit Explore & Travel",description:"Open Explore & Travel to browse destinations and travel challenges.",reward:5},
+{id:"explore",category:"Sports & Recreation",title:"Visit Sports & Recreation",description:"Open Sports & Recreation to choose a sport or leisure activity.",reward:5},
 {id:"learn",category:"Learn & Grow",title:"Visit Learn & Grow",description:"Open the learning category and explore its activities.",reward:5},
 {id:"connect",category:"Connect & Create",title:"Visit Connect & Create",description:"Open the social and creator category and explore its activities.",reward:5}
 ];
 const veChallenges=[
-{id:"explore-route",category:"Explore & Travel",title:"Plan a mini world journey",description:"Choose three destinations you would like to visit and make a short travel plan.",reward:15},
-{id:"daily-home",category:"Daily Life",title:"Choose your virtual home",description:"Explore the idea of a home and select the type of place you would like to live in.",reward:10},
+{{id:"daily-home",category:"Daily Life",title:"Choose your virtual home",description:"Explore the idea of a home and select the type of place you would like to live in.",reward:10},
 {id:"entertainment-discover",category:"Entertainment & Relaxation",title:"Explore entertainment",description:"Visit the entertainment preview and discover one activity you would enjoy.",reward:10,link:"discover.html",linkLabel:"Open entertainment"},
 {id:"work-career",category:"Work & Earn",title:"Choose a profession",description:"Pick a virtual profession you would like to try and consider what service it provides.",reward:15},
 {id:"learn-fact",category:"Learn & Grow",title:"Learn something about Earth",description:"Choose a country or landmark and learn one new fact about it.",reward:10},
