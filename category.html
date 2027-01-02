@@ -245,7 +245,7 @@ if(isIndustry||isCoreBusiness||isGrocery||isRetail||isConstruction||isFarming||i
  card.addEventListener("click",event=>{event.preventDefault();if(purchaseBusiness(businessId,x[1],openingFee)){location.href=card.href;}});
 }list.appendChild(card)});
 document.getElementById("rewardNote").textContent="Your "+item.title+" category visit reward is handled on the home page and can be earned only once in this browser.";
-
+}
 function updateBalance(){try{const p=JSON.parse(localStorage.getItem("virtualEarthChallengeProgressV1")||'{"coins":0,"completed":[]}');document.getElementById("balance").textContent=Number(p.coins)||0;}catch{document.getElementById("balance").textContent="0";}}
 updateBalance();
 </script></body></html>
